@@ -12,15 +12,16 @@
   background: v.$color-surface;
   border: v.$border-width solid v.$color-border;
   border-radius: v.$radius-lg;
+  box-shadow: 0 2px 8px -2px rgba(19, 35, 58, 0.06);
 
   transition: border-color v.$transition-base, box-shadow 0.4s v.$ease-out, transform 0.4s v.$ease-out;
 
   &:hover {
     border-color: v.$color-ink;
-    box-shadow: 0 22px 34px -20px rgba(19, 35, 58, 0.45);
-    transform: translateY(-4px) rotate(-0.6deg);
+    box-shadow: 0 22px 34px -20px rgba(19, 35, 58, 0.35);
+    transform: translateY(-3px);
 
-    img { transform: scale(1.04); }
+    img { transform: scale(1.03); }
   }
 
   &:focus-within { border-color: v.$color-ink; }

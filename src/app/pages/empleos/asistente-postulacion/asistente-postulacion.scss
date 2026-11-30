@@ -201,6 +201,64 @@
   color: v.$color-on-dark-muted;
 }
 
+// ---- Paso de éxito (postulación enviada) ----
+.exito_postulacion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.check_postulacion {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: v.$space-4;
+  background: v.$color-success;
+  border-radius: 50%;
+  color: v.$color-white;
+  font-size: v.$font-size-xl;
+}
+
+.etiqueta_pasos_postulacion {
+  align-self: stretch;
+  margin: v.$space-5 0 v.$space-2;
+  font-size: v.$font-size-xs;
+  font-weight: v.$font-weight-bold;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: v.$color-text-muted;
+}
+
+.pasos_postulacion {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-2;
+  margin-bottom: v.$space-5;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: v.$space-3;
+    padding: v.$space-3 v.$space-4;
+    background: v.$color-bg;
+    border-radius: v.$radius-md;
+    font-size: v.$font-size-sm;
+    text-align: left;
+  }
+}
+
+.acciones_exito_postulacion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: v.$space-3;
+  width: 100%;
+}
+
 .datos_oferta_postulacion {
   display: flex;
   flex-direction: column;

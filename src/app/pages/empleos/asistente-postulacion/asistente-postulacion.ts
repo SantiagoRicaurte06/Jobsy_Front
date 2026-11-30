@@ -23,7 +23,7 @@ export class ApplyWizardPage implements OnInit {
 
   readonly id = input.required<string>();
 
-  readonly steps = ['Revisar oferta', 'Tu disponibilidad', 'Mensaje', 'Confirmar'];
+  readonly steps = ['Revisar oferta', 'Tu disponibilidad', 'Mensaje', 'Confirmar', 'Listo'];
   readonly step = signal(0);
 
   readonly job = signal<Job | undefined>(undefined);
@@ -76,7 +76,7 @@ export class ApplyWizardPage implements OnInit {
       }
     }
 
-    this.step.update((s) => Math.min(s + 1, this.steps.length - 1));
+    this.step.update((s) => Math.min(s + 1, this.steps.length - 2));
   }
 
   back(): void {
@@ -91,8 +91,17 @@ export class ApplyWizardPage implements OnInit {
     }
 
     this.sending.set(true);
-    this.applicationService.apply(this.id(), this.mensaje()).subscribe({
-      next: () => this.router.navigate(['/app/mis-postulaciones']),
+    this.applicationService.apply(this.id(), {
+      mensaje: this.mensaje(),
+      dias: this.dias(),
+      horaInicio: this.horaInicio(),
+      horaFin: this.horaFin(),
+      tarifa: this.tarifa(),
+    }).subscribe({
+      next: () => {
+        this.sending.set(false);
+        this.step.set(this.steps.length - 1);
+      },
       error: () => {
         this.error.set('No pudimos enviar tu postulación. Intenta de nuevo.');
         this.sending.set(false);

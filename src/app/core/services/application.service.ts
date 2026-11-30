@@ -22,14 +22,27 @@ export class ApplicationService {
     return this.api.get<Application[]>(`${this.path}/postulaciones/mias`);
   }
 
-  apply(jobId: string, mensaje?: string): Observable<Application> {
+  apply(jobId: string, datos: {
+    mensaje?: string;
+    dias?: string[];
+    horaInicio?: string;
+    horaFin?: string;
+    tarifa?: number | null;
+  } = {}): Observable<Application> {
+    const body: Record<string, unknown> = { jobId, mensaje: datos.mensaje };
+    if (datos.dias?.length) body['dias'] = datos.dias;
+    if (datos.horaInicio) body['horaInicio'] = datos.horaInicio;
+    if (datos.horaFin) body['horaFin'] = datos.horaFin;
+    if (datos.tarifa) body['tarifa'] = datos.tarifa;
+
     if (environment.useMocks) {
       return mockResponse<Application>({
         id: `a${Date.now()}`, jobId, empleadoId: 'u2',
-        estado: 'pendiente', fechaPostulacion: new Date().toISOString(), mensaje,
+        estado: 'pendiente', fechaPostulacion: new Date().toISOString(),
+        ...datos, tarifa: datos.tarifa ?? undefined,
       });
     }
-    return this.api.post<Application>(`${this.path}/postulaciones`, { jobId, mensaje });
+    return this.api.post<Application>(`${this.path}/postulaciones`, body);
   }
 
   cancel(id: string): Observable<void> {

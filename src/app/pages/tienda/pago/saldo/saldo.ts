@@ -65,10 +65,7 @@ export class BalancePage extends CheckoutBase implements OnInit {
     return m.pedidoId ? `Pedido ${m.pedidoId}${metodo}` : `Movimiento${metodo}`;
   }
 
-  /** Las recargas suman al saldo; los pagos restan. */
-  formatear(m: PaymentRecord): string {
-    return `${m.concepto ? '+' : '-'}$${Math.abs(m.monto).toLocaleString('es-CO')}`;
-  }
+  readonly abs = Math.abs;
 
   /** Estado del pago tal como lo deja el MID, en palabras. */
   estadoTexto(estado: string): string {

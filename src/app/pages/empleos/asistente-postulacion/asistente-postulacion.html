@@ -124,11 +124,44 @@
           </section>
         }
 
+        <!-- ===== Paso 5: confirmación de envío ===== -->
+        @if (step() === 4) {
+          <section class="exito_postulacion">
+            <span class="check_postulacion" aria-hidden="true"><jobsy-icon name="check" /></span>
+            <h1 class="titulo_asistente_postulacion">Tu postulación fue enviada</h1>
+            <p class="subtitulo_asistente_postulacion">El empleador recibirá un aviso y podrá revisar tu perfil y tu mensaje.</p>
+
+            <dl class="resumen_asistente_postulacion">
+              <div>
+                <dt>Empleo</dt>
+                <dd>{{ job()?.titulo }}</dd>
+              </div>
+              <div>
+                <dt>Tarifa propuesta</dt>
+                <dd>{{ tarifa() | cop }} / hora</dd>
+              </div>
+            </dl>
+
+            <p class="etiqueta_pasos_postulacion">Lo que sigue</p>
+            <ul class="pasos_postulacion">
+              <li><jobsy-icon name="clock" /> Tu postulación queda en <strong>pendiente</strong> hasta que el empleador la revise.</li>
+              <li><jobsy-icon name="bell" /> Recibirás un aviso cuando cambie de estado.</li>
+              <li><jobsy-icon name="list" /> Puedes ver todas tus postulaciones en <a routerLink="/app/mis-postulaciones">Mis postulaciones</a>.</li>
+            </ul>
+
+            <div class="acciones_exito_postulacion">
+              <a routerLink="/app/mis-postulaciones" class="boton_principal">Ver mis postulaciones</a>
+              <a routerLink="/empleos" class="boton_simple">Seguir buscando</a>
+            </div>
+          </section>
+        }
+
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>
         }
 
         <!-- ===== Navegación ===== -->
+        @if (step() < 4) {
         <footer class="acciones_asistente_postulacion">
           @if (step() === 0) {
             <a [routerLink]="['/empleos', id()]" class="boton_simple">Cancelar</a>
@@ -136,7 +169,7 @@
             <button type="button" class="boton_simple" (click)="back()">Atrás</button>
           }
 
-          @if (step() < steps.length - 1) {
+          @if (step() < 3) {
             <button type="button" class="boton_principal" (click)="next()">Siguiente</button>
           } @else {
             <button type="button" class="boton_principal" [disabled]="sending()" (click)="submit()">
@@ -144,6 +177,7 @@
             </button>
           }
         </footer>
+        }
       </div>
 
       <!-- Derecha: resumen persistente de la oferta -->

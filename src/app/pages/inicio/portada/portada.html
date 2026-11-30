@@ -4,11 +4,11 @@
     <div class="panel_campo">
       <!-- El trazo lima se dibuja bajo "por escrito": la promesa de Jobsy. -->
       @if (rol() === 'empleado') {
-        <h1 class="titulo_campo" id="titulo-portada">Trabajo en hogares de Yopal, con tarifa y horario <span class="trazo">por escrito<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 50 4, 120 3, 197 9" /></svg></span>.</h1>
-        <p class="texto_campo">Ofertas que dicen cuánto pagan por hora, qué días y en qué horario. Te postulas y el acuerdo queda en Jobsy.</p>
+        <h1 class="titulo_campo" id="titulo-portada">Servicio doméstico en Yopal, con condiciones <span class="trazo">por escrito<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 50 4, 120 3, 197 9" /></svg></span>.</h1>
+        <p class="texto_campo">Cada oferta detalla tarifa por hora, días y horario antes de empezar. El acuerdo queda registrado en la plataforma.</p>
       } @else {
-        <h1 class="titulo_campo" id="titulo-portada">Ayuda en casa en Yopal, con tarifa y horario <span class="trazo">por escrito<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 50 4, 120 3, 197 9" /></svg></span>.</h1>
-        <p class="texto_campo">Personas con documentos revisados y reseñas de otros hogares. La oferta, la contratación y la reseña quedan dentro de Jobsy.</p>
+        <h1 class="titulo_campo" id="titulo-portada">Personal para tu hogar en Yopal, con condiciones <span class="trazo">por escrito<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 50 4, 120 3, 197 9" /></svg></span>.</h1>
+        <p class="texto_campo">Personas con documentos verificados y reseñas reales. La oferta, la contratación y cada evaluación quedan registradas en la plataforma.</p>
       }
 
       <jobsy-search-bar class="en_campo" placeholder="Limpieza, cocina, niños…" (buscar)="buscar($event)" />
@@ -34,8 +34,8 @@
     <!-- La foto en su marco y, apoyado encima, un acuerdo real. -->
     <div class="escena">
       <div class="marco_escena">
-        <img src="/fotos/portada.webp" width="1200" height="805"
-          alt="Una mano se apoya sobre las manos de una señora mayor" fetchpriority="high" />
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&h=960&fit=crop&crop=center" width="800" height="960"
+          alt="Persona organizando un hogar limpio y ordenado" fetchpriority="high" />
       </div>
       @if (ofertaMuestra(); as o) {
         <a class="acuerdo_escena" [routerLink]="['/empleos', o.id]">
@@ -54,7 +54,7 @@
 <section class="contenedor seccion_portada como" aria-labelledby="titulo-como">
   <div>
     <h2 class="titulo_seccion_portada" id="titulo-como">¿Cómo funciona?</h2>
-    <p class="texto_como">Tres pasos, y cada uno queda registrado en Jobsy.</p>
+    <p class="texto_como">Tres pasos. Cada uno queda documentado en la plataforma.</p>
   </div>
   <ol class="pasos">
     <li class="paso">
@@ -121,8 +121,8 @@
 <!-- ============ ARMA TU SEMANA ============ -->
 <section class="contenedor seccion_portada semana_portada" aria-labelledby="titulo-semana">
   <div class="texto_semana_portada">
-    <h2 class="titulo_seccion_portada" id="titulo-semana">Arma tu semana y mira cuánto cuesta</h2>
-    <p>Elige oficio, días y horas. El total sale de las tarifas que hoy están publicadas en Yopal.</p>
+    <h2 class="titulo_seccion_portada" id="titulo-semana">Calcula el costo de tu semana</h2>
+    <p>Selecciona oficio, días y horas. El total se basa en las tarifas vigentes en Yopal.</p>
   </div>
   <jobsy-planificador [jobs]="jobs()" [employees]="employees()" [modoFijo]="modoFijo()" [(modo)]="modo" />
 </section>
@@ -163,7 +163,7 @@
 <section class="contenedor seccion_portada">
   <div class="cierre">
     <div>
-      <h2 class="titulo_cierre">Tu tarifa, tus días y tu horario, por escrito.</h2>
+      <h2 class="titulo_cierre">Tarifa, días y horario, documentados desde el inicio.</h2>
       <p class="texto_cierre">
         @if (rol() === 'empleador') {
           Publica lo que necesitas con tarifa y horario, y elige entre quienes se postulen.

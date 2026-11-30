@@ -69,7 +69,7 @@
                 <strong>{{ concepto(mov) }}</strong>
                 <span class="texto_mini texto_gris">{{ cuando(mov.fecha) }} &middot; {{ estadoTexto(mov.estado) }}</span>
               </div>
-              <span class="saldo__out" [class.saldo__in]="!!mov.concepto">{{ formatear(mov) }}</span>
+              <span class="saldo__out" [class.saldo__in]="!!mov.concepto">{{ mov.concepto ? '+' : '-' }}{{ abs(mov.monto) | cop }}</span>
             </li>
           }
         </ul>

@@ -2,7 +2,7 @@
 
 Registro de las auditorías, los errores encontrados, las acciones aplicadas, el flujo de trabajo, las ideas y las mejoras que faltan. Complementa a `DESIGN.md` (el sistema visual) y a `PRODUCT.md` (la verdad del producto).
 
-Última actualización: 2026-11-26 · Rama `rediseno`.
+Última actualización: 2026-11-30 · Rama `develop`.
 
 ---
 
@@ -22,7 +22,7 @@ Registro de las auditorías, los errores encontrados, las acciones aplicadas, el
 | 1 | Alinear modelos, paginación y permisos con el MID | Hecha |
 | 2 | Sistema visual, cabecera, pie, layouts y componentes base | Hecha |
 | 3 | Portada, empleos, empleados, tienda y sus detalles | Hecha |
-| 4 | Flujos: contratación, checkout, mis pedidos, registro, postulación | En curso |
+| 4 | Flujos: contratación, checkout, mis pedidos, registro, postulación | Hecha (falta tarjeta/pasarela) |
 | 5 | Paneles privados y administración | Identidad aplicada (`84fc24f`); falta auditar |
 
 ---
@@ -153,9 +153,9 @@ Dirección: **Editorial Workflows × Warm SaaS**. Se conserva la identidad exist
 
 ### Fase 4
 
-- [ ] **Mis pedidos:** destino después de pagar (`/app/pedidos?pedido=…`). Destacar el pedido recién creado y su estado real (aprobado, pendiente, rechazado) con texto además de color.
-- [ ] **Registro:** los textos usan mayúscula en cada palabra y faltan tildes: "¿Como Quieres Usar Jobsy?", "Elige Tu Rol…", "Modalidad De Trabajo", "Cuentanos Como Prefieres Trabajar. Puedes Elejir Varias", "Este Texto Aparecera En Tu Perfil Público.", "Último Paso. Asi los Empleadores Cercanos Podran Encontrarse.". Pasar a mayúscula inicial, corregir tildes y "Elejir" → "Elegir". Rediseñar con el titular editorial y el progreso visible.
-- [ ] **Postulación** (`empleos/:id/postularme`): formulario con el resumen de la oferta al lado (tarifa y franja), revisión antes de enviar y confirmación que diga qué sigue y dónde ver el estado.
+- [x] **Mis pedidos:** destino después de pagar (`/app/pedidos?pedido=…`). Destacar el pedido recién creado y su estado real (aprobado, pendiente, rechazado) con texto además de color. Hecho en `checkout-base.ts` y `mis-pedidos.ts` (`2ce45d5`).
+- [x] **Registro:** textos en mayúscula inicial, tildes corregidas, "Elegir" en vez de "Elejir", cabecera editorial y barra de progreso. Hecho en `2ce45d5`.
+- [x] **Postulación** (`empleos/:id/postularme`): el asistente ahora envía días, horario y tarifa al MID (antes solo mandaba el mensaje). Paso de confirmación post-envío con resumen, estado y siguientes pasos. Sidebar persistente con la oferta.
 - [ ] **Tarjeta:** el formulario es de demostración y no está conectado a una pasarela. Definir con el MID si se mantiene visible en producción o se oculta hasta que exista la integración.
 
 ### Fase 5
@@ -174,12 +174,12 @@ Dirección: **Editorial Workflows × Warm SaaS**. Se conserva la identidad exist
 - [ ] Revisar Mis pedidos renderizada con sesión (no se pudo capturar en modo mocks).
 - [ ] Reseñas de producto: sacarlas a un componente propio. Hoy los estilos del detalle de producto superan el presupuesto de 8 kB (8,64 kB) y la sección aún usa el estilo anterior al rediseño.
 - [ ] Revisar con el nuevo estilo las páginas que llegaron de `develop`: perfiles guardados (`/app/guardados`), disponibilidad (`/app/disponibilidad`), recarga de saldo y boletín.
-- [ ] El menú dice "Mis trabajos" y la página dice "Contrataciones" (`header.html`, `inicio-privado.ts`). Unificar el nombre.
+- [x] El menú dice "Mis trabajos" y la página dice "Contrataciones". Ahora el título de la página depende del rol: "Mis trabajos" para empleado, "Contrataciones" para empleador.
 - [ ] En `84fc24f` hay una etiqueta en mayúsculas sobre titulares (patrón "kicker"), que `DESIGN.md` descarta. Está en tablero, mis ofertas, asistente de postulación, perfil y mis postulaciones.
-- [ ] Quedan 5 usos de tokens `$gradient-*` en componentes. Aunque hoy son colores sólidos, renombrarlos o eliminarlos para que el nombre no invite a usar degradados.
-- [ ] `saldo.ts` (`formatear`) aún formatea con `toLocaleString` en lugar del pipe `cop`.
+- [x] Tokens `$gradient-*` eliminados: eran colores sólidos disfrazados. Los tres usos (`analiticas`, `sobre-nosotros`, `no-encontrado`) apuntan ahora al token de color directo.
+- [x] `saldo.ts`: el método `formatear` usaba `toLocaleString` a mano. Ahora usa el pipe `cop` en el template.
 - [ ] Añadir mocks para contrataciones y saldo, para poder revisar esas pantallas en modo `mocks` sin inyectar respuestas a mano.
-- [ ] Normalizar finales de línea (Git avisa de LF → CRLF en cada commit): definir `.gitattributes`.
+- [x] `.gitattributes` creado: `text=auto eol=lf` y binarios declarados.
 - [ ] `cupones/validar` existe en el MID y en `order.service.ts`; revisar si el carrito lo usa y, si no, decidir si se expone.
 
 ### Entorno local
@@ -205,3 +205,13 @@ Dirección: **Editorial Workflows × Warm SaaS**. Se conserva la identidad exist
 - **Fotos**: Pixabay, dirección "manos que trabajan" (`public/fotos/CREDITOS.md`); enlace "Créditos de las fotos" en el pie.
 - Cuidado: `.campo` es la clase global de los campos de formulario; el banner usa `.campo_azul`.
 - Pendiente: cambiar `DESIGN.md` para admitir el vidrio (solo sobre azul o foto) y documentar los gestos; llevar el botón "Confirmar" con sello a contratación y pago.
+
+### 2.9 Postulación completa y limpieza de coherencia (2026-11-30)
+
+- **Postulación — datos al MID:** `ApplicationService.apply()` ahora envía `dias`, `horaInicio`, `horaFin` y `tarifa` además de `jobId` y `mensaje`. El MID ya los aceptaba (`PeticionPostular`) pero el front los descartaba. Modelo `Application` actualizado con los campos opcionales.
+- **Postulación — confirmación post-envío:** nuevo paso "Listo" al final del asistente. Muestra check verde, resumen (empleo + tarifa), y tres ítems de qué sigue (estado pendiente, aviso al cambiar, enlace a Mis postulaciones). Dos acciones: "Ver mis postulaciones" y "Seguir buscando".
+- **Contrataciones — título por rol:** la página mostraba "Contrataciones" sin importar el rol; ahora dice "Mis trabajos" para empleado y "Contrataciones" para empleador, igual que el menú y la barra lateral.
+- **Tokens `$gradient-*` eliminados:** las 4 variables (`$gradient-hero`, `$gradient-band`, `$gradient-login`, `$gradient-card-muted`) eran `linear-gradient` de un solo color. Los 3 usos en componentes apuntan ahora al token de color directo (`$color-primary`, `$color-sand`). `$gradient-card-muted` no se usaba.
+- **`saldo.ts` — pipe `cop`:** el método `formatear` con `toLocaleString` se reemplazó por el pipe `cop` en el template, con `Math.abs` para el signo.
+- **`.gitattributes`:** creado con `text=auto eol=lf` para normalizar los finales de línea que Git advierte en cada commit.
+- Build sin errores; 85 archivos, 102 pruebas en verde.

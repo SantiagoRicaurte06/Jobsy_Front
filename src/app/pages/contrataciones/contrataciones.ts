@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EmployeeService, Hiring, HiringService } from '../../core/services';
+import { AuthService, EmployeeService, Hiring, HiringService } from '../../core/services';
 import { CopPipe } from '../../shared/pipes';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner';
@@ -50,8 +50,11 @@ interface Pendiente {
 })
 export class HiringsPage implements OnInit {
   private destroyRef = inject(DestroyRef);
+  private auth = inject(AuthService);
   private hirings = inject(HiringService);
   private employees = inject(EmployeeService);
+
+  readonly tituloSeccion = computed(() => this.auth.role() === 'empleado' ? 'Mis trabajos' : 'Contrataciones');
 
   readonly lista = signal<Hiring[]>([]);
   readonly cargando = signal(true);

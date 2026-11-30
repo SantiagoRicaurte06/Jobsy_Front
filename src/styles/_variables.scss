@@ -92,7 +92,7 @@ $glass-blur:        0px;
 $glass-blur-strong: 0px;
 
 /// Sombras cálidas con desplazamiento: la tarjeta se apoya, no flota.
-$glass-shadow-sm: none;
+$glass-shadow-sm: 0 2px 8px -2px rgba(19, 35, 58, 0.08);
 $glass-shadow-md: 0 14px 30px -14px rgba(19, 35, 58, 0.22);
 $glass-shadow-lg: 0 22px 44px -14px rgba(19, 35, 58, 0.26);
 $glass-inset:     0 0 0 0 transparent;
@@ -157,12 +157,6 @@ $bp-sm: 36em;  // 576px
 $bp-md: 48em;  // 768px
 $bp-lg: 64em;  // 1024px
 $bp-xl: 80em;  // 1280px
-
-// ---- Campos de color (antes degradados; ahora planos) ----
-$gradient-hero:       linear-gradient($color-primary, $color-primary);
-$gradient-band:       linear-gradient($color-primary, $color-primary);
-$gradient-login:      linear-gradient($color-sand, $color-sand);
-$gradient-card-muted: linear-gradient($color-surface-muted-light, $color-surface-muted-light);
 
 // ---- Movimiento ----
 $ease-out:        cubic-bezier(0.16, 1, 0.3, 1);

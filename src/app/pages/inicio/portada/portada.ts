@@ -17,12 +17,12 @@ import { OfertaComprobanteComponent } from '../../../shared/components/oferta-co
 
 /** Oficios con su foto (ver public/fotos/CREDITOS.md) y lo que se busca al tocarlos. */
 const OFICIOS = [
-  { nombre: 'Limpieza', q: 'Limpieza', foto: '/fotos/limpieza.webp' },
-  { nombre: 'Cocina', q: 'Cocina', foto: '/fotos/cocina.webp' },
-  { nombre: 'Zonas verdes', q: 'Zonas verdes', foto: '/fotos/zonas-verdes.webp' },
-  { nombre: 'Lavado y planchado', q: 'Planchado', foto: '/fotos/ropa.webp' },
-  { nombre: 'Niños', q: 'Niños', foto: '/fotos/ninos.webp' },
-  { nombre: 'Mascotas', q: 'Mascotas', foto: '/fotos/mascotas.webp' },
+  { nombre: 'Limpieza', q: 'Limpieza', foto: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=750&fit=crop' },
+  { nombre: 'Cocina', q: 'Cocina', foto: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=600&h=750&fit=crop' },
+  { nombre: 'Zonas verdes', q: 'Zonas verdes', foto: 'https://images.unsplash.com/photo-1558904541-efa843a96f01?w=600&h=750&fit=crop' },
+  { nombre: 'Lavado y planchado', q: 'Planchado', foto: 'https://images.unsplash.com/photo-1489274495757-95c7c837b101?w=600&h=750&fit=crop' },
+  { nombre: 'Niños', q: 'Niños', foto: 'https://images.unsplash.com/photo-1587654780291-39c9404d7dd0?w=600&h=750&fit=crop' },
+  { nombre: 'Mascotas', q: 'Mascotas', foto: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&h=750&fit=crop' },
 ] as const;
 
 @Component({

@@ -12,16 +12,22 @@
   background: v.$color-surface;
   border: v.$border-width solid v.$color-border;
   border-radius: v.$radius-lg;
-  transition: border-color v.$transition-base, box-shadow v.$transition-base;
+  box-shadow: 0 2px 8px -2px rgba(19, 35, 58, 0.06);
+  transition: border-color v.$transition-base, box-shadow 0.4s v.$ease-out, transform 0.4s v.$ease-out;
 
   &:hover {
     border-color: v.$color-ink;
-    box-shadow: v.$shadow-md;
+    box-shadow: 0 18px 30px -16px rgba(19, 35, 58, 0.3);
+    transform: translateY(-3px);
 
-    img { transform: scale(1.04); }
+    img { transform: scale(1.03); }
   }
 
   &:focus-within { border-color: v.$color-ink; }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover { transform: none; img { transform: none; } }
+  }
 }
 
 .imagen_tarjeta_producto {
