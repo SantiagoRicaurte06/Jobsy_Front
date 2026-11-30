@@ -1,4 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ApiService } from '../../../core/services';
+import { environment } from '../../../../environments/environment';
 import { IconComponent } from '../../../shared/components/icon/icon';
 
 interface Post {
@@ -20,6 +23,36 @@ interface Post {
   styleUrl: './blog.scss',
 })
 export class BlogPage {
+  private api = inject(ApiService);
+
+  // ---- Boletin ----
+  readonly correoBoletin = signal('');
+  readonly enviandoBoletin = signal(false);
+  readonly boletinOk = signal(false);
+  readonly boletinError = signal('');
+
+  suscribir(event: Event): void {
+    event.preventDefault();
+    const correo = this.correoBoletin().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+      this.boletinError.set('Escribe un correo valido.');
+      return;
+    }
+    this.enviandoBoletin.set(true);
+    this.boletinError.set('');
+    this.api.post<void>(`${environment.endpoints.usuarios}/boletin`, { correo }).subscribe({
+      next: () => {
+        this.enviandoBoletin.set(false);
+        this.boletinOk.set(true);
+        this.correoBoletin.set('');
+      },
+      error: (e: HttpErrorResponse) => {
+        this.enviandoBoletin.set(false);
+        this.boletinError.set(e.error?.error?.mensaje ?? 'No pudimos suscribirte. Intenta de nuevo.');
+      },
+    });
+  }
+
   private foto(id: string): string {
     return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=700&h=460&q=75`;
   }
@@ -30,9 +63,9 @@ export class BlogPage {
   readonly posts: Post[] = [
     {
       id: 'p1',
-      titulo: '5 preguntas clave antes de contratar servicio domestico',
+      titulo: '5 preguntas clave antes de contratar servicio doméstico',
       resumen:
-        'Una guia corta para verificar experiencia, referencias y disponibilidad antes de agendar la primera visita.',
+        'Una guía corta para verificar experiencia, referencias y disponibilidad antes de agendar la primera visita.',
       categoria: 'Para empleadores',
       fecha: '12 ago 2026',
       minutos: 4,
@@ -40,9 +73,9 @@ export class BlogPage {
     },
     {
       id: 'p2',
-      titulo: 'Como armar un perfil que consiga mas ofertas',
+      titulo: 'Como armar un perfil que consiga más ofertas',
       resumen:
-        'Fotos, descripcion y disponibilidad: los tres ajustes que mas mejoran la visibilidad de tu perfil en Jobsy.',
+        'Fotos, descripción y disponibilidad: los tres ajustes que más mejoran la visibilidad de tu perfil en Jobsy.',
       categoria: 'Para empleados',
       fecha: '30 jul 2026',
       minutos: 5,
@@ -50,7 +83,7 @@ export class BlogPage {
     },
     {
       id: 'p3',
-      titulo: 'Verificacion de identidad: como protegemos cada perfil',
+      titulo: 'Verificación de identidad: como protegemos cada perfil',
       resumen:
         'Repasamos el proceso que sigue Jobsy para validar documentos y referencias antes de publicar un perfil.',
       categoria: 'Seguridad',
@@ -60,9 +93,9 @@ export class BlogPage {
     },
     {
       id: 'p4',
-      titulo: 'Nueva tienda Jobsy: insumos de aseo con envio en Yopal',
+      titulo: 'Nueva tienda Jobsy: insumos de aseo con envío en Yopal',
       resumen:
-        'Lanzamos la tienda dentro de la app para que compres los insumos de limpieza que usas todos los dias.',
+        'Lanzamos la tienda dentro de la app para que compres los insumos de limpieza que usas todos los días.',
       categoria: 'Novedades Jobsy',
       fecha: '02 jul 2026',
       minutos: 3,
@@ -70,9 +103,9 @@ export class BlogPage {
     },
     {
       id: 'p5',
-      titulo: 'Jardineria basica: mantenimiento mes a mes',
+      titulo: 'Jardinería basica: mantenimiento mes a mes',
       resumen:
-        'Una checklist simple para dejar cualquier jardin en buen estado durante todo el ano.',
+        'Una checklist simple para dejar cualquier jardin en buen estado durante todo el año.',
       categoria: 'Para empleados',
       fecha: '20 jun 2026',
       minutos: 4,
@@ -82,7 +115,7 @@ export class BlogPage {
       id: 'p6',
       titulo: 'Como calificar bien y por que importa',
       resumen:
-        'Las calificaciones alimentan la confianza de toda la comunidad. Te contamos como dejar una buena resena.',
+        'Las calificaciones alimentan la confianza de toda la comunidad. Te contamos como dejar una buena reseña.',
       categoria: 'Para empleadores',
       fecha: '05 jun 2026',
       minutos: 3,

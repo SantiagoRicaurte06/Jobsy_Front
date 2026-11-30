@@ -1,58 +1,149 @@
-<!-- ============ PORTADA ============ -->
-<section class="portada_empleos">
-  <div class="interior_portada_empleos">
-    <div>
-      <h1 class="titulo_portada_empleos">SUBE TU HOJA DE VIDA</h1>
-      <p class="texto_portada_empleos">Empieza tu busqueda de trabajo y carga tu hoja de vida en Jobsy</p>
+<section class="cabeza_empleos">
+  <div class="contenedor">
+    <div class="titulo_empleos">
+      <h1>Ofertas de trabajo en el hogar</h1>
+      @if (rol() === 'empleado') {
+        <a routerLink="/app/hoja-de-vida" class="boton_simple boton_chico">
+          <jobsy-icon name="file-text" /> Mi hoja de vida
+        </a>
+      } @else if (rol() === 'empleador') {
+        <a routerLink="/publicar-oferta" class="boton_principal boton_chico">
+          <jobsy-icon name="plus" /> Publicar oferta
+        </a>
+      }
     </div>
 
-    <div class="acciones_portada_empleos">
-      <a routerLink="/app/hoja-de-vida" class="boton_principal"><jobsy-icon name="upload" /> Subir CV</a>
-      <a routerLink="/app/mis-postulaciones" class="boton_secundario"><jobsy-icon name="clipboard-list" /> Ver mis Postulaciones</a>
-    </div>
+    <jobsy-search-bar
+      placeholder="Limpieza, cocina, planchado, barrio…"
+      [terminoInicial]="filters().busqueda ?? ''"
+      [ciudadInicial]="filters().ciudad ?? ''"
+      (buscar)="buscar($event)" />
   </div>
 </section>
 
-<!-- ============ LISTADO ============ -->
-<div class="contenedor buscar_empleos">
-  <div class="encabezado_seccion">
-    <div>
-      <h2>Trabajos Disponibles</h2>
-      @if (!cargando()) {
-        <p class="texto_chico texto_gris">{{ total() }} ofertas encontradas</p>
-      }
-    </div>
-
-    <button type="button" class="boton_secundario boton_chico" (click)="toggleFilters()">
-      <jobsy-icon name="menu" /> Filtros
-    </button>
-  </div>
-
-  <div class="cuerpo_buscar_empleos" [class.con_filtros]="showFilters()">
-    @if (showFilters()) {
-      <jobsy-filter-panel (aplicar)="applyFilters($event)" />
+<!-- Una sola barra de filtros: el oficio a la vista y el resto en menús. -->
+<div class="barra_filtros_empleos">
+  <div class="contenedor fila_filtros_empleos">
+    @if (oficios().length) {
+      <div class="oficios_empleos" role="group" aria-label="Oficio">
+        <button type="button" class="ficha_oficio" [class.is-activa]="!oficio()"
+          [attr.aria-pressed]="!oficio()" (click)="elegirOficio(null)">Todos</button>
+        @for (o of oficios(); track o) {
+          <button type="button" class="ficha_oficio" [class.is-activa]="oficio() === o"
+            [attr.aria-pressed]="oficio() === o" (click)="elegirOficio(o)">{{ o }}</button>
+        }
+      </div>
     }
 
-    <div class="resultados_buscar_empleos">
-      @if (cargando()) {
-        <jobsy-loading-spinner label="Buscando empleos..." />
-      } @else if (jobs().length === 0) {
-        <jobsy-empty-state
-          icon="search"
-          title="No encontramos ofertas"
-          message="Prueba a cambiar los filtros o amplia tu busqueda a otras zonas." />
-      } @else {
-        <div class="rejilla_buscar_empleos">
-          @for (job of jobs(); track job.id) {
-            <jobsy-job-card [job]="job" />
+    <div class="menus_empleos">
+      @for (m of menus; track m.id) {
+        <div class="menu_empleos">
+          <button type="button" class="boton_menu_empleos" [class.is-usado]="resumenMenu(m.id)"
+            [attr.aria-expanded]="menuAbierto() === m.id" [attr.aria-controls]="'menu-' + m.id"
+            (click)="alternarMenu(m.id)">
+            {{ m.texto }}
+            @if (resumenMenu(m.id); as r) { <span class="valor_menu_empleos">{{ r }}</span> }
+            <jobsy-icon [name]="menuAbierto() === m.id ? 'chevron-up' : 'chevron-down'" />
+          </button>
+
+          @if (menuAbierto() === m.id) {
+            <div class="panel_menu_empleos" [id]="'menu-' + m.id">
+              @if (m.id === 'dias') {
+                <p class="ayuda_menu_empleos">Solo ofertas que piden alguno de estos días.</p>
+                <div class="dias_empleos" role="group" aria-label="Días que puedes trabajar">
+                  @for (d of dias7; track d) {
+                    <button type="button" class="dia_empleos" [class.is-activa]="misDias()?.includes(d)"
+                      [attr.aria-pressed]="!!misDias()?.includes(d)" [attr.aria-label]="nombreDia[d]"
+                      (click)="alternarDia(d)">{{ inicial[d] }}</button>
+                  }
+                </div>
+              } @else {
+                <jobsy-filter-panel [solo]="m.id" [valor]="filters()" (aplicar)="applyFilters($event)" />
+              }
+              <button type="button" class="boton_simple boton_chico listo_menu_empleos" (click)="menuAbierto.set(null)">Listo</button>
+            </div>
           }
         </div>
-
-        <jobsy-pagination
-          [page]="page()"
-          [totalPages]="totalPages()"
-          (pageChange)="changePage($event)" />
       }
     </div>
+
+    <button type="button" class="boton_simple boton_chico abrir_filtros_empleos"
+      (click)="filtrosAbiertos.set(true)" aria-controls="filtros-empleos" [attr.aria-expanded]="filtrosAbiertos()">
+      <jobsy-icon name="sliders-horizontal" /> Filtros
+      @if (cuentaHoja()) { <span class="cuenta_filtros_empleos">{{ cuentaHoja() }}</span> }
+    </button>
   </div>
 </div>
+
+<!-- En celular y tableta: hoja que sube desde abajo con días y el resto de filtros. -->
+<aside class="hoja_empleos" [class.is-abierto]="filtrosAbiertos()" id="filtros-empleos" aria-label="Filtros">
+  <div class="encabezado_hoja_empleos">
+    <h2>Filtros</h2>
+    <button type="button" class="cerrar_hoja_empleos" (click)="filtrosAbiertos.set(false)" aria-label="Cerrar filtros">
+      <jobsy-icon name="x" />
+    </button>
+  </div>
+  <fieldset class="grupo_hoja_empleos">
+    <legend>Días que puedes</legend>
+    <div class="dias_empleos">
+      @for (d of dias7; track d) {
+        <button type="button" class="dia_empleos" [class.is-activa]="misDias()?.includes(d)"
+          [attr.aria-pressed]="!!misDias()?.includes(d)" [attr.aria-label]="nombreDia[d]"
+          (click)="alternarDia(d)">{{ inicial[d] }}</button>
+      }
+    </div>
+  </fieldset>
+  <jobsy-filter-panel [valor]="filters()" (aplicar)="applyFilters($event)" />
+  <button type="button" class="boton_principal boton_ancho ver_resultados_empleos" (click)="filtrosAbiertos.set(false)">
+    Ver {{ textoTotal() || 'resultados' }}
+  </button>
+</aside>
+
+<div class="contenedor cuerpo_empleos">
+  <div class="barra_resultados_empleos">
+    <p class="conteo_empleos" aria-live="polite">
+      @if (!cargando()) { {{ textoTotal() }}@if (semana()) { <span class="orden_empleos"> · la que más paga primero</span> } }
+    </p>
+
+    @if (fichas().length) {
+      <ul class="fichas_empleos" aria-label="Filtros activos">
+        @for (f of fichas(); track f.texto) {
+          <li>
+            <button type="button" (click)="f.quitar()" [attr.aria-label]="'Quitar filtro ' + f.texto">
+              {{ f.texto }} <jobsy-icon name="x" />
+            </button>
+          </li>
+        }
+        @if (fichas().length > 1) {
+          <li><button type="button" class="limpiar_empleos" (click)="limpiar()">Quitar todo</button></li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (cargando()) {
+    <jobsy-loading-spinner label="Buscando ofertas…" />
+  } @else if (jobs().length === 0) {
+    <jobsy-empty-state
+      icon="search"
+      title="No hay ofertas con esos filtros"
+      message="Prueba quitando algún filtro o buscando otra tarea. Se publican ofertas nuevas cada semana.">
+      @if (fichas().length) {
+        <button type="button" class="boton_simple" (click)="limpiar()">Quitar filtros</button>
+      }
+    </jobsy-empty-state>
+  } @else {
+    <h2 class="oculto">Ofertas</h2>
+    <div class="rejilla_empleos">
+      @for (job of jobs(); track job.id; let i = $index) {
+        <jobsy-job-card [job]="job" [misDias]="misDias()" [style.--i]="i" />
+      }
+    </div>
+
+    <jobsy-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="changePage($event)" />
+  }
+</div>
+
+@if (filtrosAbiertos()) {
+  <div class="velo_empleos" (click)="filtrosAbiertos.set(false)" aria-hidden="true"></div>
+}

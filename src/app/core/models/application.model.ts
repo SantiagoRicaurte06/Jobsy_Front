@@ -10,6 +10,10 @@ export interface Application {
   estado: ApplicationStatus;
   fechaPostulacion: string;
   mensaje?: string;
+  dias?: string[];
+  horaInicio?: string;
+  horaFin?: string;
+  tarifa?: number;
 }
 
 /** Postulacion recibida en una oferta propia, con la ficha de quien se postulo. */

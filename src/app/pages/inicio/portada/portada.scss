@@ -1,358 +1,385 @@
 @use 'variables' as v;
 @use 'mixins' as m;
 
-// ============ Utilidades locales ============
-.seccion { padding-block: v.$space-7; }
+$titulo-seccion: clamp(1.9rem, 3.2vw, 2.6rem);
 
-.enlace_seccion {
-  font-size: v.$font-size-sm;
-  font-weight: v.$font-weight-semibold;
-}
-
-.rejilla_inicio { @include m.grid-cards(320px); }
-
-// ============ PORTADA ============
-.portada {
-  background: v.$gradient-hero;
-  color: v.$color-text-invert;
+// ============================================================
+//  Campo azul: titular, buscador, oficios y la foto con el acuerdo
+// ============================================================
+.campo_azul {
   overflow: hidden;
+  background: linear-gradient(165deg, v.$color-primary 0%, #003DA5 100%);
+  color: v.$color-white;
 }
 
-.interior_portada {
+.interior_campo {
   @include m.container;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
-  gap: v.$space-6;
-  padding-block: v.$space-8;
+  gap: v.$space-8;
+  padding-block: v.$space-7 v.$space-8;
 
   @include m.until(v.$bp-lg) {
-    grid-template-columns: 1fr;
-    padding-block: v.$space-7;
+    grid-template-columns: minmax(0, 1fr);
+    gap: v.$space-7;
+    padding-block: v.$space-6 v.$space-8;
   }
 }
 
-.pildora_portada {
-  display: inline-block;
-  padding: v.$space-1 v.$space-4;
-  margin-bottom: v.$space-5;
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: v.$radius-pill;
-  font-size: v.$font-size-xs;
-  font-weight: v.$font-weight-medium;
-}
+.panel_campo { max-width: 640px; }
 
-.titulo_portada {
-  margin: 0 0 v.$space-4;
-  font-size: v.$font-size-3xl;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-
-  em {
-    font-style: normal;
-    color: v.$color-accent-light;
-  }
-
-  @include m.from(v.$bp-lg) { font-size: v.$font-size-4xl; }
-}
-
-.texto_portada {
+.titulo_campo {
   margin: 0 0 v.$space-5;
-  font-size: v.$font-size-sm;
-  line-height: 1.7;
-  opacity: 0.92;
+  color: v.$color-white;
+  text-wrap: balance;
+  @include m.display(clamp(2.4rem, 5vw, 4.2rem));
 }
 
-.acciones_portada {
+.texto_campo {
+  max-width: 46ch;
+  margin: 0 0 v.$space-6;
+  font-size: v.$font-size-lg;
+  line-height: 1.5;
+  color: #E1EBFF;
+}
+
+.fichas_campo {
   display: flex;
   flex-wrap: wrap;
-  gap: v.$space-3;
-}
-
-// La ilustracion se oculta en pantallas pequenas.
-.media_portada {
-  @include m.until(v.$bp-lg) { display: none; }
-}
-
-.foto_portada {
-  width: 100%;
-  aspect-ratio: 16 / 11;
-  object-fit: cover;
-  border-radius: v.$radius-xl;
-  box-shadow: v.$shadow-lg;
-}
-
-// ============ CARRUSEL PORTADA ============
-.carrusel_portada {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 11; // el ratio ahora vive en el contenedor, no en cada foto
-  border-radius: v.$radius-xl;
-  overflow: hidden;
-  box-shadow: v.$shadow-lg;
-
-  &__pista {
-    position: relative;
-    width: 100%;
-    height: 100%;
-  }
-
-  &__flecha {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0, 0, 0, 0.35);
-    color: v.$color-text-invert;
-    font-size: v.$font-size-sm;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background v.$transition-fast;
-    z-index: 2;
-
-    &:hover { background: rgba(0, 0, 0, 0.55); }
-
-    &--izq { left: v.$space-3; }
-    &--der { right: v.$space-3; }
-  }
-
-  &__puntos {
-    position: absolute;
-    bottom: v.$space-3;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: v.$space-2;
-    z-index: 2;
-  }
-
-  &__punto {
-    width: 8px;
-    height: 8px;
-    border-radius: v.$radius-pill;
-    border: none;
-    background: rgba(255, 255, 255, 0.5);
-    padding: 0;
-    cursor: pointer;
-    transition: all v.$transition-fast;
-
-    &--activo {
-      background: v.$color-text-invert;
-      width: 22px;
-    }
-  }
-
-  &__foto {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: unset; // se pisa el aspect-ratio de .foto_portada, ya definido arriba
-    box-shadow: none; // idem con la sombra: la pone .carrusel_portada, no cada imagen
-    opacity: 0;
-    transition: opacity 0.6s ease-in-out;
-
-    &--activa { opacity: 1; }
-  }
-}
-
-// ============ CIFRAS ============
-.cifras {
-  background: v.$color-primary-dark;
-  color: v.$color-text-invert;
-}
-
-.interior_cifras {
-  @include m.container;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding-block: v.$space-5;
-
-  @include m.until(v.$bp-md) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: v.$space-4;
-  }
-}
-
-.elemento_cifras {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-
-  strong { font-size: v.$font-size-xl; }
-  span { font-size: v.$font-size-xs; opacity: 0.75; }
-
-  // Separador vertical entre cifras, salvo antes de la primera.
-  & + & {
-    @include m.from(v.$bp-md) {
-      border-left: 1px solid rgba(255, 255, 255, 0.18);
-    }
-  }
-}
-
-// ============ BUSCADOR ============
-.buscador {
-  padding-block: v.$space-6;
-  background: transparent;
-}
-
-.interior_buscador {
-  @include m.container;
-  max-width: 860px;
-}
-
-.filtros_buscador {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   gap: v.$space-2;
-  margin-top: v.$space-4;
+  margin: v.$space-5 0 0;
 }
 
-.ficha_buscador {
-  padding: v.$space-2 v.$space-4;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid v.$glass-border;
-  border-radius: v.$radius-pill;
-  font-size: v.$font-size-sm; // antes xs
-  color: v.$color-text-muted;
-  cursor: pointer;
-  transition: all v.$transition-fast;
+.otro_lado_campo {
+  margin: v.$space-5 0 0;
+  color: #E1EBFF;
 
-  &:hover { border-color: v.$color-primary-light; }
+  a { color: v.$color-white; font-weight: v.$font-weight-bold; text-underline-offset: 0.2em; }
+}
 
-  &.is-active {
-    background: v.$color-primary-light;
-    border-color: v.$color-primary-light;
-    color: v.$color-text-invert;
-    font-weight: v.$font-weight-semibold;
+.resumen_campo {
+  margin: v.$space-3 0 0;
+  font-size: v.$font-size-sm;
+  font-weight: v.$font-weight-semibold;
+  color: v.$color-white;
+}
+
+// La foto en un marco blanco, girada, que se asienta al cargar.
+.escena {
+  position: relative;
+  justify-self: center;
+  width: min(400px, 100%);
+  padding: v.$space-4;
+}
+
+.marco_escena {
+  padding: v.$space-3;
+  border-radius: v.$radius-xl;
+  background: v.$color-white;
+  box-shadow: 0 30px 50px -24px rgba(8, 20, 40, 0.75);
+  transform: rotate(1.5deg);
+  transition: transform 0.6s v.$ease-out;
+  animation: asentar 0.9s v.$ease-out both;
+
+  &:hover { transform: rotate(0deg) translateY(-4px); }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 6;
+    object-fit: cover;
+    object-position: 55% 50%;
+    border-radius: v.$radius-lg;
+    background: v.$color-sand;
   }
+
+  @include m.until(v.$bp-lg) { img { aspect-ratio: 4 / 3; } }
 }
 
-// ============ SOBRE NOSOTROS ============
-.nosotros {
-  padding-block: v.$space-7;
-  background: rgba(234, 244, 252, 0.55);
+@keyframes asentar {
+  from { transform: rotate(4deg) translateY(24px); }
+  to { transform: rotate(1.5deg); }
 }
 
-.interior_nosotros {
-  @include m.container;
+// El acuerdo: papel apoyado sobre la foto, girado al otro lado.
+.acuerdo_escena {
+  position: absolute;
+  left: calc(-1 * #{v.$space-7});
+  bottom: v.$space-7;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: v.$space-7;
+  gap: v.$space-2;
+  width: min(290px, 80%);
+  padding: v.$space-4 v.$space-5;
+  border: v.$border-width solid v.$color-ink;
+  border-radius: v.$radius-lg;
+  background: v.$color-surface;
+  color: v.$color-ink;
+  text-decoration: none;
+  box-shadow: 0 18px 30px -16px rgba(8, 20, 40, 0.6);
+  transform: rotate(-3deg);
+  transition: transform 0.4s v.$ease-out;
+  animation: apoyar 0.8s v.$ease-out 0.35s both;
 
-  @include m.until(v.$bp-lg) { grid-template-columns: 1fr; }
-}
+  &:hover { transform: rotate(-1deg) translateY(-3px); text-decoration: none; }
+  &:focus-visible { outline: 3px solid v.$color-accent-light; outline-offset: 3px; }
 
-.titulo_nosotros {
-  margin: v.$space-3 0 v.$space-4;
-  font-size: v.$font-size-2xl;
-  line-height: 1.2;
-
-  em {
-    font-style: normal;
-    color: v.$color-primary-light;
+  // En pantallas angostas va debajo de la foto, montado sobre su borde.
+  @include m.until(v.$bp-lg) {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: min(320px, 92%);
+    margin: -56px 0 0 v.$space-2;
   }
 }
 
-.texto_nosotros {
-  margin: 0 0 v.$space-5;
+@keyframes apoyar {
+  from { transform: translateY(18px) rotate(-6deg); }
+  to { transform: rotate(-3deg); }
+}
+
+.oficio_acuerdo { font-size: v.$font-size-sm; font-weight: v.$font-weight-semibold; color: v.$color-text-muted; }
+
+.tarifa_acuerdo {
   font-size: v.$font-size-sm;
   color: v.$color-text-muted;
-  line-height: 1.7;
+
+  strong { margin-right: v.$space-1; color: v.$color-ink; @include m.display(1.8rem); }
 }
 
-.ventajas_nosotros {
+.nota_acuerdo {
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  padding-top: v.$space-2;
+  border-top: 2px dashed v.$color-border-strong;
+  font-size: v.$font-size-xs;
+  font-weight: v.$font-weight-semibold;
+  color: v.$color-success;
+}
+
+.horizonte { height: 6px; background: linear-gradient(90deg, v.$color-accent-light, #A8F030); }
+
+// ============================================================
+//  Secciones
+// ============================================================
+.seccion_portada { padding-top: v.$space-9; }
+
+.titulo_seccion_portada {
+  margin: 0;
+  max-width: 22ch;
+  @include m.display($titulo-seccion);
+}
+
+.encabezado_portada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: v.$space-4;
+  margin-bottom: v.$space-6;
+}
+
+.enlace_portada {
+  padding-block: v.$space-3;
+  font-weight: v.$font-weight-bold;
+  text-underline-offset: 4px;
+}
+
+// ---- Cómo funciona ----
+.como {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: v.$space-3;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: v.$space-7;
+  align-items: start;
 
-  li {
-    display: flex;
-    align-items: center;
-    gap: v.$space-2;
-    padding: v.$space-3;
-    background: v.$color-surface;
-    border: 1px solid v.$glass-border;
-    border-radius: v.$radius-md;
-    box-shadow: v.$shadow-sm;
-    font-size: v.$font-size-xs;
-    font-weight: v.$font-weight-medium;
-  }
-
-  @include m.until(v.$bp-sm) { grid-template-columns: 1fr; }
+  @include m.until(v.$bp-lg) { grid-template-columns: minmax(0, 1fr); gap: v.$space-5; }
 }
 
-// ---- Columna derecha ----
-.foto_nosotros {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  margin-bottom: v.$space-4;
-  border-radius: v.$radius-xl;
-  box-shadow: v.$shadow-md;
+.texto_como { margin: v.$space-3 0 0; color: v.$color-text-muted; }
+
+.pasos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: v.$space-5;
 }
 
-.cifras_nosotros {
+.paso {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: v.$space-3;
+  flex: 1 1 180px;
+  gap: v.$space-2;
 
-  > div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: v.$space-3;
-    background: v.$color-surface;
-    border: 1px solid v.$glass-border;
-    border-radius: v.$radius-md;
-    box-shadow: v.$shadow-sm;
-    text-align: center;
-  }
-
-  strong { font-size: v.$font-size-lg; color: v.$color-primary; }
-  span { font-size: 10px; color: v.$color-text-muted; }
+  strong { font-size: 1.15rem; }
+  span:last-child { color: v.$color-text-muted; }
 }
 
-// ============ LLAMADA FINAL ============
-.llamada {
-  background: v.$gradient-band;
-  color: v.$color-text-invert;
+.icono_paso {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: v.$color-ink;
+  color: v.$color-accent-light;
+  font-size: 1.3rem;
 }
 
-.interior_llamada {
-  @include m.container;
+.icono_paso_verde { background: v.$color-select; color: v.$color-white; }
+
+.flecha_paso {
+  padding-top: v.$space-3;
+  color: v.$color-border-strong;
+  font-size: 1.5rem;
+
+  @include m.until(v.$bp-md) { display: none; }
+}
+
+// ---- Personas ----
+.personas {
+  margin-top: v.$space-9;
+  padding-block: v.$space-9;
+  background: linear-gradient(170deg, v.$color-ink 0%, #0A1628 100%);
+  color: v.$color-bg;
+
+  .titulo_seccion_portada { color: v.$color-bg; }
+  .enlace_portada { color: v.$color-accent-light; }
+}
+
+.rejilla_personas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: v.$space-5;
+}
+
+// ---- Oficios: fotos con etiqueta de vidrio ----
+.oficios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: v.$space-4;
+}
+
+.oficio {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: v.$radius-lg;
+  background: v.$color-sand;
+  color: v.$color-white;
+  text-decoration: none;
+
+  img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s v.$ease-out; }
+
+  &:hover img { transform: scale(1.06); }
+  &:hover jobsy-icon { transform: translateX(4px); }
+  &:hover { text-decoration: none; }
+  &:focus-visible { outline: 3px solid v.$color-primary; outline-offset: 3px; }
+}
+
+.nombre_oficio {
+  position: absolute;
+  inset: auto v.$space-3 v.$space-3;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: v.$space-6;
-  padding-block: v.$space-7;
+  gap: v.$space-2;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-md;
+  background: rgba(19, 35, 58, 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  font-weight: v.$font-weight-bold;
+  letter-spacing: 0.01em;
 
-  @include m.until(v.$bp-lg) {
-    flex-direction: column;
-    text-align: center;
+  jobsy-icon { flex-shrink: 0; transition: transform 0.35s v.$ease-out; }
+}
+
+// ---- Arma tu semana ----
+.semana_portada {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: v.$space-7;
+  align-items: start;
+
+  @include m.until(v.$bp-lg) { grid-template-columns: minmax(0, 1fr); gap: v.$space-5; }
+}
+
+.texto_semana_portada p { max-width: 40ch; margin: v.$space-3 0 0; color: v.$color-text-muted; }
+
+// ---- Ofertas abiertas ----
+.tareas_portada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-2;
+  margin-bottom: v.$space-5;
+
+  @include m.until(v.$bp-md) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * #{v.$space-4});
+    padding-inline: v.$space-4;
+
+    &::-webkit-scrollbar { display: none; }
+    > * { flex-shrink: 0; }
   }
 }
 
-.titulo_llamada {
-  margin: 0 0 v.$space-2;
-  font-size: v.$font-size-xl;
+.ficha_portada {
+  min-height: 44px;
+  padding: 0 v.$space-4;
+  border: v.$border-width solid v.$color-border;
+  border-radius: v.$radius-pill;
+  background: v.$color-surface;
+  color: v.$color-ink;
+  font-weight: v.$font-weight-semibold;
+  cursor: pointer;
+  transition: border-color v.$transition-fast, background v.$transition-fast, transform 0.3s v.$ease-out;
+
+  &:hover { border-color: v.$color-ink; transform: translateY(-2px); }
+  &.is-activa { border-color: v.$color-select; background: v.$color-select; color: v.$color-select-ink; }
+  @include m.focus-ring;
 }
 
-.texto_llamada {
-  margin: 0;
-  font-size: v.$font-size-sm;
-  line-height: 1.7;
-  opacity: 0.92;
+.rejilla_portada { @include m.grid-cards(300px); }
+
+// ---- Cierre: tinta con filo lima ----
+.cierre {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: v.$space-6;
+  margin-bottom: v.$space-9;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  border-bottom: 4px solid v.$color-accent-light;
+  border-radius: v.$radius-xl;
+  background: linear-gradient(135deg, v.$color-ink 0%, #0A1628 100%);
+  color: v.$color-bg;
+  box-shadow: 0 24px 48px -16px rgba(19, 35, 58, 0.35);
+
+  @include m.until(v.$bp-md) { grid-template-columns: minmax(0, 1fr); }
 }
 
-.acciones_llamada {
+.titulo_cierre { max-width: 20ch; margin: 0 0 v.$space-3; color: v.$color-bg; @include m.display(clamp(1.9rem, 3.4vw, 2.7rem)); }
+.texto_cierre { max-width: 46ch; margin: 0; color: v.$color-on-dark; font-size: v.$font-size-lg; line-height: 1.5; }
+
+.acciones_cierre {
   display: flex;
   flex-wrap: wrap;
-  gap: v.$space-3;
+  align-items: center;
+  justify-content: flex-end;
+  gap: v.$space-5;
+
+  .boton_lima { min-height: 52px; padding-left: v.$space-6; font-size: v.$font-size-base; }
+  @include m.until(v.$bp-md) { justify-content: flex-start; }
+}
+
+.enlace_cierre { color: v.$color-bg; font-weight: v.$font-weight-bold; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marco_escena, .acuerdo_escena { animation: none; transition: none; }
+  .oficio img, .oficio jobsy-icon { transition: none; }
 }

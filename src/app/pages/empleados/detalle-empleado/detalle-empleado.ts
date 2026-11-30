@@ -1,7 +1,8 @@
-import { Component, inject, input, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, input, signal, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EmployeeService, AuthService } from '../../../core/services';
 import { Employee, EmployeeReview } from '../../../core/models';
 import { ScheduleSlot } from '../../../core/services';
@@ -9,22 +10,26 @@ import { RatingStarsComponent } from '../../../shared/components/rating-stars/ra
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { FranjaSemanaComponent } from '../../../shared/components/franja-semana/franja-semana';
+import { CopPipe } from '../../../shared/pipes';
 
 @Component({
   selector: 'jobsy-employee-detail',
   standalone: true,
-  imports: [IconComponent, RouterLink, RatingStarsComponent, LoadingSpinnerComponent, EmptyStateComponent, DatePipe],
+  imports: [IconComponent, RouterLink, RatingStarsComponent, LoadingSpinnerComponent, EmptyStateComponent, DatePipe, FranjaSemanaComponent, CopPipe],
   templateUrl: './detalle-empleado.html',
   styleUrl: './detalle-empleado.scss',
 })
 export class EmployeeDetailPage implements OnInit {
   private employeeService = inject(EmployeeService);
   private auth = inject(AuthService);
+  private router = inject(Router);
 
   readonly id = input.required<string>();
 
   /** Solo los usuarios con sesion pueden dejar una calificacion. */
   readonly isLoggedIn = this.auth.isLoggedIn;
+  readonly rol = this.auth.role;
 
   readonly employee = signal<Employee | undefined>(undefined);
   readonly cargando = signal(true);
@@ -34,6 +39,7 @@ export class EmployeeDetailPage implements OnInit {
 
   /** Franjas en las que esa persona puede trabajar. */
   readonly disponibilidad = signal<ScheduleSlot[]>([]);
+  readonly diasDisponibles = computed(() => this.disponibilidad().map((f) => f.dia));
 
   // ---- Formulario "deja tu resena" ----
   readonly nuevaCalificacion = signal(0);
@@ -41,7 +47,19 @@ export class EmployeeDetailPage implements OnInit {
   readonly enviandoResena = signal(false);
   readonly errorResena = signal('');
 
+  // ---- Guardar perfil ----
+  readonly guardado = signal(false);
+  readonly guardando = signal(false);
+  readonly errorGuardado = signal('');
+
   ngOnInit(): void {
+    if (this.isLoggedIn()) {
+      this.employeeService.saved().subscribe({
+        next: (lista) => this.guardado.set(lista.some((e) => e.id === this.id())),
+        error: () => this.guardado.set(false),
+      });
+    }
+
     this.employeeService.getById(this.id()).subscribe({
       next: (e) => {
         this.employee.set(e);
@@ -58,6 +76,30 @@ export class EmployeeDetailPage implements OnInit {
     this.employeeService.availability(this.id()).subscribe({
       next: (d) => this.disponibilidad.set(d ?? []),
       error: () => this.disponibilidad.set([]),
+    });
+  }
+
+  /** Guarda o quita el perfil de la lista del usuario; sin sesion, lleva al login. */
+  alternarGuardado(): void {
+    if (!this.isLoggedIn()) {
+      this.router.navigate(['/auth/login'], { queryParams: { redirect: this.router.url } });
+      return;
+    }
+    const quitar = this.guardado();
+    this.guardando.set(true);
+    this.errorGuardado.set('');
+    const peticion: Observable<unknown> = quitar
+      ? this.employeeService.unsave(this.id())
+      : this.employeeService.save(this.id());
+    peticion.subscribe({
+      next: () => {
+        this.guardado.set(!quitar);
+        this.guardando.set(false);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.guardando.set(false);
+        this.errorGuardado.set(e.error?.error?.mensaje ?? 'No pudimos guardar el perfil. Intenta de nuevo.');
+      },
     });
   }
 
