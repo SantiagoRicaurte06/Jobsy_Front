@@ -2,7 +2,8 @@ import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ProfileService } from '../../../core/services';
+import { EmployeeService, ProfileService } from '../../../core/services';
+import { User } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -16,6 +17,9 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 })
 export class EditProfilePage implements OnInit {
   private profileService = inject(ProfileService);
+  private employeeService = inject(EmployeeService);
+  /** Solo el empleado tiene descripcion publica. */
+  private esEmpleado = false;
   private router = inject(Router);
 
   readonly cargando = signal(true);
@@ -39,6 +43,7 @@ export class EditProfilePage implements OnInit {
     nombre: R.nombrePersona('El nombre', this.nombre()),
     apellido: R.nombrePersona('El apellido', this.apellido()),
     telefono: this.telefono().trim() ? R.telefono(this.telefono()) : null,
+    descripcion: R.texto('La descripción', this.descripcion(), 0, 1000),
   }));
   readonly opcionesEspecialidad = [
     'Limpieza profunda', 'Cocina', 'Planchado', 'Zonas verdes',
@@ -53,9 +58,27 @@ export class EditProfilePage implements OnInit {
         this.email.set(u.email);
         this.telefono.set(u.telefono ?? '');
         this.ciudad.set(u.ciudad ?? 'Yopal');
+        this.esEmpleado = u.rol === 'empleado';
+        if (this.esEmpleado) {
+          this.employeeService.getById(u.id).subscribe((e) => {
+            this.descripcion.set(e?.descripcion ?? '');
+            this.especialidades.set(this.aOpciones(e?.especialidades ?? []));
+          });
+        }
       }
       this.cargando.set(false);
     });
+  }
+
+  /**
+   * La base guarda nombres largos ("Cocina y alimentación") y el formulario
+   * usa los cortos ("Cocina"): mismo criterio que idEspecialidad en el mid.
+   */
+  private aOpciones(nombres: string[]): string[] {
+    const n = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    return this.opcionesEspecialidad.filter((o) =>
+      nombres.some((x) => n(x) === n(o) || n(x).startsWith(n(o) + ' ')),
+    );
   }
 
   toggleEspecialidad(e: string): void {
@@ -79,7 +102,9 @@ export class EditProfilePage implements OnInit {
         apellido: this.apellido().trim(),
         telefono: this.telefono(),
         ciudad: this.ciudad(),
-      })
+        // Antes se capturaba y no se enviaba: la descripcion nunca se guardaba.
+        ...(this.esEmpleado ? { descripcion: this.descripcion().trim(), especialidades: this.especialidades() } : {}),
+      } as Partial<User>)
       .subscribe({
         next: () => {
           this.guardando.set(false);

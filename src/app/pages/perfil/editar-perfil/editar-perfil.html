@@ -63,7 +63,7 @@
 
       <div class="grupo_campo">
         <label class="etiqueta" for="descripcion">Descripción</label>
-        <textarea id="descripcion" class="area_texto"
+        <textarea id="descripcion" maxlength="1000" class="area_texto"
           placeholder="Cuenta brevemente quién eres y cómo trabajas."
           [ngModel]="descripcion()" (ngModelChange)="descripcion.set($event)" name="descripcion"></textarea>
       </div>
