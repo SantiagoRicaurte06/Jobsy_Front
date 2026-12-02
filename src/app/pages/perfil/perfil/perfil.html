@@ -27,7 +27,9 @@
           <jobsy-rating-stars [value]="e.calificacion" [reviews]="e.totalServicios" />
         }
 
-        <p class="perfil__city"><jobsy-icon name="map-pin" /> {{ user()?.ciudad }}</p>
+        @if (user()?.ciudad) {
+          <p class="perfil__city"><jobsy-icon name="map-pin" /> {{ user()?.ciudad }}</p>
+        }
       </div>
 
       <div class="perfil__head-actions">

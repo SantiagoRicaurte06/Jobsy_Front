@@ -18,7 +18,9 @@ export class ApiService {
   private base = environment.apiUrl;
 
   get<T>(path: string, params?: Record<string, string | number | boolean>): Observable<T> {
-    return this.http.get<T>(`${this.base}${path}`, { params: params as never });
+    // HttpParams convierte undefined en el texto "undefined" (?ciudad=undefined vaciaba el buscador).
+    const limpios = params && Object.fromEntries(Object.entries(params).filter(([, v]) => v != null));
+    return this.http.get<T>(`${this.base}${path}`, { params: limpios as never });
   }
 
   post<T>(path: string, body: unknown): Observable<T> {
