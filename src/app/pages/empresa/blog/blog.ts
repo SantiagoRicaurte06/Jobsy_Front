@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component, signal, computed, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiService } from '../../../core/services';
@@ -18,7 +19,7 @@ interface Post {
 @Component({
   selector: 'jobsy-blog',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, RouterLink],
   templateUrl: './blog.html',
   styleUrl: './blog.scss',
 })

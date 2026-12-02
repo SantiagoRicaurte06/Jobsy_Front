@@ -1,11 +1,36 @@
 import { inject } from '@angular/core';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { AuthService } from '../services/auth.service';
+import { environment } from '../../../environments/environment';
 
-/** Adjunta el token JWT a cada peticion saliente. */
+const CLAVE_DISPOSITIVO = 'jobsy.dispositivo';
+
+/**
+ * Id aleatorio de este navegador, para la bitacora de auditoria del servidor.
+ * El navegador no deja leer la MAC del equipo; esto es lo mas cercano.
+ */
+function idDispositivo(): string {
+  try {
+    let id = localStorage.getItem(CLAVE_DISPOSITIVO);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(CLAVE_DISPOSITIVO, id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+}
+
+/** Adjunta el token JWT y el id de dispositivo a cada peticion al middleware. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = inject(AuthService).token;
-  if (!token) return next(req);
+  if (!req.url.startsWith(environment.apiUrl)) return next(req);
 
-  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
+  const token = inject(AuthService).token;
+  const headers: Record<string, string> = {};
+  const dispositivo = idDispositivo();
+  if (dispositivo) headers['X-Dispositivo'] = dispositivo;
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  return next(req.clone({ setHeaders: headers }));
 };

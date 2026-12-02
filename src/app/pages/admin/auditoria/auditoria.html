@@ -1,0 +1,93 @@
+<section class="admin-auditoria">
+  <header class="admin-auditoria__head">
+    <div>
+      <h1 class="admin-auditoria__title">Auditoría</h1>
+      <p class="admin-auditoria__subtitle">
+        Todo lo que hace cada usuario: fecha, IP, navegador, dispositivo y aceptaciones legales. No se puede editar ni borrar.
+      </p>
+    </div>
+    <button type="button" class="boton_secundario" (click)="exportarCsv()" [disabled]="!eventos().length">
+      <jobsy-icon name="download" /> Exportar CSV
+    </button>
+  </header>
+
+  <form class="tarjeta admin-auditoria__filtros" (ngSubmit)="buscar()">
+    <label>Correo del usuario
+      <input class="campo" type="email" name="email" [(ngModel)]="email" placeholder="persona@correo.com" />
+    </label>
+    <label>Id de usuario
+      <input class="campo" type="text" inputmode="numeric" name="usuario" [(ngModel)]="usuario" />
+    </label>
+    <label>Tipo
+      <select class="campo" name="accion" [(ngModel)]="accion">
+        @for (a of acciones; track a.valor) { <option [value]="a.valor">{{ a.texto }}</option> }
+      </select>
+    </label>
+    <label>IP
+      <input class="campo" type="text" name="ip" [(ngModel)]="ip" />
+    </label>
+    <label>Desde
+      <input class="campo" type="date" name="desde" [(ngModel)]="desde" />
+    </label>
+    <label>Hasta
+      <input class="campo" type="date" name="hasta" [(ngModel)]="hasta" />
+    </label>
+    <div class="admin-auditoria__acciones">
+      <button type="submit" class="boton_principal" [disabled]="cargando()">Buscar</button>
+      <button type="button" class="boton_simple" (click)="limpiar()">Limpiar</button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="tarjeta admin-auditoria__tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Fecha (Colombia)</th>
+          <th scope="col">Usuario</th>
+          <th scope="col">Acción</th>
+          <th scope="col">Resultado</th>
+          <th scope="col">IP</th>
+          <th scope="col">Dispositivo / navegador</th>
+          <th scope="col">Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of eventos(); track e.id) {
+          <tr [class.is-legal]="e.accion === 'aceptacion_legal'">
+            <td>{{ e.fecha | date: 'yyyy-MM-dd HH:mm:ss' : '-0500' }}</td>
+            <td>{{ e.usuarioId ? '#' + e.usuarioId : 'Visitante' }}</td>
+            <td>
+              @if (e.accion === 'aceptacion_legal') {
+                <strong>Aceptación legal</strong>
+              } @else {
+                <code>{{ e.metodo }} {{ e.ruta }}</code>
+              }
+            </td>
+            <td [class.is-error]="e.estado >= 400">{{ e.estado }}</td>
+            <td><code>{{ e.ip }}</code></td>
+            <td class="admin-auditoria__agente" [title]="e.agenteUsuario">
+              <code>{{ e.dispositivo || '—' }}</code><br />{{ e.agenteUsuario }}
+            </td>
+            <td class="admin-auditoria__detalle"><code>{{ e.detalle }}</code></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="admin-auditoria__vacio">
+              {{ cargando() ? 'Cargando…' : 'No hay registros con esos filtros.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="admin-auditoria__paginas" aria-label="Paginación">
+    <button type="button" class="boton_simple" [disabled]="pagina() <= 1 || cargando()" (click)="buscar(pagina() - 1)">Anterior</button>
+    <span>Página {{ pagina() }}</span>
+    <button type="button" class="boton_simple" [disabled]="!hayMas() || cargando()" (click)="buscar(pagina() + 1)">Siguiente</button>
+  </nav>
+</section>

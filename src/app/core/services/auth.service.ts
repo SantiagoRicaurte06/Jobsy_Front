@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { User, LoginRequest, LoginResponse, RegisterRequest, UserRole } from '../models';
 import { RegistrationDraft, UsuarioRegistrado } from './registration.service';
 import { MOCK_USERS, mockResponse } from '../../mocks';
+import { aceptaciones } from '../../pages/legal/textos';
 
 /** "Base de datos" simulada de registros; persiste en localStorage como JSON. */
 const USUARIOS_KEY = 'jobsy_usuarios';
@@ -85,6 +86,7 @@ export class AuthService {
     const payload: RegisterRequest = {
       nombre: draft.nombre, apellido: draft.apellido, email: draft.email,
       password: draft.password, rol,
+      aceptaciones: aceptaciones('terminos_usuarios', 'tratamiento_datos'),
     };
     const opcionales: Partial<RegisterRequest> = {
       nacionalidad: draft.nacionalidad, genero: draft.genero, fechaNacimiento: draft.fechaNacimiento,

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { RegistrationService } from '../../../core/services';
 import * as R from '../../../core/validation/reglas';
+import { EMPRESA } from '../../legal/textos';
 
 @Component ({
   selector: 'jobsy-create-account',
@@ -21,7 +22,10 @@ export class CreateAccountPage {
   readonly email = signal('')
   readonly password = signal('')
   readonly confirm = signal('')
-  readonly acepta = signal(false);
+  readonly aceptaTerminos = signal(false);
+  readonly aceptaDatos = signal(false);
+  readonly responsable = EMPRESA.razonSocial;
+  readonly correoDatos = EMPRESA.correoDatos;
   readonly error = signal('');
 
   submit(): void {
@@ -46,8 +50,9 @@ export class CreateAccountPage {
       this.error.set('Las contraseñas no coinciden.');
       return;
     }
-    if (!this.acepta()) {
-      this.error.set('Debes aceptar los términos y condiciones.');
+    // Son dos autorizaciones distintas: cada una con su casilla (Ley 1581).
+    if (!this.aceptaTerminos() || !this.aceptaDatos()) {
+      this.error.set('Debes aceptar los términos y condiciones y autorizar el tratamiento de tus datos.');
       return;
     }
 

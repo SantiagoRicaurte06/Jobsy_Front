@@ -1,0 +1,61 @@
+@use 'variables' as v;
+@use 'mixins' as m;
+
+.admin-auditoria {
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: v.$space-4;
+    margin-bottom: v.$space-5;
+    padding-bottom: v.$space-4;
+    border-bottom: 3px solid v.$color-cta;
+  }
+
+  &__title {
+    margin: 0 0 v.$space-1;
+    @include m.display(v.$font-size-2xl);
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: v.$font-size-sm;
+    color: v.$color-text-muted;
+  }
+
+  &__filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: v.$space-3;
+    padding: v.$space-4;
+    margin-bottom: v.$space-4;
+
+    label { display: flex; flex-direction: column; gap: v.$space-1; font-size: v.$font-size-sm; }
+  }
+
+  &__acciones { display: flex; align-items: flex-end; gap: v.$space-2; }
+
+  &__tabla {
+    overflow-x: auto;
+
+    table { width: 100%; border-collapse: collapse; font-size: v.$font-size-sm; }
+    th, td { padding: v.$space-2 v.$space-3; border-bottom: 1px solid v.$color-border; text-align: left; vertical-align: top; }
+    th { white-space: nowrap; }
+    td:first-child { white-space: nowrap; }
+    code { word-break: break-all; }
+    .is-legal { background: v.$color-success-pale; }
+    .is-error { color: v.$color-danger; font-weight: 600; }
+  }
+
+  &__agente { max-width: 260px; color: v.$color-text-muted; }
+  &__detalle { max-width: 280px; }
+  &__vacio { text-align: center; color: v.$color-text-muted; padding: v.$space-5; }
+
+  &__paginas {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: v.$space-3;
+    margin-top: v.$space-3;
+  }
+}

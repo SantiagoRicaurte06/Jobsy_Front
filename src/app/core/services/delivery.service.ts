@@ -17,6 +17,8 @@ export class DeliveryService {
 
   readonly datos = this._datos.asReadonly();
   readonly confirmados = this._confirmados.asReadonly();
+  /** Casilla "Leí y acepto las Condiciones de compra" de esta compra. */
+  readonly aceptaCondiciones = signal(false);
 
   confirmar(datos: DeliveryInfo, recordar: boolean): void {
     this._datos.set(datos);
@@ -32,6 +34,7 @@ export class DeliveryService {
   /** Vuelve al paso de entrega (boton "Cambiar") o empieza otra compra. */
   editar(): void {
     this._confirmados.set(false);
+    this.aceptaCondiciones.set(false);
   }
 }
 

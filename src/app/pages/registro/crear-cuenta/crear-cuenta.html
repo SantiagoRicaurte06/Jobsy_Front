@@ -43,9 +43,16 @@
     </div>
 
     <label class="casilla terminos_crear_cuenta">
-      <input type="checkbox" [ngModel]="acepta()" (ngModelChange)="acepta.set($event)" name="acepta" />
-      <span>Acepto los <a routerLink="/legal/terminos" target="_blank">términos y condiciones</a> y la
-      <a routerLink="/legal/privacidad" target="_blank">política de privacidad</a>.</span>
+      <input type="checkbox" [ngModel]="aceptaTerminos()" (ngModelChange)="aceptaTerminos.set($event)" name="aceptaTerminos" />
+      <span>Leí y acepto los <a routerLink="/legal/terminos" target="_blank">Términos y condiciones</a>.</span>
+    </label>
+
+    <label class="casilla terminos_crear_cuenta">
+      <input type="checkbox" [ngModel]="aceptaDatos()" (ngModelChange)="aceptaDatos.set($event)" name="aceptaDatos" />
+      <span>Autorizo a {{ responsable }} a tratar mis datos personales para crear y administrar mi cuenta, verificar mi
+      identidad, gestionar ofertas, postulaciones, contrataciones, pagos y reclamos, según la
+      <a routerLink="/legal/privacidad" target="_blank">Política de tratamiento de datos</a>. Conozco mis derechos a
+      conocer, actualizar, rectificar y suprimir mis datos y revocar esta autorización en {{ correoDatos }}.</span>
     </label>
 
     @if (error()) {
