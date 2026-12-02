@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { LegalDocumentPage } from './documento';
 import { DOCUMENTOS } from '../textos';
 
 describe('LegalDocumentPage', () => {
   it('muestra cada documento con todas sus secciones', async () => {
-    await TestBed.configureTestingModule({ imports: [LegalDocumentPage] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [LegalDocumentPage], providers: [provideRouter([])] }).compileComponents();
     for (const clave of Object.keys(DOCUMENTOS) as (keyof typeof DOCUMENTOS)[]) {
       const fixture = TestBed.createComponent(LegalDocumentPage);
       fixture.componentRef.setInput('doc', clave);

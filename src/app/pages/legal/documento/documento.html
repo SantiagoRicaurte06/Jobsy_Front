@@ -13,7 +13,7 @@
       <span class="titulo_indice">Contenido</span>
       <ul>
         @for (s of documento().secciones; track s.id) {
-          <li><a [href]="'#' + s.id">{{ s.titulo }}</a></li>
+          <li><a routerLink="." [fragment]="s.id">{{ s.titulo }}</a></li>
         }
       </ul>
     </nav>
