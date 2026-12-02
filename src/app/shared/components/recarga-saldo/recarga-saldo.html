@@ -14,16 +14,16 @@
     [value]="monto()" (input)="monto.set(+$any($event.target).value)" />
 
   <label class="etiqueta" for="r-titular">Titular</label>
-  <input id="r-titular" class="campo" autocomplete="cc-name" [value]="titular()" (input)="titular.set($any($event.target).value)" />
+  <input id="r-titular" maxlength="60" class="campo" autocomplete="cc-name" [value]="titular()" (input)="titular.set($any($event.target).value)" />
 
   <label class="etiqueta" for="r-numero">Numero de tarjeta</label>
-  <input id="r-numero" class="campo" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111"
+  <input id="r-numero" maxlength="23" class="campo" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111"
     [value]="numero()" (input)="numero.set($any($event.target).value)" />
 
   <div class="recarga__fila">
     <div>
       <label class="etiqueta" for="r-venc">Vence (MM/AA)</label>
-      <input id="r-venc" class="campo" autocomplete="cc-exp" placeholder="12/30" [value]="venc()" (input)="venc.set($any($event.target).value)" />
+      <input id="r-venc" maxlength="5" class="campo" autocomplete="cc-exp" placeholder="12/30" [value]="venc()" (input)="venc.set($any($event.target).value)" />
     </div>
     <div>
       <label class="etiqueta" for="r-cvv">CVV</label>

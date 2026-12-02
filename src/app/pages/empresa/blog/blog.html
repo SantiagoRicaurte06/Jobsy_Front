@@ -57,7 +57,7 @@
       <p class="pildora_exito" role="status">¡Listo! Te llegará una nota al mes.</p>
     } @else {
       <form class="form_newsletter" (submit)="suscribir($event)">
-        <input type="email" class="campo" placeholder="tu@correo.com" aria-label="Correo electrónico" required
+        <input type="email" class="campo" placeholder="tu@correo.com" aria-label="Correo electrónico" maxlength="150" required
           [value]="correoBoletin()" (input)="correoBoletin.set($any($event.target).value)" />
         <button type="submit" class="boton_principal" [disabled]="enviandoBoletin()">
           {{ enviandoBoletin() ? 'Enviando...' : 'Suscribirme' }}
