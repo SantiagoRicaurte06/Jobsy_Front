@@ -36,6 +36,9 @@ export class AppLayoutComponent {
     { initialValue: false },
   );
 
+  /** Se creo la cuenta pero se dejaron los pasos del registro para despues. */
+  readonly perfilIncompleto = this.auth.perfilIncompleto;
+
   cerrarAviso(): void {
     this.router.navigate([], { queryParams: { aviso: null }, queryParamsHandling: 'merge', replaceUrl: true });
   }

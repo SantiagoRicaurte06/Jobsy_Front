@@ -23,6 +23,13 @@
             <button type="button" (click)="cerrarAviso()" aria-label="Cerrar aviso"><jobsy-icon name="x" /></button>
           </p>
         }
+        @if (perfilIncompleto()) {
+          <p class="aviso_permiso_marco_privado" role="status">
+            <jobsy-icon name="info" />
+            <span>Te faltan datos de tu perfil. Complétalos para postularte y aparecer en las búsquedas.</span>
+            <a routerLink="/registro/checklist" class="boton_principal">Completar</a>
+          </p>
+        }
         <router-outlet />
       </main>
     </div>

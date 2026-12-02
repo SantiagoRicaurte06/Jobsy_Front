@@ -10,3 +10,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
   if (auth.isLoggedIn()) return true;
   return router.createUrlTree(['/auth/login'], { queryParams: { redirect: state.url } });
 };
+
+/** Antes de postularse hay que terminar los pasos del registro. */
+export const perfilCompletoGuard: CanActivateFn = () => {
+  if (!inject(AuthService).perfilIncompleto()) return true;
+  return inject(Router).createUrlTree(['/registro/checklist']);
+};

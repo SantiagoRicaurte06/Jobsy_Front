@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, roleGuard } from './core/guards';
+import { authGuard, guestGuard, perfilCompletoGuard, roleGuard } from './core/guards';
 
 /**
  * Rutas de Jobsy, agrupadas por layout.
@@ -36,7 +36,7 @@ export const routes: Routes = [
       {
         path: 'empleos/:id/postularme',
         // El middleware solo acepta postulaciones de cuentas de empleado.
-        canActivate: [authGuard, roleGuard(['empleado'])],
+        canActivate: [authGuard, roleGuard(['empleado']), perfilCompletoGuard],
         loadComponent: () =>
           import('./pages/empleos/asistente-postulacion/asistente-postulacion').then((m) => m.ApplyWizardPage),
         title: 'Postularme — Jobsy',
@@ -231,23 +231,29 @@ export const routes: Routes = [
   // ============================================================
   {
     path: 'registro',
-    canActivate: [guestGuard],
     loadComponent: () =>
       import('./shared/layouts/auth-layout/auth-layout').then((m) => m.AuthLayoutComponent),
+    // La cuenta se crea al elegir el rol: los pasos siguientes ya van con sesion.
     children: [
       { path: '', redirectTo: 'crear-cuenta', pathMatch: 'full' },
       {
         path: 'crear-cuenta',
+        canActivate: [guestGuard],
         loadComponent: () =>
           import('./pages/registro/crear-cuenta/crear-cuenta').then((m) => m.CreateAccountPage),
         title: 'Crear cuenta — Jobsy',
       },
       {
         path: 'rol',
+        canActivate: [guestGuard],
         loadComponent: () =>
           import('./pages/registro/elegir-rol/elegir-rol').then((m) => m.SelectRolePage),
         title: 'Seleccionar rol — Jobsy',
       },
+      {
+        path: '',
+        canActivateChild: [authGuard],
+        children: [
       {
         path: 'checklist',
         loadComponent: () =>
@@ -279,6 +285,8 @@ export const routes: Routes = [
             (m) => m.AccountCreatedPage,
           ),
         title: 'Cuenta creada — Jobsy',
+      },
+        ],
       },
     ],
   },

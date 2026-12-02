@@ -1,5 +1,6 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { UserRole, WorkModality } from '../models';
+import { AuthService } from './auth.service';
 
 /** Datos que se van acumulando durante el onboarding por pasos. */
 export interface RegistrationDraft {
@@ -48,9 +49,11 @@ const EMPTY: RegistrationDraft = {
 @Injectable({ providedIn: 'root' })
 export class RegistrationService {
   private _draft = signal<RegistrationDraft>({ ...EMPTY });
+  private auth = inject(AuthService);
 
   readonly draft = this._draft.asReadonly();
-  readonly rol = computed(() => this._draft().rol);
+  // Tras recargar en mitad de los pasos el borrador se pierde, pero la cuenta ya existe.
+  readonly rol = computed(() => this._draft().rol ?? this.auth.role());
 
   /** Pasos visibles en la barra de progreso. El empleador no elige modalidad de trabajo. */
   readonly steps = computed(() =>
