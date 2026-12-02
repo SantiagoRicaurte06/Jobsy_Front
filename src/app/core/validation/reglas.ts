@@ -100,6 +100,22 @@ export function nombrePersona(etiqueta: string, valor: string | null | undefined
   return RE_NOMBRE.test((valor ?? '').trim()) ? null : `${etiqueta} solo puede tener letras.`;
 }
 
+/** Requisitos de contraseña (MID_JOBSY/services/auth.go ValidarPassword), para mostrarlos en vivo. */
+export function requisitosPassword(p: string): { texto: string; ok: boolean }[] {
+  const bytes = new TextEncoder().encode(p).length; // el servidor cuenta bytes (límite de bcrypt)
+  return [
+    { texto: 'Al menos 8 caracteres', ok: bytes >= 8 },
+    { texto: 'Máximo 72 caracteres', ok: bytes <= 72 },
+    { texto: 'Al menos una letra', ok: /[A-Za-z]/.test(p) },
+    { texto: 'Al menos un número', ok: /\d/.test(p) },
+  ];
+}
+
+export function password(p: string): string | null {
+  const falta = requisitosPassword(p).find((r) => !r.ok);
+  return falta ? `La contraseña no cumple: ${falta.texto.toLowerCase()}.` : null;
+}
+
 export function ciudad(valor: string | null | undefined): string | null {
   const err = texto('La ciudad', valor, 3, 60);
   if (err) return err;

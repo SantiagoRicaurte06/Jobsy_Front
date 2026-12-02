@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import * as R from '../../../core/validation/reglas';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -51,6 +52,7 @@ export class SettingsPage implements OnInit {
   readonly passwordActual = signal('');
   readonly passwordNueva = signal('');
   readonly passwordConfirm = signal('');
+  readonly requisitos = computed(() => R.requisitosPassword(this.passwordNueva()));
   readonly errorPassword = signal('');
   readonly passwordCambiada = signal(false);
 
@@ -97,8 +99,9 @@ export class SettingsPage implements OnInit {
   cambiarPassword(): void {
     this.passwordCambiada.set(false);
 
-    if (this.passwordNueva().length < 8) {
-      this.errorPassword.set('La nueva contraseña debe tener al menos 8 caracteres.');
+    const errPassword = R.password(this.passwordNueva());
+    if (errPassword) {
+      this.errorPassword.set(errPassword);
       return;
     }
     if (this.passwordNueva() !== this.passwordConfirm()) {

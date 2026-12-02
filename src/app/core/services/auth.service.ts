@@ -118,6 +118,12 @@ export class AuthService {
     return this.api.post<void>(`${environment.endpoints.usuarios}/recuperar`, { email });
   }
 
+  /** Fija la contrasena nueva con el token del enlace de recuperacion. */
+  resetPassword(token: string, password: string): Observable<void> {
+    if (environment.useMocks) return mockResponse(undefined as void);
+    return this.api.post<void>(`${environment.endpoints.usuarios}/restablecer`, { token, password });
+  }
+
   logout(): void {
     this.storage.remove(StorageKeys.session);
     // Datos personales recordados para el checkout: en un equipo compartido

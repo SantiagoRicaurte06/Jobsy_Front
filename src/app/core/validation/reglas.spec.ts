@@ -48,4 +48,10 @@ describe('reglas de validacion', () => {
     expect(R.tarifa(99_999_999)).not.toBeNull();
     expect(R.tarifa(25000)).toBeNull();
   });
+
+  it('password', () => {
+    expect(R.password('abc12345')).toBeNull();
+    for (const p of ['abc1234', 'abcdefgh', '12345678', 'a1'.repeat(37)]) expect(R.password(p)).not.toBeNull();
+    expect(R.requisitosPassword('abc').map((r) => r.ok)).toEqual([false, true, true, false]);
+  });
 });

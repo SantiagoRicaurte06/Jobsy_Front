@@ -1,30 +1,83 @@
 <div class="recuperar tarjeta">
-  <header class="recuperar__head">
-    <h1 class="recuperar__title">Restablecer contraseña</h1>
-    <p class="recuperar__subtitle">
-      Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
+  @if (token) {
+    <header class="recuperar__head">
+      <h1 class="recuperar__title">Nueva contraseña</h1>
+      <p class="recuperar__subtitle">
+        Usa al menos 8 caracteres, combinando letras y números.
+      </p>
+    </header>
+
+    <form (ngSubmit)="restablecer()">
+      <div class="grupo_campo">
+        <label class="etiqueta" for="password">Nueva contraseña</label>
+        <input
+          id="password" maxlength="72" minlength="8"
+          type="password"
+          class="campo"
+          autocomplete="new-password"
+          required
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          name="password" />
+      </div>
+
+      <div class="grupo_campo">
+        <label class="etiqueta" for="confirmacion">Confirmar contraseña</label>
+        <input
+          id="confirmacion" maxlength="72"
+          type="password"
+          class="campo"
+          autocomplete="new-password"
+          required
+          [ngModel]="confirmacion()"
+          (ngModelChange)="confirmacion.set($event)"
+          name="confirmacion" />
+      </div>
+
+      @if (error()) {
+        <p class="error error_acceso" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="boton_principal boton_ancho" [disabled]="cargando() || !password()">
+        {{ cargando() ? 'Guardando...' : 'Cambiar contraseña' }}
+      </button>
+    </form>
+
+    <p class="recuperar__back">
+      <a routerLink="/auth/recuperar">Solicitar un enlace nuevo</a>
     </p>
-  </header>
+  } @else {
+    <header class="recuperar__head">
+      <h1 class="recuperar__title">Restablecer contraseña</h1>
+      <p class="recuperar__subtitle">
+        Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
+      </p>
+    </header>
 
-  <form (ngSubmit)="submit()">
-    <div class="grupo_campo">
-      <label class="etiqueta" for="email">Correo electrónico</label>
-      <input
-        id="email"
-        type="email"
-        class="campo"
-        placeholder="tucorreo@ejemplo.com"
-        autocomplete="email"
-        required
-        [ngModel]="email()"
-        (ngModelChange)="email.set($event)"
-        name="email" />
-    </div>
+    <form (ngSubmit)="submit()">
+      <div class="grupo_campo">
+        <label class="etiqueta" for="email">Correo electrónico</label>
+        <input
+          id="email" maxlength="150"
+          type="email"
+          class="campo"
+          placeholder="tucorreo@ejemplo.com"
+          autocomplete="email"
+          required
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          name="email" />
+      </div>
 
-    <button type="submit" class="boton_principal boton_ancho" [disabled]="cargando()">
-      {{ cargando() ? 'Enviando...' : 'Enviar enlace' }}
-    </button>
-  </form>
+      @if (error()) {
+        <p class="error error_acceso" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="boton_principal boton_ancho" [disabled]="cargando()">
+        {{ cargando() ? 'Enviando...' : 'Enviar enlace' }}
+      </button>
+    </form>
+  }
 
   <p class="recuperar__back">
     <a routerLink="/auth/login"><jobsy-icon name="arrow-left" /> Volver a iniciar sesión</a>

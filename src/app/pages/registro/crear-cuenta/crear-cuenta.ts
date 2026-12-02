@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { RegistrationService } from '../../../core/services';
@@ -22,6 +22,7 @@ export class CreateAccountPage {
   readonly email = signal('')
   readonly password = signal('')
   readonly confirm = signal('')
+  readonly requisitos = computed(() => R.requisitosPassword(this.password()));
   readonly aceptaTerminos = signal(false);
   readonly aceptaDatos = signal(false);
   readonly responsable = EMPRESA.razonSocial;
@@ -42,8 +43,9 @@ export class CreateAccountPage {
       this.error.set(invalido);
       return;
     }
-    if (this.password().length < 8) {
-      this.error.set('La contraseña debe tener al menos 8 caracteres.');
+    const errPassword = R.password(this.password());
+    if (errPassword) {
+      this.error.set(errPassword);
       return;
     }
     if (this.password() !== this.confirm()) {
