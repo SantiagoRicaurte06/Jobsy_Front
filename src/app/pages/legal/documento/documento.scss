@@ -1,0 +1,15 @@
+// El resto del estilo vive en las clases globales .grid_legal, .indice_legal,
+// .cuerpo_legal y .bloque_legal (src/styles.scss).
+.bloque_legal {
+  ul, ol { padding-left: 1.25rem; margin: 0 0 1rem; }
+  li { margin-bottom: 0.4rem; line-height: 1.6; }
+}
+
+.tabla_legal {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th, td { padding: 0.6rem 0.75rem; border: 1px solid rgba(0, 0, 0, 0.1); text-align: left; vertical-align: top; }
+  th { background: rgba(0, 0, 0, 0.04); font-weight: 600; }
+}

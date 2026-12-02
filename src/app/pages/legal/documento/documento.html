@@ -1,0 +1,52 @@
+<!-- ============ BANNER ============ -->
+<section class="banner_institucional">
+  <div class="contenedor">
+    <h1 class="titulo_banner">{{ documento().titulo }}</h1>
+    <p class="texto_banner">{{ documento().etiquetaFecha }}: {{ fecha }} · Versión {{ documento().version }}</p>
+  </div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section class="contenedor seccion">
+  <div class="grid_legal">
+    <nav class="indice_legal" aria-label="Índice del documento">
+      <span class="titulo_indice">Contenido</span>
+      <ul>
+        @for (s of documento().secciones; track s.id) {
+          <li><a [href]="'#' + s.id">{{ s.titulo }}</a></li>
+        }
+      </ul>
+    </nav>
+
+    <div class="cuerpo_legal">
+      @for (s of documento().secciones; track s.id) {
+        <article [id]="s.id" class="bloque_legal">
+          <h2>{{ s.titulo }}</h2>
+          @for (b of s.bloques; track $index) {
+            @switch (b.tipo) {
+              @case ('p') { <p>{{ b.texto }}</p> }
+              @case ('ul') {
+                <ul>@for (i of b.items ?? []; track $index) { <li>{{ i }}</li> }</ul>
+              }
+              @case ('ol') {
+                <ol>@for (i of b.items ?? []; track $index) { <li>{{ i }}</li> }</ol>
+              }
+              @case ('tabla') {
+                <div class="tabla_legal">
+                  <table>
+                    <thead><tr>@for (c of b.cabeceras ?? []; track $index) { <th scope="col">{{ c }}</th> }</tr></thead>
+                    <tbody>
+                      @for (f of b.filas ?? []; track $index) {
+                        <tr>@for (c of f; track $index) { <td>{{ c }}</td> }</tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            }
+          }
+        </article>
+      }
+    </div>
+  </div>
+</section>

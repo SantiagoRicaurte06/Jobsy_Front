@@ -1,7 +1,9 @@
 import { inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { OrderService, CartService, DeliveryService, PaymentDetails } from '../../../core/services';
+import { switchMap } from 'rxjs';
+import { OrderService, CartService, DeliveryService, LegalService, PaymentDetails } from '../../../core/services';
+import { aceptaciones } from '../../legal/textos';
 import { PaymentMethod } from '../../../core/models';
 
 /**
@@ -18,6 +20,7 @@ export abstract class CheckoutBase {
   protected cart = inject(CartService);
   protected router = inject(Router);
   protected entrega = inject(DeliveryService);
+  private legal = inject(LegalService);
 
   readonly procesando = signal(false);
   readonly error = signal('');
@@ -39,10 +42,17 @@ export abstract class CheckoutBase {
       this.error.set('Primero confirma los datos de entrega.');
       return;
     }
+    if (!this.entrega.aceptaCondiciones()) {
+      this.error.set('Debes aceptar las condiciones de compra.');
+      return;
+    }
     this.procesando.set(true);
     this.error.set('');
 
-    this.orderService.checkout(this.cart.items(), metodo, { ...datos, entrega }).subscribe({
+    // Primero queda la constancia de la aceptacion; sin ella no se cobra.
+    this.legal.aceptar(aceptaciones('condiciones_compra')).pipe(
+      switchMap(() => this.orderService.checkout(this.cart.items(), metodo, { ...datos, entrega })),
+    ).subscribe({
       next: (pedido) => {
         this.procesando.set(false);
 

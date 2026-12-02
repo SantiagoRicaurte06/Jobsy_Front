@@ -39,8 +39,8 @@ export class FooterComponent {
         // Públicas: llevar a /app/reportes mandaba al login a quien no tiene cuenta.
         { label: 'Centro de ayuda', path: '/soporte/centro-ayuda' },
         { label: 'Contacto', path: '/soporte/contacto' },
-        { label: 'Términos', path: '/legal/terminos' },
-        { label: 'Privacidad', path: '/legal/privacidad' },
+        { label: 'Términos y condiciones', path: '/legal/terminos' },
+        { label: 'Tratamiento de datos', path: '/legal/privacidad' },
       ],
     },
   ];

@@ -57,4 +57,6 @@ export interface RegisterRequest {
   modalidades?: WorkModality[];
   experiencia?: string;
   especialidades?: string[];
+  /** Documentos que acepto con las casillas del registro (quedan en la bitacora). */
+  aceptaciones: { documento: string; version: string }[];
 }

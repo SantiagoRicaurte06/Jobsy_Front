@@ -172,18 +172,19 @@ export const routes: Routes = [
         title: 'Contacto — Jobsy',
       },
 
-      // ---- Legal ----
-      {
-        path: 'legal/terminos',
-        loadComponent: () => import('./pages/legal/terminos/terminos').then((m) => m.TermsPage),
-        title: 'Términos y Condiciones — Jobsy',
-      },
-      {
-        path: 'legal/privacidad',
-        loadComponent: () =>
-          import('./pages/legal/privacidad/privacidad').then((m) => m.PrivacyPage),
-        title: 'Política de Privacidad — Jobsy',
-      },
+      // ---- Legal: un solo componente, el documento lo dice data.doc ----
+      ...([
+        ['legal/terminos', 'terminos', 'Términos y condiciones'],
+        ['legal/terminos-sitio', 'sitio', 'Términos de uso del sitio'],
+        ['legal/condiciones-compra', 'compra', 'Condiciones de compra'],
+        ['legal/privacidad', 'privacidad', 'Política de tratamiento de datos'],
+        ['legal/cookies', 'cookies', 'Política de cookies'],
+      ] as const).map(([path, doc, titulo]) => ({
+        path,
+        data: { doc },
+        loadComponent: () => import('./pages/legal/documento/documento').then((m) => m.LegalDocumentPage),
+        title: `${titulo} — Jobsy`,
+      })),
     ],
   },
 
@@ -458,6 +459,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/reportes/reportes').then((m) => m.AdminReportsPage),
         title: 'Reportes — Admin Jobsy',
+      },
+      {
+        path: 'auditoria',
+        loadComponent: () =>
+          import('./pages/admin/auditoria/auditoria').then((m) => m.AdminAuditPage),
+        title: 'Auditoría — Admin Jobsy',
       },
     ],
   },

@@ -20,3 +20,4 @@ export * from './notification.service';
 export * from './hiring.service';
 export * from './delivery.service';
 export * from './review.service';
+export * from './legal.service';
