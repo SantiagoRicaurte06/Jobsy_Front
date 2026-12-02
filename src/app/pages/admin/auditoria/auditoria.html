@@ -13,10 +13,10 @@
 
   <form class="tarjeta admin-auditoria__filtros" (ngSubmit)="buscar()">
     <label>Correo del usuario
-      <input class="campo" type="email" name="email" [(ngModel)]="email" placeholder="persona@correo.com" />
+      <input class="campo" type="email" name="email" maxlength="150" [(ngModel)]="email" placeholder="persona@correo.com" />
     </label>
     <label>Id de usuario
-      <input class="campo" type="text" inputmode="numeric" name="usuario" [(ngModel)]="usuario" />
+      <input class="campo" type="text" inputmode="numeric" name="usuario" maxlength="10" [(ngModel)]="usuario" />
     </label>
     <label>Tipo
       <select class="campo" name="accion" [(ngModel)]="accion">
@@ -24,7 +24,7 @@
       </select>
     </label>
     <label>IP
-      <input class="campo" type="text" name="ip" [(ngModel)]="ip" />
+      <input class="campo" type="text" name="ip" maxlength="45" [(ngModel)]="ip" />
     </label>
     <label>Desde
       <input class="campo" type="date" name="desde" [(ngModel)]="desde" />

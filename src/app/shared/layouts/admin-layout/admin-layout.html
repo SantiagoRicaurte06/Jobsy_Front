@@ -44,7 +44,7 @@
       </nav>
 
       <div class="herramientas_marco_admin">
-        <input #q type="search" class="buscador_marco_admin" placeholder="Buscar productos por nombre o SKU" aria-label="Buscar productos"
+        <input #q type="search" class="buscador_marco_admin" maxlength="100" placeholder="Buscar productos por nombre o SKU" aria-label="Buscar productos"
           (keydown.enter)="buscar(q.value)" />
         <div class="avisos_marco_admin">
           <button type="button" class="boton_icono_marco_admin" aria-label="Pendientes"

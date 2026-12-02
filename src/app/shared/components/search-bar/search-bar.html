@@ -3,7 +3,7 @@
     <span class="icono_barra_busqueda" aria-hidden="true"><jobsy-icon name="search" /></span>
     <input
       type="search"
-      class="entrada_barra_busqueda"
+      class="entrada_barra_busqueda" maxlength="100"
       [placeholder]="placeholder()"
       [ngModel]="termino()"
       (ngModelChange)="termino.set($event)"
@@ -17,7 +17,7 @@
       <input
         type="text"
         class="entrada_barra_busqueda"
-        placeholder="Yopal, Casanare"
+        placeholder="Yopal, Casanare" maxlength="60"
         [ngModel]="ciudad()"
         (ngModelChange)="ciudad.set($event)"
         name="ciudad"

@@ -5,7 +5,7 @@
     <label class="buscador_ayuda">
       <jobsy-icon name="search" />
       <span class="oculto">Buscar en el centro de ayuda</span>
-      <input type="search" placeholder="Escribe tu pregunta: pago, postulación, contraseña…"
+      <input type="search" maxlength="100" placeholder="Escribe tu pregunta: pago, postulación, contraseña…"
         [value]="termino()" (input)="buscar($any($event.target).value)" autocomplete="off" />
       @if (termino()) {
         <button type="button" class="borrar_ayuda" (click)="buscar('')" aria-label="Borrar búsqueda">

@@ -17,7 +17,7 @@
   <div class="tarjeta admin-productos__panel">
     <!-- Filtros -->
     <div class="admin-productos__filtros">
-      <input type="search" class="campo admin-productos__search"
+      <input type="search" class="campo admin-productos__search" maxlength="100"
         placeholder="Buscar por nombre o SKU..."
         [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" name="busqueda"
         aria-label="Buscar productos" />
@@ -119,7 +119,7 @@
     <div class="admin-productos__row">
       <div class="grupo_campo">
         <label class="etiqueta" for="f-sku">SKU</label>
-        <input id="f-sku" type="text" class="campo" placeholder="Se genera solo"
+        <input id="f-sku" maxlength="20" type="text" class="campo" placeholder="Se genera solo"
           [ngModel]="form().sku" (ngModelChange)="set('sku', $event)" name="f-sku" />
       </div>
 
@@ -167,7 +167,7 @@
 
     <div class="grupo_campo">
       <label class="etiqueta" for="f-img">URL de la imagen</label>
-      <input id="f-img" type="url" class="campo" placeholder="https://..."
+      <input id="f-img" maxlength="500" type="url" class="campo" placeholder="https://..."
         [ngModel]="form().imagenUrl" (ngModelChange)="set('imagenUrl', $event)" name="f-img" />
 
       @if (form().imagenUrl) {
