@@ -8,6 +8,7 @@ import { Employee, User, UserDocument, UserDocumentType } from '../../../core/mo
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import * as R from '../../../core/validation/reglas';
 
 @Component({
   selector: 'jobsy-profile',
@@ -52,8 +53,12 @@ export class ProfilePage implements OnInit {
   }
 
   elegirArchivo(event: Event): void {
-    this.archivo = (event.target as HTMLInputElement).files?.[0] ?? null;
-    this.errorDocumento.set('');
+    const input = event.target as HTMLInputElement;
+    const f = input.files?.[0] ?? null;
+    const invalido = f && R.archivo(f, R.TIPOS_DOCUMENTO, 10);
+    this.errorDocumento.set(invalido ?? '');
+    this.archivo = invalido ? null : f;
+    if (invalido) input.value = '';
   }
 
   subirDocumento(): void {

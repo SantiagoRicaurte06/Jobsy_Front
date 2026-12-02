@@ -20,8 +20,8 @@
 
       <div>
         <label class="boton_simple boton_chico" for="foto">Subir foto</label>
-        <input id="foto" type="file" accept="image/*" class="oculto" (change)="onlife($event)" />
-        <p class="ayuda">JPG o PNG, máximo 2 MB.</p>
+        <input id="foto" type="file" accept="image/jpeg,image/png,image/webp" class="oculto" (change)="onlife($event)" />
+        <p class="ayuda">JPG, PNG o WebP, máximo 5 MB.</p>
       </div>
     </div>
 

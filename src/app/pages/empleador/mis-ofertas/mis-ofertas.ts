@@ -156,6 +156,12 @@ export class MyOffersPage implements OnInit {
     const input = event.target as HTMLInputElement;
     const archivos = Array.from(input.files ?? []);
     if (!archivos.length) return;
+    const invalido = R.primero(...archivos.map((f) => R.archivo(f, R.TIPOS_IMAGEN, 5)));
+    if (invalido) {
+      this.aviso.set(invalido);
+      input.value = '';
+      return;
+    }
     this.subiendoFotos.set(o.id);
     // Una a una, en orden: asi la primera elegida queda como principal.
     let cadena = Promise.resolve<OwnJob | undefined>(undefined);
