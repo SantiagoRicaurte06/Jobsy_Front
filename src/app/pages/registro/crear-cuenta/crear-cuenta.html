@@ -29,15 +29,20 @@
 
     <div class="grupo_campo">
       <label class="etiqueta" for="password">Contraseña</label>
-      <input id="password" type="password" class="campo" placeholder="Mínimo 8 caracteres"
+      <input id="password" maxlength="72" type="password" class="campo" placeholder="Mínimo 8 caracteres"
         autocomplete="new-password"
-        [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" />
-      <p class="ayuda">Usa al menos 8 caracteres, con letras y números.</p>
+        [ngModel]="password()" (ngModelChange)="password.set($event)" name="password"
+        aria-describedby="requisitos_password" />
+      <ul id="requisitos_password" class="requisitos" aria-live="polite">
+        @for (r of requisitos(); track r.texto) {
+          <li [class.cumple]="r.ok">{{ r.texto }}<span class="oculto">{{ r.ok ? ': cumplido' : ': pendiente' }}</span></li>
+        }
+      </ul>
     </div>
 
     <div class="grupo_campo">
       <label class="etiqueta" for="confirm">Confirmar contraseña</label>
-      <input id="confirm" type="password" class="campo" placeholder="Repite tu contraseña"
+      <input id="confirm" maxlength="72" type="password" class="campo" placeholder="Repite tu contraseña"
         autocomplete="new-password"
         [ngModel]="confirm()" (ngModelChange)="confirm.set($event)" name="confirm" />
     </div>

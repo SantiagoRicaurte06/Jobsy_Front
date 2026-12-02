@@ -61,6 +61,8 @@ export class LoginPage implements OnInit {
   /** Por que se llego al login: la sesion vencio o hacia falta entrar para ver algo. */
   readonly motivo = this.route.snapshot.queryParamMap.get('motivo') === 'sesion'
     ? 'Tu sesión expiró. Inicia sesión de nuevo para continuar.'
+    : this.route.snapshot.queryParamMap.get('motivo') === 'restablecida'
+      ? 'Tu contraseña se cambió. Ya puedes iniciar sesión.'
     : this.route.snapshot.queryParamMap.get('redirect')
       ? 'Inicia sesión para continuar.'
       : '';
@@ -86,7 +88,7 @@ export class LoginPage implements OnInit {
         if (e.status === 0) this.error.set('No pudimos conectar con el servidor. Revisa tu conexion.');
         else if (e.status === 429) this.error.set('Demasiados intentos. Espera un minuto y vuelve a intentarlo.');
         else if (e.status >= 500) this.error.set('El servicio no esta disponible en este momento. Intenta más tarde.');
-        else this.error.set(e.error?.error?.mensaje ?? 'Usuario o contraseña incorrectos.');
+        else this.error.set(e.error?.error?.mensaje ?? 'Correo o contraseña incorrectos.');
         this.cargando.set(false);
       },
     });

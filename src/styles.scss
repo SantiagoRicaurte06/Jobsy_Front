@@ -249,6 +249,19 @@ table,
   color: v.$color-text-muted;
 }
 
+/* Lista de requisitos de contraseña que se marcan al cumplirse. */
+.requisitos {
+  margin: v.$space-2 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: v.$font-size-xs;
+  color: v.$color-text-muted;
+
+  li::before { content: '○ '; }
+  li.cumple { color: v.$color-success; }
+  li.cumple::before { content: '✓ '; }
+}
+
 .casilla {
   display: flex;
   align-items: center;

@@ -147,19 +147,25 @@
     <div class="configuracion__row">
       <div class="grupo_campo">
         <label class="etiqueta" for="passActual">Contraseña actual</label>
-        <input id="passActual" type="password" class="campo" autocomplete="current-password"
+        <input id="passActual" maxlength="72" type="password" class="campo" autocomplete="current-password"
           [ngModel]="passwordActual()" (ngModelChange)="passwordActual.set($event)" name="passActual" />
       </div>
 
       <div class="grupo_campo">
         <label class="etiqueta" for="passNueva">Nueva contraseña</label>
-        <input id="passNueva" type="password" class="campo" autocomplete="new-password"
-          [ngModel]="passwordNueva()" (ngModelChange)="passwordNueva.set($event)" name="passNueva" />
+        <input id="passNueva" maxlength="72" type="password" class="campo" autocomplete="new-password"
+          [ngModel]="passwordNueva()" (ngModelChange)="passwordNueva.set($event)" name="passNueva"
+          aria-describedby="requisitos_passNueva" />
+        <ul id="requisitos_passNueva" class="requisitos" aria-live="polite">
+          @for (r of requisitos(); track r.texto) {
+            <li [class.cumple]="r.ok">{{ r.texto }}<span class="oculto">{{ r.ok ? ': cumplido' : ': pendiente' }}</span></li>
+          }
+        </ul>
       </div>
 
       <div class="grupo_campo">
         <label class="etiqueta" for="passConfirm">Confirmar</label>
-        <input id="passConfirm" type="password" class="campo" autocomplete="new-password"
+        <input id="passConfirm" maxlength="72" type="password" class="campo" autocomplete="new-password"
           [ngModel]="passwordConfirm()" (ngModelChange)="passwordConfirm.set($event)" name="passConfirm" />
       </div>
     </div>
@@ -201,7 +207,7 @@
     @if (confirmandoBaja()) {
       <div class="grupo_campo">
         <label class="etiqueta" for="passBaja">Escribe tu contraseña para confirmar</label>
-        <input id="passBaja" type="password" class="campo" autocomplete="current-password"
+        <input id="passBaja" maxlength="72" type="password" class="campo" autocomplete="current-password"
           [ngModel]="passwordBaja()" (ngModelChange)="passwordBaja.set($event)" name="passBaja" />
       </div>
 

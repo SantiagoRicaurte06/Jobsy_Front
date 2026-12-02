@@ -10,14 +10,14 @@
 
   <form (ngSubmit)="submit()">
     <div class="grupo_campo">
-      <label class="etiqueta" for="usuario">Usuario o correo electrónico</label>
+      <label class="etiqueta" for="usuario">Correo electrónico</label>
       <div class="campo_acceso">
         <span class="icono_acceso" aria-hidden="true"><jobsy-icon name="user" /></span>
         <input
-          id="usuario"
-          type="text"
+          id="usuario" maxlength="150"
+          type="email"
           class="campo"
-          placeholder="Ingresa tu usuario o correo"
+          placeholder="Ingresa tu correo"
           autocomplete="username"
           [ngModel]="usuario()"
           (ngModelChange)="usuario.set($event)"
@@ -31,7 +31,7 @@
       <div class="campo_acceso">
         <span class="icono_acceso" aria-hidden="true"><jobsy-icon name="lock" /></span>
         <input
-          id="password"
+          id="password" maxlength="72"
           [type]="showPassword() ? 'text' : 'password'"
           class="campo"
           placeholder="Ingresa tu contraseña"
