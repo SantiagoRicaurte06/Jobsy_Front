@@ -28,7 +28,11 @@
     }
   </div>
 
-  <button type="button" class="boton_principal boton_ancho" [disabled]="!selected()" (click)="continue()">
-    Continuar
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <button type="button" class="boton_principal boton_ancho" [disabled]="!selected() || cargando()" (click)="continue()">
+    {{ cargando() ? 'Creando tu cuenta…' : 'Crear cuenta' }}
   </button>
 </div>

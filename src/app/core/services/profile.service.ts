@@ -4,6 +4,7 @@ import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
 import { User, UserDocument, UserDocumentType } from '../models';
 import { MOCK_USERS, mockResponse } from '../../mocks';
+import type { RegistrationDraft } from './registration.service';
 
 /** Usuarios_Api — perfil del usuario autenticado. */
 @Injectable({ providedIn: 'root' })
@@ -16,8 +17,9 @@ export class ProfileService {
     return this.api.get<User>(`${this.path}/perfil`);
   }
 
-  update(data: Partial<User>): Observable<User> {
-    if (environment.useMocks) return mockResponse({ ...MOCK_USERS[1], ...data });
+  /** Cambios parciales; tambien recibe los datos de los pasos del registro. */
+  update(data: Partial<User> | Partial<RegistrationDraft>): Observable<User> {
+    if (environment.useMocks) return mockResponse({ ...MOCK_USERS[1], ...data } as User);
     return this.api.put<User>(`${this.path}/perfil`, data);
   }
 

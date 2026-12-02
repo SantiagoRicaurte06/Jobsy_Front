@@ -2,7 +2,7 @@ import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { EmployeeService, ProfileService } from '../../../core/services';
+import { AuthService, EmployeeService, ProfileService } from '../../../core/services';
 import { User } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -17,6 +17,7 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 })
 export class EditProfilePage implements OnInit {
   private profileService = inject(ProfileService);
+  private auth = inject(AuthService);
   private employeeService = inject(EmployeeService);
   /** Solo el empleado tiene descripcion publica. */
   private esEmpleado = false;
@@ -106,7 +107,8 @@ export class EditProfilePage implements OnInit {
         ...(this.esEmpleado ? { descripcion: this.descripcion().trim(), especialidades: this.especialidades() } : {}),
       } as Partial<User>)
       .subscribe({
-        next: () => {
+        next: (user) => {
+          this.auth.actualizarUsuario(user);
           this.guardando.set(false);
           this.guardado.set(true);
           setTimeout(() => this.router.navigate(['/app/perfil']), 1200);

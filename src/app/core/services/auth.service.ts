@@ -24,6 +24,15 @@ export class AuthService {
   readonly role = computed<UserRole | null>(() => this._user()?.rol ?? null);
   readonly isAdmin = computed(() => this.role() === 'admin');
 
+  /**
+   * La cuenta se crea antes de los pasos del asistente; la ciudad es del
+   * ultimo paso, asi que sin ciudad faltan datos por completar.
+   */
+  readonly perfilIncompleto = computed(() => {
+    const u = this._user();
+    return !!u && u.rol !== 'admin' && !u.ciudad;
+  });
+
   /** Area a la que se dirige cada usuario tras iniciar sesion, segun su rol. */
   readonly homeUrl = computed(() => (this.isAdmin() ? '/admin/dashboard' : '/app/inicio'));
 
@@ -138,6 +147,13 @@ export class AuthService {
 
   get token(): string | null {
     return this.storage.get<LoginResponse>(StorageKeys.session)?.token ?? null;
+  }
+
+  /** Refresca el usuario de la sesion tras editar el perfil, sin volver a entrar. */
+  actualizarUsuario(user: User): void {
+    const sesion = this.storage.get<LoginResponse>(StorageKeys.session);
+    if (sesion) this.storage.set(StorageKeys.session, { ...sesion, user });
+    this._user.set(user);
   }
 
   private persist(res: LoginResponse): void {

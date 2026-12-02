@@ -3,7 +3,7 @@ import { Component, inject, Input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { RegistrationService, AuthService, ProfileService } from '../../../core/services';
 import { environment } from '../../../../environments/environment';
@@ -78,36 +78,32 @@ export class StepLocationPage {
       fotoUrl: environment.useMocks ? this.fotoPreview() : '',
     });
 
-    const draft = this.registration.draft();
+    // La cuenta ya existe (se creo al elegir el rol): aqui solo se completa el perfil.
+    const { nacionalidad, genero, fechaNacimiento, documento, modalidades, experiencia,
+      especialidades, ciudad, barrio, distanciaKm } = this.registration.draft();
+    const datos = { nacionalidad, genero, fechaNacimiento, documento, ciudad, barrio, distanciaKm,
+      ...(this.rol() === 'empleado' ? { modalidades, experiencia, especialidades } : {}) };
+    const foto = environment.useMocks ? null : this.foto;
     this.cargando.set(true);
 
-    // Envía todo el formulario; en mock queda guardado en localStorage como JSON.
-    this.auth
-      .register(draft)
-      .pipe(switchMap(() => this.entrar(draft.email, draft.password)))
+    this.perfil
+      .update(datos)
+      .pipe(
+        // La foto es opcional: si falla se puede subir luego desde el perfil.
+        switchMap((user) =>
+          foto ? this.perfil.uploadPhoto(foto).pipe(map(() => user), catchError(() => of(user))) : of(user),
+        ),
+      )
       .subscribe({
-        next: () => {
+        next: (user) => {
+          this.auth.actualizarUsuario(user);
           this.registration.reset();
           this.router.navigate(['/registro/cuenta-creada']);
         },
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos crear tu cuenta. Intenta de nuevo.');
+          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos guardar tus datos. Intenta de nuevo.');
           this.cargando.set(false);
         },
       });
-  }
-
-  /**
-   * Entra con la cuenta recién creada para no pedir la contraseña otra vez, y
-   * sube la foto si se eligió una. Si algo falla, la cuenta sigue creada: la
-   * pantalla final ofrece iniciar sesión y la foto se puede poner luego.
-   */
-  private entrar(email: string, password: string): Observable<void> {
-    const foto = environment.useMocks ? null : this.foto;
-    return this.auth.login({ usuario: email, password }).pipe(
-      switchMap(() => (foto ? this.perfil.uploadPhoto(foto).pipe(catchError(() => of(null))) : of(null))),
-      map(() => undefined),
-      catchError(() => of(undefined)),
-    );
   }
 }
