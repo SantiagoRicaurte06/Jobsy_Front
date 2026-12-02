@@ -74,7 +74,12 @@ export class PublishOfferPage {
   }
 
   elegirFotos(event: Event): void {
-    this.fotos.set(Array.from((event.target as HTMLInputElement).files ?? []));
+    const input = event.target as HTMLInputElement;
+    const elegidas = Array.from(input.files ?? []);
+    const invalido = R.primero(...elegidas.map((f) => R.archivo(f, R.TIPOS_IMAGEN, 5)));
+    this.error.set(invalido ?? '');
+    if (invalido) input.value = '';
+    this.fotos.set(invalido ? [] : elegidas);
   }
 
   submit(): void {

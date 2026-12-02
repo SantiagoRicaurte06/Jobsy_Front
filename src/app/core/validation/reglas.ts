@@ -183,6 +183,17 @@ export function correo(valor: string | null | undefined): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 150 ? null : 'Escribe un correo válido.';
 }
 
+/** Tipos que acepta cada carpeta del almacen (MID_JOBSY/services/almacen.go tiposPermitidos). */
+export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp'];
+export const TIPOS_DOCUMENTO = ['image/jpeg', 'image/png', 'application/pdf'];
+
+/** Valida tipo y tamaño de un archivo antes de subirlo (el servidor vuelve a comprobarlo). */
+export function archivo(f: File, tipos: string[], maxMB: number): string | null {
+  if (!tipos.includes(f.type)) return `"${f.name}" no es un formato permitido.`;
+  if (f.size > maxMB * 1024 * 1024) return `"${f.name}" supera el máximo de ${maxMB} MB.`;
+  return null;
+}
+
 /** Devuelve el primer error de la lista, o null si todo es valido. */
 export const primero = (...errores: (string | null)[]) => errores.find((e) => e) ?? null;
 

@@ -1,7 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ProfileService } from '../../../core/services';
+import { HttpErrorResponse } from '@angular/common/http';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import * as R from '../../../core/validation/reglas';
 
 @Component({
   selector: 'jobsy-upload-photo',
@@ -24,8 +26,10 @@ export class UploadPhotoPage {
     const file = input.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      this.error.set('La imagen supera los 2 MB.');
+    const invalido = R.archivo(file, R.TIPOS_IMAGEN, 5);
+    input.value = '';
+    if (invalido) {
+      this.error.set(invalido);
       return;
     }
 
@@ -44,8 +48,13 @@ export class UploadPhotoPage {
     if (!file) return;
 
     this.subiendo.set(true);
-    this.profileService.uploadPhoto(file).subscribe(() => {
-      this.router.navigate(['/app/perfil']);
+    this.profileService.uploadPhoto(file).subscribe({
+      next: () => this.router.navigate(['/app/perfil']),
+      // Sin esto el boton se quedaba en "subiendo" si el servidor rechazaba la foto.
+      error: (err: HttpErrorResponse) => {
+        this.error.set(err?.error?.error?.mensaje ?? 'No pudimos subir la foto.');
+        this.subiendo.set(false);
+      },
     });
   }
 }

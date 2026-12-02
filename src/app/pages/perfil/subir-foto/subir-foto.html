@@ -21,7 +21,7 @@
       <label class="boton_secundario boton_chico" for="foto">
         {{ preview() ? 'Cambiar imagen' : 'Seleccionar imagen' }}
       </label>
-      <input id="foto" type="file" accept="image/*" class="oculto" (change)="onFile($event)" />
+      <input id="foto" type="file" accept="image/jpeg,image/png,image/webp" class="oculto" (change)="onFile($event)" />
     </div>
 
     @if (error()) {
@@ -29,8 +29,8 @@
     }
 
     <ul class="subir-foto__tips">
-      <li><jobsy-icon name="check" /> Formatos JPG o PNG</li>
-      <li><jobsy-icon name="check" /> Tamaño máximo 2 MB</li>
+      <li><jobsy-icon name="check" /> Formatos JPG, PNG o WebP</li>
+      <li><jobsy-icon name="check" /> Tamaño máximo 5 MB</li>
       <li><jobsy-icon name="check" /> Preferiblemente cuadrada (1:1)</li>
     </ul>
 

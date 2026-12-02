@@ -40,10 +40,15 @@ export class StepLocationPage {
 
   onlife(event: Event): void {
     const input = event.target as HTMLInputElement;
-      const file = input.files?.[0];
-    if(!file) return;
-
-
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const invalido = R.archivo(file, R.TIPOS_IMAGEN, 5);
+    if (invalido) {
+      this.error.set(invalido);
+      return;
+    }
+    this.error.set('');
     this.foto = file;
     this.fotoPreview.set(URL.createObjectURL(file));
   }

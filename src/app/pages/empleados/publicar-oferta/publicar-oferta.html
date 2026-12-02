@@ -133,7 +133,7 @@
         <input id="fotos" type="file" class="campo" accept="image/jpeg,image/png,image/webp" multiple
           (change)="elegirFotos($event)" />
         <p class="ayuda">
-          La primera foto será la principal. También puedes agregarlas después desde "Mis ofertas".
+          JPG, PNG o WebP, máximo 5 MB cada una. La primera foto será la principal. También puedes agregarlas después desde "Mis ofertas".
           @if (fotos().length) { · {{ fotos().length }} foto(s) elegida(s) }
         </p>
       </div>
