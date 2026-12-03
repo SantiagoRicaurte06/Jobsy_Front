@@ -117,5 +117,7 @@ azul claro `#2B8FE0` (acciones secundarias), verde `#2E9E5B` (verificado).
 ```bash
 npm start          # servidor de desarrollo
 npm run build      # build de producción
-npm test           # tests unitarios
+npx ng test --watch=false   # suite completa, la misma que corre el CI antes de desplegar
 ```
+
+Pruebas de comportamiento (Front#105): los flujos críticos tienen un archivo `*-comportamiento.spec.ts` con caso feliz, validación y error del servidor (checkout por método, registro, buscador de empleos, contrataciones y reseñas, configuración). Utilidades comunes en `src/testing/utilidades.ts`: `sesionComo(rol)`, `configurar(imports)` y `errorMid(mensaje, campos)`.
