@@ -15,13 +15,13 @@
     <!-- ================= Lista ================= -->
     <section class="bandeja__lista">
       <nav class="bandeja__filtros" aria-label="Filtrar reportes">
-        <button type="button" [class.is-active]="filtro() === 'activos'" (click)="filtro.set('activos')">
+        <button type="button" [class.is-active]="filtro() === 'activos'" [attr.aria-pressed]="filtro() === 'activos'" (click)="filtro.set('activos')">
           Activos <span>{{ conteo().activos }}</span>
         </button>
-        <button type="button" [class.is-active]="filtro() === 'resueltos'" (click)="filtro.set('resueltos')">
+        <button type="button" [class.is-active]="filtro() === 'resueltos'" [attr.aria-pressed]="filtro() === 'resueltos'" (click)="filtro.set('resueltos')">
           Resueltos <span>{{ conteo().resueltos }}</span>
         </button>
-        <button type="button" [class.is-active]="filtro() === 'todos'" (click)="filtro.set('todos')">
+        <button type="button" [class.is-active]="filtro() === 'todos'" [attr.aria-pressed]="filtro() === 'todos'" (click)="filtro.set('todos')">
           Todos <span>{{ conteo().todos }}</span>
         </button>
       </nav>
@@ -88,7 +88,7 @@
             <fieldset class="nuevo__tipos">
               <legend class="etiqueta">Tipo de reporte</legend>
               @for (t of tipos; track t.value) {
-                <button type="button" class="nuevo__tipo" [class.is-selected]="tipo() === t.value"
+                <button type="button" class="nuevo__tipo" [class.is-selected]="tipo() === t.value" [attr.aria-pressed]="tipo() === t.value"
                   [attr.aria-pressed]="tipo() === t.value" (click)="tipo.set(t.value)">
                   <span class="item__icono" [attr.data-tipo]="t.value" aria-hidden="true"><jobsy-icon [name]="t.icon" /></span>
                   <span>

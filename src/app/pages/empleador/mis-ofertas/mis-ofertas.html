@@ -28,7 +28,7 @@
 
   <nav class="filtros_mis_ofertas">
     @for (f of filtros; track f.value) {
-      <button type="button" class="filtro_mis_ofertas" [class.is-active]="filtro() === f.value" (click)="filtro.set(f.value)">
+      <button type="button" class="filtro_mis_ofertas" [class.is-active]="filtro() === f.value" [attr.aria-pressed]="filtro() === f.value" (click)="filtro.set(f.value)">
         {{ f.label }}
       </button>
     }

@@ -11,9 +11,9 @@
   }
 
   <nav class="filtros_contrataciones">
-    <button type="button" [class.is-active]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
-    <button type="button" [class.is-active]="filtro() === 'activa'" (click)="filtro.set('activa')">En curso</button>
-    <button type="button" [class.is-active]="filtro() === 'completada'" (click)="filtro.set('completada')">Finalizadas</button>
+    <button type="button" [class.is-active]="filtro() === 'todas'" [attr.aria-pressed]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
+    <button type="button" [class.is-active]="filtro() === 'activa'" [attr.aria-pressed]="filtro() === 'activa'" (click)="filtro.set('activa')">En curso</button>
+    <button type="button" [class.is-active]="filtro() === 'completada'" [attr.aria-pressed]="filtro() === 'completada'" (click)="filtro.set('completada')">Finalizadas</button>
   </nav>
 
   @if (cargando()) {

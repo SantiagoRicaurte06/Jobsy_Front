@@ -38,7 +38,7 @@
     <!-- Filtros -->
     <nav class="admin-inventario__filters">
       @for (f of filtros; track f.value) {
-        <button type="button" [class.is-active]="filtro() === f.value"
+        <button type="button" [class.is-active]="filtro() === f.value" [attr.aria-pressed]="filtro() === f.value"
           (click)="filtro.set(f.value)">{{ f.label }}</button>
       }
     </nav>

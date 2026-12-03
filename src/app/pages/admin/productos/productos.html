@@ -23,10 +23,10 @@
         aria-label="Buscar productos" />
 
       <div class="admin-productos__chips">
-        <button type="button" [class.is-active]="filtroEstado() === 'todos'"
+        <button type="button" [class.is-active]="filtroEstado() === 'todos'" [attr.aria-pressed]="filtroEstado() === 'todos'"
           (click)="filtroEstado.set('todos')">Todos</button>
         @for (e of estados; track e) {
-          <button type="button" [class.is-active]="filtroEstado() === e"
+          <button type="button" [class.is-active]="filtroEstado() === e" [attr.aria-pressed]="filtroEstado() === e"
             (click)="filtroEstado.set(e)">{{ e }}</button>
         }
       </div>
