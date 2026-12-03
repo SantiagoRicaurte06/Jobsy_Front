@@ -3,6 +3,7 @@ import * as R from '../../../core/validation/reglas';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { switchMap } from 'rxjs';
 import { SettingsService, UserSettings, AuthService } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
 
@@ -110,7 +111,11 @@ export class SettingsPage implements OnInit {
     }
     this.errorPassword.set('');
 
-    this.settings.changePassword(this.passwordActual(), this.passwordNueva()).subscribe({
+    const nueva = this.passwordNueva();
+    this.settings.changePassword(this.passwordActual(), nueva).pipe(
+      // El servidor revoca las sesiones abiertas, esta incluida: se entra de nuevo con la nueva.
+      switchMap(() => this.auth.login({ usuario: this.auth.user()?.email ?? '', password: nueva })),
+    ).subscribe({
       next: () => {
         this.passwordActual.set('');
         this.passwordNueva.set('');
@@ -142,7 +147,7 @@ export class SettingsPage implements OnInit {
     }
     this.settings.deleteAccount(this.passwordBaja()).subscribe({
       next: () => {
-        this.auth.logout();
+        this.auth.logout(false); // la baja ya revoco el token
         this.router.navigate(['/']);
       },
       error: (e: HttpErrorResponse) =>

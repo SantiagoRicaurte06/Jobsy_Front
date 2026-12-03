@@ -20,7 +20,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: HttpErrorResponse) => {
       const esLogin = req.url.endsWith('/usuarios/login');
       if (err.status === 401 && !esLogin && auth.isLoggedIn()) {
-        auth.logout();
+        auth.logout(false); // el token ya no vale: no hay nada que revocar
         const actual = router.url.startsWith('/auth') ? undefined : router.url;
         router.navigate(['/auth/login'], { queryParams: { redirect: actual, motivo: 'sesion' } });
       }

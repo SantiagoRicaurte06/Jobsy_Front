@@ -133,7 +133,16 @@ export class AuthService {
     return this.api.post<void>(`${environment.endpoints.usuarios}/restablecer`, { token, password });
   }
 
-  logout(): void {
+  /**
+   * Cierra la sesion. Con `revocar`, el servidor invalida el token en todos
+   * los equipos (un token copiado deja de servir); si falla, igual se sale aqui.
+   */
+  logout(revocar = true): void {
+    const token = this.token;
+    if (revocar && token && !environment.useMocks) {
+      this.api.post<void>(`${environment.endpoints.usuarios}/logout`, {}, { Authorization: `Bearer ${token}` })
+        .subscribe({ error: () => {} });
+    }
     this.storage.remove(StorageKeys.session);
     // Datos personales recordados para el checkout: en un equipo compartido
     // no deben quedarle al siguiente.
