@@ -28,6 +28,8 @@ export class RecargaSaldoComponent {
   readonly cvv = signal('');
   readonly enviando = signal(false);
   readonly error = signal('');
+  /** Se reutiliza en reintentos tras un fallo; el servidor no cobra dos veces. */
+  private clave = crypto.randomUUID();
 
   /** Validacion local de la tarjeta; el numero completo nunca sale del navegador. */
   private invalido(): string | null {
@@ -53,9 +55,10 @@ export class RecargaSaldoComponent {
     this.enviando.set(true);
     this.error.set('');
     const n = this.numero().replace(/\D/g, '');
-    this.wallet.recargar(this.monto(), this.titular().trim(), n.slice(-4)).subscribe({
+    this.wallet.recargar(this.monto(), this.titular().trim(), n.slice(-4), this.clave).subscribe({
       next: (r) => {
         this.enviando.set(false);
+        this.clave = crypto.randomUUID();
         if (r.estado !== 'aprobado') {
           this.error.set(r.mensaje || 'El banco no aprobo la recarga.');
           return;

@@ -26,6 +26,13 @@ export abstract class CheckoutBase {
   readonly error = signal('');
 
   /**
+   * Clave del intento de pago. Se reutiliza si la peticion falla (reintento,
+   * red lenta) para que el servidor no cobre dos veces, y se renueva en cuanto
+   * el servidor responde.
+   */
+  private clave = crypto.randomUUID();
+
+  /**
    * Cobra y decide a donde ir.
    *
    * - aprobado  -> a Mis pedidos, con el carrito vacio
@@ -51,10 +58,11 @@ export abstract class CheckoutBase {
 
     // Primero queda la constancia de la aceptacion; sin ella no se cobra.
     this.legal.aceptar(aceptaciones('condiciones_compra')).pipe(
-      switchMap(() => this.orderService.checkout(this.cart.items(), metodo, { ...datos, entrega })),
+      switchMap(() => this.orderService.checkout(this.cart.items(), metodo, { ...datos, entrega }, this.clave)),
     ).subscribe({
       next: (pedido) => {
         this.procesando.set(false);
+        this.clave = crypto.randomUUID();
 
         if (pedido.estadoPago === 'rechazado') {
           this.error.set('La entidad rechazó el pago. Prueba con otro método.');

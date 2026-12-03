@@ -83,10 +83,10 @@ export class WalletService {
   }
 
   /** Recarga el saldo Jobsy cobrando con tarjeta. Solo viajan titular y ultimos 4 digitos. */
-  recargar(monto: number, titular: string, ultimos4: string): Observable<{ estado: string; mensaje?: string }> {
+  recargar(monto: number, titular: string, ultimos4: string, claveIdempotencia?: string): Observable<{ estado: string; mensaje?: string }> {
     return this.api.post<{ estado: string; mensaje?: string }>(`${this.path}/saldo/recargar`, {
       monto, metodoPago: 'tarjeta', titular, ultimos4,
-    });
+    }, claveIdempotencia ? { 'Idempotency-Key': claveIdempotencia } : undefined);
   }
 
   deleteMethod(id: string): Observable<void> {

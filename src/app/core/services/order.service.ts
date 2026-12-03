@@ -42,6 +42,8 @@ export class OrderService {
     items: CartItem[],
     metodoPago: PaymentMethod,
     datos: PaymentDetails = {},
+    /** Misma clave en un reintento: el servidor no vuelve a cobrar. */
+    claveIdempotencia?: string,
   ): Observable<Order> {
     if (environment.useMocks) {
       const order: Order = {
@@ -61,7 +63,8 @@ export class OrderService {
       };
       return mockResponse(order, 900);
     }
-    return this.api.post<Order>(`${this.path}/pedidos`, { items, metodoPago, ...datos });
+    return this.api.post<Order>(`${this.path}/pedidos`, { items, metodoPago, ...datos },
+      claveIdempotencia ? { 'Idempotency-Key': claveIdempotencia } : undefined);
   }
 
   myOrders(): Observable<Order[]> {
