@@ -33,6 +33,8 @@ $apis = @(
 $procesos = @($apis | % { "pruebas-$($_[0])" }) + 'pruebas-mid'
 
 function Detener-Todo {
+  # PS 5.1 convierte el stderr de pg_ctl (cluster ya detenido) en error terminante con Stop.
+  $ErrorActionPreference = 'Continue'
   Get-Process -Name $procesos -ErrorAction SilentlyContinue | Stop-Process -Force
   if (Test-Path $data) { & "$pg\pg_ctl.exe" -D $data -m fast stop 2>$null | Out-Null }
 }
@@ -55,7 +57,7 @@ foreach ($r in 'Jobsy_API', 'MID_JOBSY', 'Jobsy_Front') {
     $tar = Join-Path $raiz "$r.tar"
     git -C (Join-Path $repos $r) archive -o $tar HEAD
     if ($LASTEXITCODE -ne 0) { throw "no se pudo exportar $r" }
-    tar -xf $tar -C $destino; Remove-Item $tar
+    & "$env:SystemRoot\System32\tar.exe" -xf $tar -C $destino; Remove-Item $tar  # el tar de Git Bash toma "C:" por un host remoto
     if ($r -eq 'Jobsy_Front') {
       $envFront = Join-Path $destino 'src\environments\environment.ts'
       (Get-Content $envFront -Raw).Replace('http://localhost:9090/api', 'http://localhost:19090/api') | Set-Content -Encoding utf8 -NoNewline $envFront
