@@ -86,6 +86,9 @@ export class AdminLayoutComponent {
     ];
   });
 
+  /** El buscador de productos solo tiene sentido en las vistas de tienda. */
+  readonly enTienda = computed(() => /^\/admin\/(productos|inventario|categorias)(\/|\?|$)/.test(this.url()));
+
   buscar(termino: string): void {
     this.router.navigate(['/admin/productos'], { queryParams: { q: termino.trim() || null } });
   }
