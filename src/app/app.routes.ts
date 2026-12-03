@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, cambiosPendientesGuard, guestGuard, perfilCompletoGuard, roleGuard } from './core/guards';
+import { authGuard, cambiosPendientesGuard, guestGuard, pasoRegistroGuard, perfilCompletoGuard, roleGuard } from './core/guards';
 
 /**
  * Rutas de Jobsy, agrupadas por layout.
@@ -270,12 +270,14 @@ export const routes: Routes = [
         path: 'paso-2',
         loadComponent: () =>
           import('./pages/registro/paso-trabajo/paso-trabajo').then((m) => m.StepWorkPage),
+        canActivate: [pasoRegistroGuard(2)],
         title: 'Paso 2: modalidad de trabajo — Jobsy',
       },
       {
         path: 'paso-3',
         loadComponent: () =>
           import('./pages/registro/paso-ubicacion/paso-ubicacion').then((m) => m.StepLocationPage),
+        canActivate: [pasoRegistroGuard(3)],
         title: 'Paso 3: ubicación y foto — Jobsy',
       },
       {

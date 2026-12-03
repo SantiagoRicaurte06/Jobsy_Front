@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from "@angular/core";
+import { Component, effect, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { RegistrationService } from "../../../core/services";
@@ -32,6 +32,9 @@ export class StepPersonalPage {
 
   readonly nacionalidades = ['Colombiana', 'Venezolana', 'Ecuatoriana', 'Peruana', 'Otra'];
   readonly generos = ['Femenino', 'Masculino', 'No binario', 'Prefiero no decirlo'];
+
+  /** Lo escrito se guarda en el borrador al momento: retroceder o recargar no lo pierde (Jobsy_Front#94). */
+  private readonly guardarAlEscribir = effect(() => this.registration.patch({ nacionalidad: this.nacionalidad(), genero: this.genero(), fechaNacimiento: this.fechaNacimiento(), documento: this.documento() }));
 
   back():void {
     this.router.navigate(['/registro/checklist']);

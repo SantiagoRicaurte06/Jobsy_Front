@@ -1,5 +1,5 @@
 
-import { Component, inject, Input, signal } from '@angular/core';
+import { Component, effect, inject, Input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -52,6 +52,9 @@ export class StepLocationPage {
     this.foto = file;
     this.fotoPreview.set(URL.createObjectURL(file));
   }
+
+  /** Lo escrito se guarda en el borrador al momento: retroceder o recargar no lo pierde (Jobsy_Front#94). */
+  private readonly guardarAlEscribir = effect(() => this.registration.patch({ ciudad: this.ciudad(), barrio: this.barrio() }));
 
   back(): void {
     const anterior = this.rol() === 'empleador' ? '/registro/paso-1' : '/registro/paso-2';

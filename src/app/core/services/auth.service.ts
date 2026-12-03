@@ -85,7 +85,7 @@ export class AuthService {
 
     if (environment.useMocks) {
       // Guarda el registro completo (todo lo que rellenó el formulario).
-      this.guardarUsuario({ ...draft, rol, id: user.id, fechaRegistro: user.fechaRegistro, verificado: false });
+      this.guardarUsuario({ ...draft, password: '', rol, id: user.id, fechaRegistro: user.fechaRegistro, verificado: false });
       return mockResponse(user);
     }
 
@@ -149,6 +149,7 @@ export class AuthService {
     // no deben quedarle al siguiente.
     try {
       localStorage.removeItem('jobsy.entrega');
+      sessionStorage.removeItem('jobsy.registro'); // borrador del registro (CLAVE_BORRADOR)
     } catch {
       // Sin almacenamiento no hay nada que borrar.
     }

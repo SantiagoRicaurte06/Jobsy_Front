@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from "@angular/core";
+import { Component, effect, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { RegistrationService } from "../../../core/services";
@@ -49,6 +49,9 @@ export class StepWorkPage {
       list.includes(e) ? list.filter((x) => x !==e) : [...list, e],
     );
   }
+
+  /** Lo escrito se guarda en el borrador al momento: retroceder o recargar no lo pierde (Jobsy_Front#94). */
+  private readonly guardarAlEscribir = effect(() => this.registration.patch({ modalidades: this.modalidades(), especialidades: this.especialidades(), experiencia: this.experiencia(), aniosExperiencia: this.aniosExperiencia() }));
 
   back(): void {
     this.router.navigate(['/registro/paso-1']);
