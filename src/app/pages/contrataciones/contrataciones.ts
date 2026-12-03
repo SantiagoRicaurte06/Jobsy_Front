@@ -104,9 +104,34 @@ export class HiringsPage implements OnInit {
     });
   }
 
-  /** El MID solo maneja dos estados: se crea activa y al finalizar queda completada. */
+  /** Se crea activa; termina completada (finalizar) o cancelada (con motivo). */
   estadoTexto(estado: string): string {
-    return estado === 'completada' ? 'Completada' : 'En curso';
+    return estado === 'completada' ? 'Completada' : estado === 'cancelada' ? 'Cancelada' : 'En curso';
+  }
+
+  /** Cancelacion en curso (una a la vez), con su motivo. */
+  readonly cancelando = signal<{ id: string; motivo: string } | null>(null);
+
+  cancelar(): void {
+    const c = this.cancelando();
+    if (!c) return;
+    if (c.motivo.trim().length < 5) {
+      this.aviso.set('Escribe el motivo de la cancelación (al menos 5 caracteres).');
+      return;
+    }
+    this.ocupado.set(c.id);
+    this.hirings.cancel(c.id, c.motivo.trim()).subscribe({
+      next: (act) => {
+        this.lista.update((l) => l.map((x) => (x.id === c.id ? { ...x, ...act, titulo: x.titulo, contraparte: x.contraparte } : x)));
+        this.ocupado.set(null);
+        this.cancelando.set(null);
+        this.aviso.set('La contratación quedó cancelada y se avisó a la otra parte.');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.aviso.set(err?.error?.error?.mensaje ?? 'No se pudo cancelar la contratación.');
+        this.ocupado.set(null);
+      },
+    });
   }
 
   readonly horaLegible = horaLegible;

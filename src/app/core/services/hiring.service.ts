@@ -94,4 +94,9 @@ export class HiringService {
   finish(id: string): Observable<Hiring> {
     return this.api.post<Hiring>(`${this.path}/${id}/finalizar`, {});
   }
+
+  /** Cualquiera de las partes cancela una contratacion activa, con motivo. */
+  cancel(id: string, motivo: string): Observable<Hiring> {
+    return this.api.post<Hiring>(`${this.path}/${id}/cancelar`, { motivo });
+  }
 }
