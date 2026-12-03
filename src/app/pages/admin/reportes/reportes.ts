@@ -102,6 +102,8 @@ export class AdminReportsPage implements OnInit {
     { value: 'cerrado', label: 'Cerrados' },
   ];
 
+  readonly etiquetaFiltro = computed(() => this.filtros.find((f) => f.value === this.filtro())?.label ?? '');
+
   readonly visibles = computed(() => {
     const f = this.filtro();
     const lista = f === 'todos' ? this.reports() : this.reports().filter((r) => r.estado === f);

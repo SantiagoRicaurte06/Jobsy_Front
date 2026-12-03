@@ -14,7 +14,7 @@
   @if (cargando()) {
     <jobsy-loading-spinner />
   } @else if (perfiles().length === 0) {
-    <jobsy-empty-state icon="heart" title="Aun no guardas perfiles"
+    <jobsy-empty-state icon="heart" title="Aún no guardas perfiles"
       message="En el perfil de un empleado pulsa «Guardar perfil» y aparecera aqui." />
     <div class="guardados__centro"><a routerLink="/empleados" class="boton_principal">Explorar empleados</a></div>
   } @else {

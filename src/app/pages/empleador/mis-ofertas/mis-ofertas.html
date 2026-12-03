@@ -40,7 +40,12 @@
     <p class="error" role="alert">{{ error() }}</p>
   } @else if (visibles().length === 0) {
     <div class="tarjeta">
-      <jobsy-empty-state icon="briefcase" title="Sin ofertas" message="Pública una oferta para empezar a recibir postulaciones.">
+      <jobsy-empty-state icon="briefcase"
+        [title]="filtro() === 'todas' ? 'Aún no has publicado ofertas' : 'No tienes ofertas ' + etiquetaFiltro().toLowerCase()"
+        message="Publica una oferta para empezar a recibir postulaciones.">
+        @if (ofertas().length > 0) {
+          <button type="button" class="boton_simple" (click)="filtro.set('todas')">Ver todas</button>
+        }
         <a routerLink="/publicar-oferta" class="boton_principal">Publicar oferta</a>
       </jobsy-empty-state>
     </div>

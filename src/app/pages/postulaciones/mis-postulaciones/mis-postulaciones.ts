@@ -57,6 +57,8 @@ export class MyApplicationsPage implements OnInit {
     { value: 'rechazada', label: 'Rechazadas' },
   ];
 
+  readonly etiquetaFiltro = computed(() => this.filtros.find((f) => f.value === this.filtro())?.label ?? '');
+
   readonly visibles = computed(() => {
     const f = this.filtro();
     return f === 'todas' ? this.rows() : this.rows().filter((r) => r.application.estado === f);

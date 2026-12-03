@@ -63,6 +63,7 @@ export class MyOffersPage implements OnInit {
     { value: 'cerrada', label: 'Cerradas' },
   ];
   readonly filtro = signal<OfferStatus | 'todas'>('todas');
+  readonly etiquetaFiltro = computed(() => this.filtros.find((f) => f.value === this.filtro())?.label ?? '');
   readonly visibles = computed(() =>
     this.filtro() === 'todas' ? this.ofertas() : this.ofertas().filter((o) => o.estado === this.filtro()),
   );

@@ -65,6 +65,13 @@ export class MyOrdersPage implements OnInit {
   readonly error = signal('');
   readonly aviso = signal('');
   readonly filtro = signal<Filtro>('todos');
+  /** Mensaje de cada pestaña cuando no tiene pedidos ('todos' nunca está vacío aquí). */
+  readonly vacioFiltro: Record<Filtro, string> = {
+    todos: 'No tienes pedidos.',
+    en_curso: 'No tienes pedidos en curso.',
+    entregados: 'No tienes pedidos entregados.',
+    cancelados: 'No tienes pedidos cancelados ni reembolsos.',
+  };
   readonly abierto = signal<string | null>(null);
   readonly ocupado = signal<string | null>(null);
   /** Número del pedido recién pagado, que llega desde la pantalla de pago. */
