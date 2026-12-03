@@ -10,6 +10,7 @@ import { CopPipe } from '../../../shared/pipes';
 import { ResumenBaja } from '../../../core/services/settings.service';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { mensajeDe } from '../../../core/utils/errores';
+import { DobleFactorComponent } from '../doble-factor/doble-factor';
 
 /** Valores de partida mientras llega la respuesta del servidor. */
 const POR_DEFECTO: UserSettings = {
@@ -38,7 +39,7 @@ const POR_DEFECTO: UserSettings = {
 @Component({
   selector: 'jobsy-settings',
   standalone: true,
-  imports: [IconComponent, FormsModule, CopPipe],
+  imports: [DobleFactorComponent, IconComponent, FormsModule, CopPipe],
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.scss',
 })
@@ -131,8 +132,14 @@ export class SettingsPage implements OnInit {
       // El servidor revoca las sesiones abiertas, esta incluida: se entra de nuevo con la nueva.
       switchMap(() => this.auth.login({ usuario: this.auth.user()?.email ?? '', password: nueva })),
     ).subscribe({
-      next: () => {
+      next: (r) => {
         this.cambiandoPassword.set(false);
+        // Con verificacion en dos pasos el nuevo login pide codigo: se entra de nuevo.
+        if (r.desafio) {
+          this.auth.logout(false);
+          this.router.navigate(['/auth/login'], { queryParams: { motivo: 'sesion' } });
+          return;
+        }
         this.passwordActual.set('');
         this.passwordNueva.set('');
         this.passwordConfirm.set('');

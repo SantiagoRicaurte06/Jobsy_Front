@@ -35,9 +35,23 @@ export interface RegistroGoogle {
   apellido: string;
 }
 
-/** Respuesta de POST /login/google: sesion, o el registro pendiente. */
-export interface RespuestaLoginGoogle extends Partial<LoginResponse> {
+/**
+ * Respuesta de los logins: la sesion o, con la verificacion en dos pasos
+ * activa, un `desafio` sin token: falta el codigo del correo (Front#110).
+ */
+export interface RespuestaLogin extends Partial<LoginResponse> {
+  desafio?: string;
+}
+
+/** Respuesta de POST /login/google: sesion, desafio o el registro pendiente. */
+export interface RespuestaLoginGoogle extends RespuestaLogin {
   registroGoogle?: RegistroGoogle;
+}
+
+/** GET /usuarios/doble-factor. */
+export interface EstadoDobleFactor {
+  activo: boolean;
+  codigosRestantes: number;
 }
 
 /** Documento que el usuario sube para verificar su identidad. */
