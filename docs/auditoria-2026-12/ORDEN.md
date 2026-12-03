@@ -28,7 +28,7 @@ Todo lo que cambia modelo o datos ──> Jobsy_API#30 (seed)
 ### Etapa 0 — Bloqueantes verificados en vivo (P0, antes que todo)
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 0a | [ ] [Jobsy_API#31](https://github.com/SantiagoRicaurte06/Jobsy_API/issues/31) Catálogo completo en deploy/initdb (sin él, rechazar, reembolsar, cerrar ofertas… dan 502 en una base limpia) | API-catálogo | — |
+| 0a | [x] [Jobsy_API#31](https://github.com/SantiagoRicaurte06/Jobsy_API/issues/31) Catálogo completo en deploy/initdb (sin él, rechazar, reembolsar, cerrar ofertas… dan 502 en una base limpia) | API-catálogo | — |
 | 0b | [ ] [MID_JOBSY#56](https://github.com/juanezzzzz/MID_JOBSY/issues/56) Idempotencia y doble reembolso (**subida a P0**: un doble clic crea saldo y stock) | MID-tienda | — |
 
 ### Etapa 1 — Seguridad e integridad de datos (P1, sin prerrequisitos)
