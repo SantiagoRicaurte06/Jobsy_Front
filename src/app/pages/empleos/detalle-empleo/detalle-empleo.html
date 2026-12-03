@@ -10,7 +10,7 @@
     </jobsy-empty-state>
   } @else {
     @let j = job()!;
-    <a routerLink="/empleos" class="volver_detalle_empleo"><jobsy-icon name="arrow-left" /> Todas las ofertas</a>
+    <a [routerLink]="volver().destino" class="volver_detalle_empleo"><jobsy-icon name="arrow-left" /> {{ volver().texto }}</a>
 
     <header class="cabeza_detalle_empleo">
       <h1 [style.view-transition-name]="'oferta-titulo-' + j.id">{{ j.titulo }}</h1>

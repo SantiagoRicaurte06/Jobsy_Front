@@ -3,7 +3,7 @@ import { RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ProductService, CartService, ReviewService, AuthService } from '../../../core/services';
+import { ProductService, CartService, ReviewService, AuthService, OrigenService } from '../../../core/services';
 import { Product, ProductReview } from '../../../core/models';
 import { CopPipe } from '../../../shared/pipes';
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars';
@@ -26,6 +26,8 @@ import { mensajeDe } from '../../../core/utils/errores';
   styleUrl: './detalle-producto.scss',
 })
 export class ProductDetailPage implements OnInit {
+  /** Vuelve a la pantalla de origen (con sus filtros) o a la lista general. */
+  readonly volver = inject(OrigenService).volver('/tienda', 'Tienda');
   private productService = inject(ProductService);
   private reviewService = inject(ReviewService);
   private authService = inject(AuthService);

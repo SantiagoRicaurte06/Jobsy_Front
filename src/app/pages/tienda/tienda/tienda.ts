@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService, CartService } from '../../../core/services';
 import { Product, Category } from '../../../core/models';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card';
@@ -24,6 +24,8 @@ import { CopPipe } from '../../../shared/pipes';
   styleUrl: './tienda.scss',
 })
 export class StorePage implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
   readonly cart = inject(CartService);
 
@@ -59,6 +61,10 @@ export class StorePage implements OnInit {
   });
 
   ngOnInit(): void {
+    // Categoría y página viven en la URL para que «volver» desde un producto las conserve.
+    const q = this.route.snapshot.queryParamMap;
+    this.categoriaActiva.set(q.get('categoria'));
+    this.page.set(Math.max(1, Number(q.get('pagina')) || 1));
     this.productService.categories().subscribe((c) => this.categories.set(c));
     this.productService.list(undefined, 1, 50).subscribe((res) => {
       const conStock = res.items.filter((p) => p.stock > 0);
@@ -88,12 +94,22 @@ export class StorePage implements OnInit {
   filtrarCategoria(nombre: string | null): void {
     this.categoriaActiva.set(nombre);
     this.page.set(1);
+    this.recordarEnUrl();
     this.load();
   }
 
   changePage(p: number): void {
     this.page.set(p);
+    this.recordarEnUrl();
     this.load();
+  }
+
+  private recordarEnUrl(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { categoria: this.categoriaActiva(), pagina: this.page() > 1 ? this.page() : null },
+      replaceUrl: true,
+    });
   }
 
   agregar(product: Product): void {

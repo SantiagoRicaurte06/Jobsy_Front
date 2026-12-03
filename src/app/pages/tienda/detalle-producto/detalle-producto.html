@@ -7,7 +7,7 @@
     </jobsy-empty-state>
   } @else {
     @let p = product()!;
-    <a routerLink="/tienda" class="volver_detalle_producto"><jobsy-icon name="arrow-left" /> Tienda</a>
+    <a [routerLink]="volver().destino" class="volver_detalle_producto"><jobsy-icon name="arrow-left" /> {{ volver().texto }}</a>
 
     <div class="rejilla_detalle_producto">
       <div class="imagen_detalle_producto">

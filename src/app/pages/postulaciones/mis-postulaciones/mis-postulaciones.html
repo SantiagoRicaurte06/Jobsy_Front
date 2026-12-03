@@ -9,7 +9,7 @@
       <button type="button"
         class="filtro_mis_postulaciones"
         [class.is-active]="filtro() === f.value"
-        (click)="filtro.set(f.value)">
+        (click)="cambiarFiltro(f.value)">
         {{ f.label }}
       </button>
     }

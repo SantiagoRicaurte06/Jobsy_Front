@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal, OnInit } from '@angular/core';
 import { DatePipe, LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AuthService, JobService } from '../../../core/services';
+import { AuthService, JobService, OrigenService } from '../../../core/services';
 import { Job, MODALIDAD_TEXTO, TAMANO_TEXTO } from '../../../core/models';
 import { CopPipe, UnidadPipe } from '../../../shared/pipes';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -20,6 +20,8 @@ import { FranjaSemanaComponent } from '../../../shared/components/franja-semana/
   styleUrl: './detalle-empleo.scss',
 })
 export class JobDetailPage implements OnInit {
+  /** Vuelve a la pantalla de origen (con sus filtros) o a la lista general. */
+  readonly volver = inject(OrigenService).volver('/empleos', 'Todas las ofertas');
   private jobService = inject(JobService);
   private auth = inject(AuthService);
 
