@@ -29,4 +29,7 @@ $ psql -c "update soporte.auditoria set ip='x' ..."        (como postgres)
 ERROR:  soporte.auditoria es de solo insercion
 ```
 
-Pendiente para cerrar: datos de la empresa (AC-04) y revisión por abogado laboral (DoD), ambos externos al código.
+## AC-04 en el código
+- Todos los datos por llenar (14) viven en `EMPRESA` de `src/app/pages/legal/textos.ts`; ningún texto lleva corchetes escritos directamente.
+- `npm run verificar:legal` falla y los lista mientras quede alguno. Es el paso obligatorio antes de publicar en producción.
+- Llenarlos (razón social, NIT, dirección, teléfono, fecha, medios de pago, pasarela, zona y plazo de entrega, proveedores, garantía, país de servidores) y la revisión por abogado laboral son tareas externas al código, en SantiagoRicaurte06/Jobsy_Front#115.

@@ -17,6 +17,17 @@ export const EMPRESA = {
   fecha: '[FECHA]',
   /** Vacio mientras no exista la resolucion de MinTrabajo: el parrafo no se muestra. */
   resolucionMinTrabajo: '',
+  // Condiciones de compra y politica de datos (Front#79): se llenan con los
+  // contratos reales. `npm run verificar:legal` falla mientras quede un corchete.
+  mediosPago: '[PSE y tarjeta débito o crédito, además del saldo Jobsy]',
+  pasarela: '[NOMBRE DE LA PASARELA]',
+  zonaEntrega: '[Yopal y municipios de Casanare]',
+  diasEntrega: '[N]',
+  proveedorHosting: '[PROVEEDOR, país]',
+  proveedorCorreo: '[PROVEEDOR]',
+  proveedorPasarela: '[PROVEEDOR]',
+  terminoGarantia: '[TÉRMINO, p. ej. 3 meses]',
+  paisServidores: '[Estados Unidos]',
 };
 
 /** Version vigente de cada documento que se acepta con casilla. */
@@ -187,13 +198,13 @@ const CONDICIONES_COMPRA: DocumentoLegal = {
     sec('proceso', '3. Proceso de compra',
       p('Antes de pagar ves un resumen con los productos, cantidades, precio total, costo de envío, medio de pago y tiempo de entrega. Al confirmar te enviamos al correo, a más tardar el día siguiente, un acuse con el detalle del pedido. La factura electrónica llega al correo registrado.')),
     sec('pago', '4. Medios de pago',
-      p('[PSE y tarjeta débito o crédito, además del saldo Jobsy], procesados por [NOMBRE DE LA PASARELA]. Jobsy no guarda el número completo de tu tarjeta; solo los últimos 4 dígitos y la referencia de la transacción.')),
+      p(`${EMPRESA.mediosPago}, procesados por ${EMPRESA.pasarela}. Jobsy no guarda el número completo de tu tarjeta; solo los últimos 4 dígitos y la referencia de la transacción.`)),
     sec('entregas', '5. Entregas',
-      p('Entregamos en [Yopal y municipios de Casanare] en máximo [N] días hábiles. Si no podemos cumplir el plazo te avisamos; si no se entrega en 30 días calendario puedes cancelar y te devolvemos el dinero.')),
+      p(`Entregamos en ${EMPRESA.zonaEntrega} en máximo ${EMPRESA.diasEntrega} días hábiles. Si no podemos cumplir el plazo te avisamos; si no se entrega en 30 días calendario puedes cancelar y te devolvemos el dinero.`)),
     sec('retracto', '6. Derecho de retracto',
       p('Puedes retractarte de la compra dentro de los 5 días hábiles siguientes a la entrega, sin dar razones, devolviendo el producto en el mismo estado y con su empaque. Los costos de devolución del producto corren por tu cuenta. Te devolvemos el dinero, sin descuentos, en máximo 15 días calendario desde que ejerces el derecho, al mismo medio de pago. No aplica a productos perecederos, de uso personal o higiene una vez abiertos, ni personalizados (art. 47 Ley 1480 de 2011).')),
     sec('garantia', '7. Garantía',
-      p('Todos los productos tienen garantía legal de calidad, idoneidad y seguridad por [TÉRMINO, p. ej. 3 meses] desde la entrega, o la que indique el fabricante si es mayor. Puedes pedirla en el Centro de Ayuda; respondemos en máximo 15 días hábiles.')),
+      p(`Todos los productos tienen garantía legal de calidad, idoneidad y seguridad por ${EMPRESA.terminoGarantia} desde la entrega, o la que indique el fabricante si es mayor. Puedes pedirla en el Centro de Ayuda; respondemos en máximo 15 días hábiles.`)),
     sec('reversion', '8. Reversión del pago',
       p('Si pagaste con tarjeta u otro instrumento electrónico y hubo fraude, una operación no solicitada, el producto no llegó o no corresponde a lo pedido, o es defectuoso, puedes pedir la reversión: presenta tu queja a Jobsy y avisa al emisor de tu medio de pago dentro de los 5 días hábiles siguientes a que lo supiste (art. 51 Ley 1480; Decreto 1074 de 2015, art. 2.2.2.51.1 y ss.).')),
     sec('suscripciones', '9. Planes de suscripción',
@@ -233,9 +244,9 @@ const POLITICA_DATOS: DocumentoLegal = {
     sec('compartimos', '5. Con quién compartimos',
       ul(
         'Otros usuarios, solo lo necesario: el empleador ve el perfil del empleado según sus preferencias; el empleado contratado ve la dirección del servicio.',
-        'Encargados que tratan datos por cuenta de Jobsy, con contrato de transmisión: hosting [PROVEEDOR, país], correo [PROVEEDOR], pasarela de pagos [PROVEEDOR], inicio de sesión con Google.',
+        `Encargados que tratan datos por cuenta de Jobsy, con contrato de transmisión: hosting ${EMPRESA.proveedorHosting}, correo ${EMPRESA.proveedorCorreo}, pasarela de pagos ${EMPRESA.proveedorPasarela}, inicio de sesión con Google.`,
         'Autoridades que los pidan en ejercicio de sus funciones, y jueces o autoridades ante quienes Jobsy deba probar una operación o un consentimiento.',
-        'Transferencia internacional: algunos proveedores tienen servidores en [Estados Unidos], país con nivel adecuado de protección según la SIC.',
+        `Transferencia internacional: algunos proveedores tienen servidores en ${EMPRESA.paisServidores}, país con nivel adecuado de protección según la SIC.`,
       )),
     sec('derechos', '6. Derechos del titular',
       p('Conocer, actualizar y rectificar tus datos; pedir prueba de la autorización; ser informado del uso dado; revocar la autorización o pedir la supresión cuando no haya un deber legal o contractual de conservarlos; acceder gratis a tus datos; y presentar quejas ante la SIC después de agotar el trámite con Jobsy (art. 8 Ley 1581 de 2012). Muchos datos los puedes cambiar tú mismo desde tu perfil.')),
