@@ -7,10 +7,13 @@
  *
  * Cada funcion devuelve el mensaje de error, o null si el valor es valido.
  */
+import { WorkModality, esMensual } from '../models';
 
 export const LIMITES = {
   tarifaMin: 5000,
   tarifaMax: 200000,
+  salarioMin: 500000,
+  salarioMax: 10000000,
   horasMin: 1,
   horasMax: 12,
   edadMin: 18,
@@ -61,6 +64,10 @@ export function rango(etiqueta: string, valor: number | null | undefined, min: n
 
 export const tarifa = (valor: number | null | undefined) =>
   rango('La tarifa por hora', valor, LIMITES.tarifaMin, LIMITES.tarifaMax);
+
+/** Pago de una oferta: salario mensual en jornada completa, tarifa por hora en el resto. */
+export const pago = (valor: number | null | undefined, modalidad: WorkModality | null | undefined) =>
+  esMensual(modalidad) ? rango('El salario mensual', valor, LIMITES.salarioMin, LIMITES.salarioMax) : tarifa(valor);
 
 export function direccion(valor: string | null | undefined): string | null {
   const err = texto('La dirección', valor, 6, 120);

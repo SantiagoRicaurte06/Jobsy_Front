@@ -44,13 +44,13 @@
 
       <div class="publicar-oferta__row">
         <div class="grupo_campo">
-          <label class="etiqueta" for="precio">Precio por hora (COP)</label>
-          <input id="precio" type="number" class="campo" placeholder="30000" inputmode="numeric"
-            [min]="limites.tarifaMin" [max]="limites.tarifaMax" step="500" required
+          <label class="etiqueta" for="precio">{{ mensual() ? 'Salario mensual' : 'Precio por hora' }} (COP)</label>
+          <input id="precio" type="number" class="campo" [placeholder]="mensual() ? '1500000' : '30000'" inputmode="numeric"
+            [min]="mensual() ? limites.salarioMin : limites.tarifaMin" [max]="mensual() ? limites.salarioMax : limites.tarifaMax" step="500" required
             [class.is-invalid]="intentado() && errores().precioHora"
             [ngModel]="precioHora()" (ngModelChange)="precioHora.set($event)" name="precio" />
           @if (intentado() && errores().precioHora) { <p class="error">{{ errores().precioHora }}</p> }
-          @else { <p class="ayuda">Entre $5.000 y $200.000 por hora.</p> }
+          @else { <p class="ayuda">{{ mensual() ? 'Entre $500.000 y $10.000.000 al mes.' : 'Entre $5.000 y $200.000 por hora.' }}</p> }
         </div>
 
         <div class="grupo_campo">

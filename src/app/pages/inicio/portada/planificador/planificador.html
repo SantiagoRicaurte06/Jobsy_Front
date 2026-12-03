@@ -79,7 +79,7 @@
             <li>
               <a [routerLink]="['/empleos', o.job.id]">
                 <span class="titulo_oferta_plan">{{ o.job.titulo }}</span>
-                <span class="tarifa_oferta_plan cifra">{{ o.job.precioHora | cop }}/h</span>
+                <span class="tarifa_oferta_plan cifra">{{ o.job.precioHora | cop }}/{{ o.job.modalidad | unidad }}</span>
               </a>
             </li>
           }

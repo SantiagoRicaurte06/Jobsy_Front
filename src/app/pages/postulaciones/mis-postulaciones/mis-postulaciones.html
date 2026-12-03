@@ -37,7 +37,7 @@
               {{ row.job?.direccion }}@if (row.job) {, {{ row.job.ciudad }}}
             </p>
             @if (row.job) {
-              <p class="tarifa_postulacion">{{ row.job.precioHora | cop }} <span>/ hora</span></p>
+              <p class="tarifa_postulacion">{{ row.job.precioHora | cop }} <span>/ {{ row.job.modalidad | unidad }}</span></p>
             }
             <p class="texto_mini texto_gris">Postulado el {{ row.application.fechaPostulacion | date: 'longDate' }}</p>
           </div>

@@ -172,7 +172,7 @@ export class JobSearchPage {
         let lista = res.items.filter((j) => coincideOficio(j.etiquetas, oficio));
         if (semana) {
           lista = lista
-            .map((j) => ({ j, pago: pagoSemana(j.horario, j.precioHora, semana) }))
+            .map((j) => ({ j, pago: pagoSemana(j, semana) }))
             .filter((x) => x.pago.comunes.length > 0)
             .sort((a, b) => b.pago.total - a.pago.total)
             .map((x) => x.j);

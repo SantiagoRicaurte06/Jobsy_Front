@@ -1,9 +1,9 @@
-import { Component, inject, input, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, input, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { JobService, ApplicationService } from '../../../core/services';
-import { Job } from '../../../core/models';
-import { CopPipe } from '../../../shared/pipes';
+import { Job, esMensual } from '../../../core/models';
+import { CopPipe, UnidadPipe } from '../../../shared/pipes';
 import { StepProgressComponent } from '../../../shared/components/step-progress/step-progress';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -12,7 +12,7 @@ import * as R from '../../../core/validation/reglas';
 @Component({
   selector: 'jobsy-apply-wizard',
   standalone: true,
-  imports: [IconComponent, FormsModule, RouterLink, CopPipe, StepProgressComponent, LoadingSpinnerComponent],
+  imports: [IconComponent, FormsModule, RouterLink, CopPipe, UnidadPipe, StepProgressComponent, LoadingSpinnerComponent],
   templateUrl: './asistente-postulacion.html',
   styleUrl: './asistente-postulacion.scss',
 })
@@ -41,6 +41,7 @@ export class ApplyWizardPage implements OnInit {
 
   readonly diasSemana = ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom'];
   readonly limites = R.LIMITES;
+  readonly mensual = computed(() => esMensual(this.job()?.modalidad));
 
   ngOnInit(): void {
     this.jobService.getById(this.id()).subscribe((job) => {
@@ -62,7 +63,7 @@ export class ApplyWizardPage implements OnInit {
       return;
     }
     if (this.step() === 1) {
-      const invalido = R.primero(R.franja(this.horaInicio(), this.horaFin()), R.tarifa(this.tarifa()));
+      const invalido = R.primero(R.franja(this.horaInicio(), this.horaFin()), R.pago(this.tarifa(), this.job()?.modalidad));
       if (invalido) {
         this.error.set(invalido);
         return;

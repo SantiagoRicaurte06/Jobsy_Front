@@ -47,6 +47,9 @@ describe('reglas de validacion', () => {
     expect(R.tarifa(1)).not.toBeNull();
     expect(R.tarifa(99_999_999)).not.toBeNull();
     expect(R.tarifa(25000)).toBeNull();
+    expect(R.pago(1_500_000, 'jornada_completa')).toBeNull();
+    expect(R.pago(25000, 'jornada_completa')).not.toBeNull();
+    expect(R.pago(1_500_000, 'por_horas')).not.toBeNull();
   });
 
   it('password', () => {

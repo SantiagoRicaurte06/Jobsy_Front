@@ -6,7 +6,7 @@ import { from, of } from 'rxjs';
 import { catchError, concatMap, toArray } from 'rxjs/operators';
 import { JobService } from '../../../core/services';
 import {
-  JobSize, MODALIDADES, MODALIDAD_TEXTO, TAMANOS, TAMANO_TEXTO, WorkModality,
+  JobSize, MODALIDADES, esMensual, MODALIDAD_TEXTO, TAMANOS, TAMANO_TEXTO, WorkModality,
 } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
 
@@ -39,11 +39,12 @@ export class PublishOfferPage {
 
   readonly diasSemana = R.DIAS_SEMANA;
   readonly limites = R.LIMITES;
+  readonly mensual = computed(() => esMensual(this.modalidad()));
   readonly ejemploDireccion = R.EJEMPLO_DIRECCION;
 
   readonly errores = computed(() => ({
     titulo: R.texto('El título', this.titulo(), 5, 100),
-    precioHora: R.tarifa(this.precioHora()),
+    precioHora: R.pago(this.precioHora(), this.modalidad()),
     horario: R.horario(this.dias(), this.horaInicio(), this.horaFin()),
     direccion: R.direccion(this.direccion()),
     descripcion: R.texto('La descripción', this.descripcion(), 0, 1000),
@@ -99,6 +100,8 @@ export class PublishOfferPage {
         tamano: this.tamano(),
         modalidad: this.modalidad(),
         precioHora: this.precioHora()!,
+        // Sin esto el MID valida el salario mensual como tarifa por hora y lo rechaza.
+        periodoPago: this.mensual() ? 'mes' : 'hora',
         moneda: 'COP',
         horario: this.horarioTexto(),
         direccion: this.direccion().trim(),

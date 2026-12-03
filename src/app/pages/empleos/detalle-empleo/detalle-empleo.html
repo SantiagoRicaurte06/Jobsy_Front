@@ -61,7 +61,7 @@
         <span class="estampa estampa_detalle_empleo" aria-hidden="true">Por escrito<br />en Jobsy</span>
         <p class="tarifa_detalle_empleo">
           <span class="cifra">{{ j.precioHora | cop }}</span>
-          <span>por hora</span>
+          <span>por {{ j.modalidad | unidad }}</span>
         </p>
 
         <div class="franja_detalle_empleo">

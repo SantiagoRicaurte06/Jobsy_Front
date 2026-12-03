@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApplicationService, JobService } from '../../../core/services';
 import { Application, Job, ApplicationStatus } from '../../../core/models';
-import { CopPipe } from '../../../shared/pipes';
+import { CopPipe, UnidadPipe } from '../../../shared/pipes';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -32,7 +32,7 @@ const STATUS_CLASS: Record<ApplicationStatus, string> = {
 @Component({
   selector: 'jobsy-my-applications',
   standalone: true,
-  imports: [IconComponent, RouterLink, CopPipe, LoadingSpinnerComponent, EmptyStateComponent, DatePipe],
+  imports: [IconComponent, RouterLink, CopPipe, UnidadPipe, LoadingSpinnerComponent, EmptyStateComponent, DatePipe],
   templateUrl: './mis-postulaciones.html',
   styleUrl: './mis-postulaciones.scss',
 })
