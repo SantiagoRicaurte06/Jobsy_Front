@@ -7,6 +7,7 @@ import { StorageService, StorageKeys } from './storage.service';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
+import { mensajeDe } from '../utils/errores';
 
 const ENVIO_FIJO = 8000;
 
@@ -149,7 +150,7 @@ export class CartService {
         tap((c) => this.adoptar(c)),
         catchError((e: HttpErrorResponse) => {
           this._items.set(anterior);
-          this._aviso.set(e.error?.error?.mensaje ?? 'No pudimos actualizar tu carrito.');
+          this._aviso.set(mensajeDe(e, 'No pudimos actualizar tu carrito.'));
           return EMPTY;
         }),
       )

@@ -7,6 +7,7 @@ import { Report, ReportMessage, ReportStatus } from '../../../core/models';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 const ETIQUETA: Record<ReportStatus, string> = {
   abierto: 'Abierto',
@@ -140,7 +141,7 @@ export class AdminReportsPage implements OnInit {
     this.reportService.setStatus(id, estado).subscribe({
       error: (e: HttpErrorResponse) => {
         if (antes) this.reportService.fijarEstadoLocal(id, antes);
-        this.avisar(e.error?.error?.mensaje ?? 'No pudimos cambiar el estado.');
+        this.avisar(mensajeDe(e, 'No pudimos cambiar el estado.'));
       },
     });
   }
@@ -161,7 +162,7 @@ export class AdminReportsPage implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.respuesta.set(texto);
-        this.avisar(e.error?.error?.mensaje ?? 'No pudimos enviar la respuesta.');
+        this.avisar(mensajeDe(e, 'No pudimos enviar la respuesta.'));
       },
     });
   }
@@ -183,7 +184,7 @@ export class AdminReportsPage implements OnInit {
       next: () => this.avisar(`"${asunto}" retirado.`),
       error: (e: HttpErrorResponse) => {
         this.reportService.cargar(true);
-        this.avisar(e.error?.error?.mensaje ?? 'No pudimos retirar el reporte.');
+        this.avisar(mensajeDe(e, 'No pudimos retirar el reporte.'));
       },
     });
   }

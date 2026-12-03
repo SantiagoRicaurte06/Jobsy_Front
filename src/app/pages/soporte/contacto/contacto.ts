@@ -7,6 +7,7 @@ import { AuthService, ReportService } from '../../../core/services';
 import { environment } from '../../../../environments/environment';
 import * as R from '../../../core/validation/reglas';
 import { CANALES_SOPORTE } from '../canales';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Tipo de reporte de Soporte_API segun el motivo elegido en el formulario. */
 const TIPO_POR_MOTIVO: Record<string, string> = {
@@ -75,7 +76,7 @@ export class ContactPage {
         .subscribe({
           next: () => this.listo(false),
           error: (err: HttpErrorResponse) => {
-            this.error.set(err?.error?.error?.mensaje ?? 'No pudimos enviar el mensaje. Intenta de nuevo.');
+            this.error.set(mensajeDe(err, 'No pudimos enviar el mensaje. Intenta de nuevo.'));
             this.enviando.set(false);
           },
         });

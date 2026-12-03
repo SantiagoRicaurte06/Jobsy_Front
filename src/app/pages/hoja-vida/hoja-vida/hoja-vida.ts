@@ -6,6 +6,7 @@ import { Resume } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { camposDe, enfocarPrimerError, mensajeDe } from '../../../core/utils/errores';
 
 /** Los sub-objetos de Resume son anonimos, asi que los tipamos aqui. */
 type Experiencia = Resume['experiencias'][number];
@@ -22,6 +23,7 @@ export class ResumePage implements OnInit {
   private resumeService = inject(ResumeService);
 
   readonly cargando = signal(true);
+  readonly errorCarga = signal('');
   readonly guardando = signal(false);
   readonly guardado = signal(false);
   readonly error = signal('');
@@ -37,12 +39,20 @@ export class ResumePage implements OnInit {
   readonly nuevaHabilidad = signal('');
 
   ngOnInit(): void {
-    this.resumeService.get().subscribe((r) => {
-      this.resumenProfesional.set(r.resumenProfesional);
-      this.experiencias.set(r.experiencias);
-      this.educacion.set(r.educacion);
-      this.habilidades.set(r.habilidades);
-      this.cargando.set(false);
+    this.cargando.set(true);
+    this.errorCarga.set('');
+    this.resumeService.get().subscribe({
+      next: (r) => {
+        this.resumenProfesional.set(r.resumenProfesional);
+        this.experiencias.set(r.experiencias);
+        this.educacion.set(r.educacion);
+        this.habilidades.set(r.habilidades);
+        this.cargando.set(false);
+      },
+      error: (e) => {
+        this.errorCarga.set(mensajeDe(e, 'No pudimos cargar tu hoja de vida.'));
+        this.cargando.set(false);
+      },
     });
   }
 
@@ -90,35 +100,55 @@ export class ResumePage implements OnInit {
    * Las experiencias y los estudios se editan con [(ngModel)] sobre los
    * objetos de la lista, asi que se validan al guardar y no con computed().
    */
-  private validar(): string | null {
-    const r = R.texto('El resumen', this.resumenProfesional(), 0, 2000);
-    if (r) return r;
+  /** Errores por campo con la ruta del MID: experiencias[0].desde (Jobsy_Front#88). */
+  readonly campos = signal<Record<string, string>>({});
+
+  /**
+   * Las experiencias y los estudios se editan con [(ngModel)] sobre los
+   * objetos de la lista, asi que se validan al guardar y no con computed().
+   */
+  private validar(): Record<string, string> {
+    const c: Record<string, string | null> = {
+      resumenProfesional: R.texto('El resumen', this.resumenProfesional(), 0, 2000),
+    };
     for (const [i, e] of this.experiencias().entries()) {
-      const err = R.primero(
-        R.texto('El cargo', e.cargo, 2, 100),
-        R.texto('La empresa o familia', e.empresa, 2, 150),
-        R.mesPasado('La fecha de inicio', e.desde),
-        e.hasta ? R.mesPasado('La fecha de fin', e.hasta) : null,
-        e.hasta && e.hasta < e.desde ? 'La fecha de fin no puede ser anterior a la de inicio.' : null,
-        R.texto('La descripción', e.descripcion, 0, 500),
-      );
-      if (err) return `Experiencia ${i + 1}: ${err}`;
+      const k = `experiencias[${i}].`;
+      c[k + 'cargo'] = R.texto('El cargo', e.cargo, 2, 100);
+      c[k + 'empresa'] = R.texto('La empresa o familia', e.empresa, 2, 150);
+      c[k + 'desde'] = R.mesPasado('La fecha de inicio', e.desde);
+      c[k + 'hasta'] = (e.hasta ? R.mesPasado('La fecha de fin', e.hasta) : null)
+        ?? (e.hasta && e.hasta < e.desde ? 'La fecha de fin no puede ser anterior a la de inicio.' : null);
+      c[k + 'descripcion'] = R.texto('La descripción', e.descripcion, 0, 500);
     }
     for (const [i, e] of this.educacion().entries()) {
-      const err = R.primero(
-        R.texto('El título', e.titulo, 2, 150),
-        R.texto('La institución', e.institucion, 2, 150),
-        R.anio(e.ano),
-      );
-      if (err) return `Estudio ${i + 1}: ${err}`;
+      const k = `educacion[${i}].`;
+      c[k + 'titulo'] = R.texto('El título', e.titulo, 2, 150);
+      c[k + 'institucion'] = R.texto('La institución', e.institucion, 2, 150);
+      c[k + 'ano'] = R.anio(e.ano);
     }
-    return null;
+    return Object.fromEntries(Object.entries(c).filter(([, v]) => !!v)) as Record<string, string>;
+  }
+
+  /** Id del input de una ruta del MID, para llevar el foco al primer error. */
+  private idDe(ruta: string): string {
+    const m = /^(\w+)\[(\d+)\]\.(\w+)$/.exec(ruta);
+    if (!m) return 'resumen';
+    const ids: Record<string, string> = { cargo: 'cargo', empresa: 'empresa', desde: 'desde', hasta: 'hasta', descripcion: 'desc', titulo: 'titulo', institucion: 'inst', ano: 'ano' };
+    return `hoja-vida-${ids[m[3]] ?? m[3]}-${m[2]}`;
+  }
+
+  private marcar(campos: Record<string, string>): void {
+    this.campos.set(campos);
+    const primero = Object.keys(campos)[0];
+    if (primero) enfocarPrimerError({ [primero]: campos[primero] }, { [primero]: this.idDe(primero) });
   }
 
   guardar(): void {
-    const invalido = this.validar();
-    if (invalido) {
-      this.error.set(invalido);
+    const campos = this.validar();
+    this.marcar(campos);
+    const n = Object.keys(campos).length;
+    if (n) {
+      this.error.set(n === 1 ? 'Revisa el campo marcado.' : `Revisa los ${n} campos marcados.`);
       return;
     }
     this.error.set('');
@@ -139,7 +169,8 @@ export class ResumePage implements OnInit {
           setTimeout(() => this.guardado.set(false), 2500);
         },
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos guardar la hoja de vida.');
+          this.marcar(camposDe(err));
+          this.error.set(mensajeDe(err, 'No pudimos guardar la hoja de vida.'));
           this.guardando.set(false);
         },
       });

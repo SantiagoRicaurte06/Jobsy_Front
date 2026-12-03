@@ -12,6 +12,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { FranjaSemanaComponent } from '../../../shared/components/franja-semana/franja-semana';
 import { CopPipe } from '../../../shared/pipes';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-employee-detail',
@@ -99,7 +100,7 @@ export class EmployeeDetailPage implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.guardando.set(false);
-        this.errorGuardado.set(e.error?.error?.mensaje ?? 'No pudimos guardar el perfil. Intenta de nuevo.');
+        this.errorGuardado.set(mensajeDe(e, 'No pudimos guardar el perfil. Intenta de nuevo.'));
       },
     });
   }
@@ -146,7 +147,7 @@ export class EmployeeDetailPage implements OnInit {
         error: (e: HttpErrorResponse) => {
           this.enviandoResena.set(false);
           this.errorResena.set(
-            e.error?.error?.mensaje ?? 'Solo puedes valorar a alguien con quien hayas trabajado.',
+            mensajeDe(e, 'Solo puedes valorar a alguien con quien hayas trabajado.'),
           );
         },
       });

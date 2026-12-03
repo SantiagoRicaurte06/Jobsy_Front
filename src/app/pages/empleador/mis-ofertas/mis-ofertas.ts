@@ -1,4 +1,5 @@
 import { refrescarMientrasVisible } from '../../../core/utils/refresco';
+import { mensajeDe } from '../../../core/utils/errores';
 import { Component, computed, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -106,7 +107,7 @@ export class MyOffersPage implements OnInit {
   }
 
   private mensaje(err: HttpErrorResponse, porDefecto: string): string {
-    return err?.error?.error?.mensaje ?? porDefecto;
+    return mensajeDe(err, porDefecto);
   }
 
   private reemplazar(o: OwnJob): void {

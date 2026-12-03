@@ -1,4 +1,5 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { mensajeDe } from '../../../core/utils/errores';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { JobService, AuthService, EmployeeService } from '../../../core/services';
@@ -51,6 +52,8 @@ export class JobSearchPage {
 
   readonly jobs = signal<Job[]>([]);
   readonly cargando = signal(true);
+  /** Un fallo del servidor no es «sin resultados». */
+  readonly errorBusqueda = signal('');
   readonly totalPages = signal(1);
   readonly textoTotal = signal('');
   readonly filtrosAbiertos = signal(false);
@@ -143,8 +146,13 @@ export class JobSearchPage {
     this.employeeService.oficios().subscribe({ next: (l) => this.oficios.set(l), error: () => {} });
   }
 
+  recargar(): void {
+    this.load();
+  }
+
   private load(): void {
     this.cargando.set(true);
+    this.errorBusqueda.set('');
     // Oficio y días los filtra el MID antes de paginar (MID#57).
     const semana = this.semana();
     this.jobService.list({ ...this.filters(), oficio: this.oficio() ?? undefined, dias: semana?.dias.join(',') || undefined }, this.page(), POR_PAGINA).subscribe({
@@ -154,7 +162,10 @@ export class JobSearchPage {
         this.textoTotal.set(textoTotal(res.total, !!res.hasMore, 'oferta', 'ofertas'));
         this.cargando.set(false);
       },
-      error: () => this.sinResultados(),
+      error: (e) => {
+        this.errorBusqueda.set(mensajeDe(e, 'No pudimos cargar las ofertas.'));
+        this.sinResultados();
+      },
     });
   }
 

@@ -12,6 +12,7 @@ import { IconComponent } from '../../shared/components/icon/icon';
 import { ConfirmacionComponent } from '../../shared/components/confirmacion/confirmacion';
 import { FranjaSemanaComponent } from '../../shared/components/franja-semana/franja-semana';
 import { DIAS_SEMANA, horaLegible } from '../../core/utils/horario';
+import { mensajeDe } from '../../core/utils/errores';
 
 /** Lo que pinta la franja de la semana de un servicio. */
 interface FranjaServicio {
@@ -98,7 +99,7 @@ export class HiringsPage implements OnInit {
         this.cargando.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        this.aviso.set(err?.error?.error?.mensaje ?? 'No pudimos cargar tus contrataciones.');
+        this.aviso.set(mensajeDe(err, 'No pudimos cargar tus contrataciones.'));
         this.cargando.set(false);
       },
     });
@@ -128,7 +129,7 @@ export class HiringsPage implements OnInit {
         this.aviso.set('La contratación quedó cancelada y se avisó a la otra parte.');
       },
       error: (err: HttpErrorResponse) => {
-        this.aviso.set(err?.error?.error?.mensaje ?? 'No se pudo cancelar la contratación.');
+        this.aviso.set(mensajeDe(err, 'No se pudo cancelar la contratación.'));
         this.ocupado.set(null);
       },
     });
@@ -158,7 +159,7 @@ export class HiringsPage implements OnInit {
         this.resena.set({ id: h.id, calificacion: 5, comentario: '' });
       },
       error: (err: HttpErrorResponse) => {
-        this.aviso.set(err?.error?.error?.mensaje ?? 'No se pudo finalizar el servicio.');
+        this.aviso.set(mensajeDe(err, 'No se pudo finalizar el servicio.'));
         this.ocupado.set(null);
       },
     });
@@ -190,7 +191,7 @@ export class HiringsPage implements OnInit {
           this.aviso.set(`Gracias. Tu reseña para ${h.contraparte ?? 'esta persona'} quedó publicada.`);
         },
         error: (err: HttpErrorResponse) => {
-          this.aviso.set(err?.error?.error?.mensaje ?? 'No se pudo publicar la reseña.');
+          this.aviso.set(mensajeDe(err, 'No se pudo publicar la reseña.'));
           this.ocupado.set(null);
         },
       });

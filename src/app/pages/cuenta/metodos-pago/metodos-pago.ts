@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { WalletService, SavedPaymentMethod, PaymentOption } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Icono por metodo. El servidor devuelve el nombre, no como pintarlo. */
 const ICONOS: Record<string, string> = {
@@ -78,7 +79,7 @@ export class PaymentMethodsPage implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.cargando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos cargar tus métodos de pago.');
+        this.error.set(mensajeDe(e, 'No pudimos cargar tus métodos de pago.'));
       },
     });
   }
@@ -147,7 +148,7 @@ export class PaymentMethodsPage implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.guardando.set(false);
-          this.error.set(e.error?.error?.mensaje ?? 'No pudimos guardar el método.');
+          this.error.set(mensajeDe(e, 'No pudimos guardar el método.'));
         },
       });
   }
@@ -173,7 +174,7 @@ export class PaymentMethodsPage implements OnInit {
       next: () => this.avisar('Método eliminado.'),
       error: (e: HttpErrorResponse) => {
         this.methods.set(antes);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos eliminar el método.');
+        this.error.set(mensajeDe(e, 'No pudimos eliminar el método.'));
       },
     });
   }

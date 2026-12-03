@@ -9,6 +9,7 @@ import {
   JobSize, MODALIDADES, esMensual, MODALIDAD_TEXTO, TAMANOS, TAMANO_TEXTO, WorkModality,
 } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
+import { camposDe, enfocarPrimerError, mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-publish-offer',
@@ -42,13 +43,18 @@ export class PublishOfferPage {
   readonly mensual = computed(() => esMensual(this.modalidad()));
   readonly ejemploDireccion = R.EJEMPLO_DIRECCION;
 
-  readonly errores = computed(() => ({
-    titulo: R.texto('El título', this.titulo(), 5, 100),
-    precioHora: R.pago(this.precioHora(), this.modalidad()),
-    horario: R.horario(this.dias(), this.horaInicio(), this.horaFin()),
-    direccion: R.direccion(this.direccion()),
-    descripcion: R.texto('La descripción', this.descripcion(), 0, 1000),
-  }));
+  /** Errores por campo que devolvio el MID al guardar; se limpian al reintentar. */
+  readonly servidor = signal<Record<string, string>>({});
+  readonly errores = computed(() => {
+    const s = this.servidor();
+    return {
+      titulo: R.texto('El título', this.titulo(), 5, 100) ?? s['titulo'] ?? null,
+      precioHora: R.pago(this.precioHora(), this.modalidad()) ?? s['precioHora'] ?? s['periodoPago'] ?? null,
+      horario: R.horario(this.dias(), this.horaInicio(), this.horaFin()) ?? s['horario'] ?? null,
+      direccion: R.direccion(this.direccion()) ?? s['direccion'] ?? null,
+      descripcion: R.texto('La descripción', this.descripcion(), 0, 1000) ?? s['descripcion'] ?? null,
+    };
+  });
   readonly valido = computed(() => Object.values(this.errores()).every((e) => !e));
 
   /** Lo que se publicara como horario, p. ej. "Lun, Mie · 08:00 a 12:00". */
@@ -85,8 +91,11 @@ export class PublishOfferPage {
 
   submit(): void {
     this.intentado.set(true);
+    this.servidor.set({});
     if (!this.valido()) {
-      this.error.set('Revisa los campos marcados.');
+      const n = Object.values(this.errores()).filter(Boolean).length;
+      this.error.set(n === 1 ? 'Revisa el campo marcado.' : `Revisa los ${n} campos marcados.`);
+      enfocarPrimerError(this.errores(), { precioHora: 'precio' });
       return;
     }
     this.error.set('');
@@ -124,7 +133,10 @@ export class PublishOfferPage {
       .subscribe({
         next: () => this.router.navigate(['/app/mis-ofertas']),
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos publicar la oferta. Intenta de nuevo.');
+          this.servidor.set(camposDe(err));
+          this.intentado.set(true);
+          enfocarPrimerError(this.servidor(), { precioHora: 'precio' });
+          this.error.set(mensajeDe(err, 'No pudimos publicar la oferta. Intenta de nuevo.'));
           this.guardando.set(false);
         },
       });

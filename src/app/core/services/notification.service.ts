@@ -28,7 +28,8 @@ export class NotificationService {
     if (environment.useMocks) return;
     this.api.get<Notification[]>(`${this.path}/notificaciones`).subscribe({
       next: (items) => this._items.set(items ?? []),
-      error: () => this._items.set([]),
+      // Un fallo de red no vacia la bandeja: se conserva lo ultimo que se vio.
+      error: () => {},
     });
   }
 

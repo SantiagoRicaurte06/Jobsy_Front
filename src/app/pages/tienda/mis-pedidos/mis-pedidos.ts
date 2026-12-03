@@ -11,6 +11,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { refrescarMientrasVisible } from '../../../core/utils/refresco';
+import { mensajeDe } from '../../../core/utils/errores';
 
 type Filtro = 'todos' | 'en_curso' | 'entregados' | 'cancelados';
 
@@ -126,7 +127,7 @@ export class MyOrdersPage implements OnInit {
         this.cargando.set(false);
       },
       error: (e: HttpErrorResponse) => {
-        if (this.cargando()) this.error.set(e.error?.error?.mensaje ?? 'No pudimos cargar tus pedidos.');
+        if (this.cargando()) this.error.set(mensajeDe(e, 'No pudimos cargar tus pedidos.'));
         this.cargando.set(false);
       },
     });

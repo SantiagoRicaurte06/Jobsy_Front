@@ -10,6 +10,7 @@ import { environment } from '../../../../environments/environment';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { StepProgressComponent } from '../../../shared/components/step-progress/step-progress';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-step-location',
@@ -91,17 +92,18 @@ export class StepLocationPage {
       .pipe(
         // La foto es opcional: si falla se puede subir luego desde el perfil.
         switchMap((user) =>
-          foto ? this.perfil.uploadPhoto(foto).pipe(map(() => user), catchError(() => of(user))) : of(user),
+          // Antes el fallo se descartaba en silencio; ahora se avisa en la pantalla siguiente.
+          foto ? this.perfil.uploadPhoto(foto).pipe(map(() => ({ user, fotoFallo: false })), catchError(() => of({ user, fotoFallo: true }))) : of({ user, fotoFallo: false }),
         ),
       )
       .subscribe({
-        next: (user) => {
+        next: ({ user, fotoFallo }) => {
           this.auth.actualizarUsuario(user);
           this.registration.reset();
-          this.router.navigate(['/registro/cuenta-creada']);
+          this.router.navigate(['/registro/cuenta-creada'], fotoFallo ? { queryParams: { foto: 'fallo' } } : {});
         },
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos guardar tus datos. Intenta de nuevo.');
+          this.error.set(mensajeDe(err, 'No pudimos guardar tus datos. Intenta de nuevo.'));
           this.cargando.set(false);
         },
       });

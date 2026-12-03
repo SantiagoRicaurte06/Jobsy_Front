@@ -4,6 +4,7 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-login',
@@ -88,7 +89,7 @@ export class LoginPage implements OnInit {
         if (e.status === 0) this.error.set('No pudimos conectar con el servidor. Revisa tu conexion.');
         else if (e.status === 429) this.error.set('Demasiados intentos. Espera un minuto y vuelve a intentarlo.');
         else if (e.status >= 500) this.error.set('El servicio no esta disponible en este momento. Intenta más tarde.');
-        else this.error.set(e.error?.error?.mensaje ?? 'Correo o contraseña incorrectos.');
+        else this.error.set(mensajeDe(e, 'Correo o contraseña incorrectos.'));
         this.cargando.set(false);
       },
     });
@@ -101,7 +102,7 @@ export class LoginPage implements OnInit {
       next: () => this.redirect(),
       error: (e: HttpErrorResponse) => {
         this.cargando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos entrar con Google.');
+        this.error.set(mensajeDe(e, 'No pudimos entrar con Google.'));
       },
     });
   }

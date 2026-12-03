@@ -5,6 +5,7 @@ import { switchMap } from 'rxjs';
 import { OrderService, CartService, DeliveryService, LegalService, PaymentDetails } from '../../../core/services';
 import { aceptaciones } from '../../legal/textos';
 import { PaymentMethod } from '../../../core/models';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /**
  * Parte comun de las cuatro pantallas de pago.
@@ -84,7 +85,7 @@ export abstract class CheckoutBase {
       },
       error: (e: HttpErrorResponse) => {
         this.procesando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos procesar el pago.');
+        this.error.set(mensajeDe(e, 'No pudimos procesar el pago.'));
       },
     });
   }

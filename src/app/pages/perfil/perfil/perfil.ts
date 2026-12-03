@@ -9,6 +9,7 @@ import { RatingStarsComponent } from '../../../shared/components/rating-stars/ra
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-profile',
@@ -25,6 +26,8 @@ export class ProfilePage implements OnInit {
   /** Ficha publica del empleado (especialidades, calificacion, servicios). */
   readonly empleado = signal<Employee | undefined>(undefined);
   readonly cargando = signal(true);
+  readonly errorCarga = signal('');
+  readonly errorDocumentos = signal('');
 
   readonly documentos = signal<UserDocument[]>([]);
   readonly tiposDocumento: { value: UserDocumentType; label: string }[] = [
@@ -38,14 +41,26 @@ export class ProfilePage implements OnInit {
   private archivo: File | null = null;
 
   ngOnInit(): void {
-    this.profileService.me().subscribe((u) => {
-      this.user.set(u);
-      this.cargando.set(false);
-      if (u.rol === 'empleado') {
-        this.employeeService.getById(u.id).subscribe((e) => this.empleado.set(e));
-      }
+    this.cargando.set(true);
+    this.errorCarga.set('');
+    this.profileService.me().subscribe({
+      next: (u) => {
+        this.user.set(u);
+        this.cargando.set(false);
+        if (u.rol === 'empleado') {
+          this.employeeService.getById(u.id).subscribe({ next: (e) => this.empleado.set(e), error: () => {} });
+        }
+      },
+      // Antes sin manejador: el spinner quedaba girando para siempre.
+      error: (e) => {
+        this.errorCarga.set(mensajeDe(e, 'No pudimos cargar tu perfil.'));
+        this.cargando.set(false);
+      },
     });
-    this.profileService.documents().subscribe((d) => this.documentos.set(d));
+    this.profileService.documents().subscribe({
+      next: (d) => this.documentos.set(d),
+      error: (e) => this.errorDocumentos.set(mensajeDe(e, 'No pudimos cargar tus documentos.')),
+    });
   }
 
   nombreTipo(tipo: UserDocumentType): string {
@@ -74,7 +89,7 @@ export class ProfilePage implements OnInit {
         this.subiendo.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        this.errorDocumento.set(err?.error?.error?.mensaje ?? 'No pudimos subir el documento.');
+        this.errorDocumento.set(mensajeDe(err, 'No pudimos subir el documento.'));
         this.subiendo.set(false);
       },
     });

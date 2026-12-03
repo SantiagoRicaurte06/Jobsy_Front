@@ -26,16 +26,17 @@
           <strong class="disponibilidad__nombre">{{ d.label }}</strong>
           <div class="disponibilidad__franjas">
             @for (f of de(d.value); track $index) {
-              <div class="disponibilidad__franja">
-                <input type="time" class="campo" [value]="f.horaInicio" [attr.aria-label]="'Inicio ' + d.label"
+              <div class="disponibilidad__franja" [class.is-invalid]="!!errorDe(f)">
+                <input type="time" class="campo" [value]="f.horaInicio" [attr.aria-label]="'Inicio ' + d.label" [attr.aria-invalid]="!!errorDe(f)"
                   (change)="cambiar(f, 'horaInicio', $any($event.target).value)" />
                 <span aria-hidden="true">a</span>
-                <input type="time" class="campo" [value]="f.horaFin" [attr.aria-label]="'Fin ' + d.label"
+                <input type="time" class="campo" [value]="f.horaFin" [attr.aria-label]="'Fin ' + d.label" [attr.aria-invalid]="!!errorDe(f)"
                   (change)="cambiar(f, 'horaFin', $any($event.target).value)" />
                 <button type="button" class="boton_simple boton_chico" (click)="quitar(f)" [attr.aria-label]="'Quitar franja del ' + d.label">
                   <jobsy-icon name="x" />
                 </button>
               </div>
+              @if (errorDe(f); as e) { <p class="error">{{ e }}</p> }
             } @empty {
               <span class="texto_mini texto_gris">No disponible</span>
             }

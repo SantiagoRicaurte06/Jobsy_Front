@@ -11,6 +11,7 @@ import { BarChartComponent, BarDatum } from '../../../shared/components/bar-char
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-admin-dashboard',
@@ -128,7 +129,7 @@ export class AdminDashboardPage implements OnInit {
         this.reembolsando.set(null);
       },
       error: (err: HttpErrorResponse) => {
-        this.avisoReembolso.set(err?.error?.error?.mensaje ?? 'No se pudo cambiar el estado del pedido.');
+        this.avisoReembolso.set(mensajeDe(err, 'No se pudo cambiar el estado del pedido.'));
         this.reembolsando.set(null);
       },
     });
@@ -148,7 +149,7 @@ export class AdminDashboardPage implements OnInit {
         this.reembolsando.set(null);
       },
       error: (err: HttpErrorResponse) => {
-        this.avisoReembolso.set(err?.error?.error?.mensaje ?? 'No se pudo reembolsar el pedido.');
+        this.avisoReembolso.set(mensajeDe(err, 'No se pudo reembolsar el pedido.'));
         this.reembolsando.set(null);
       },
     });

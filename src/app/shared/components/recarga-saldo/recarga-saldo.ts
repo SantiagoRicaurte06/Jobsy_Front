@@ -2,6 +2,7 @@ import { Component, inject, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { WalletService } from '../../../core/services';
 import { IconComponent } from '../icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 const MIN = 10000;
 const MAX = 2000000;
@@ -67,7 +68,7 @@ export class RecargaSaldoComponent {
       },
       error: (e: HttpErrorResponse) => {
         this.enviando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos recargar tu saldo.');
+        this.error.set(mensajeDe(e, 'No pudimos recargar tu saldo.'));
       },
     });
   }

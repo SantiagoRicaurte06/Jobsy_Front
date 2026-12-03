@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { EmployeeService, ScheduleSlot } from '../../../core/services';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { camposDe, mensajeDe } from '../../../core/utils/errores';
 
 const DIAS = [
   { value: 'lun', label: 'Lunes' }, { value: 'mar', label: 'Martes' }, { value: 'mie', label: 'Miercoles' },
@@ -54,10 +55,27 @@ export class AvailabilityPage implements OnInit {
     this.guardado.set(false);
   }
 
+  /** Errores por franja, con la misma ruta que usa el MID: franjas[2].horaFin. */
+  readonly campos = signal<Record<string, string>>({});
+
+  /** Primer error de una franja (se pinta debajo de ella). */
+  errorDe(f: ScheduleSlot): string | null {
+    const i = this.franjas().indexOf(f);
+    const c = this.campos();
+    return c[`franjas[${i}].horaInicio`] ?? c[`franjas[${i}].horaFin`] ?? c[`franjas[${i}].dia`] ?? c[`franjas[${i}].nota`] ?? null;
+  }
+
   guardar(): void {
-    const mala = this.franjas().find((f) => !f.horaInicio || !f.horaFin || f.horaFin <= f.horaInicio);
-    if (mala) {
-      this.error.set(`Revisa la franja del ${DIAS.find((d) => d.value === mala.dia)?.label}: la hora de fin debe ser posterior a la de inicio.`);
+    const campos: Record<string, string> = {};
+    this.franjas().forEach((f, i) => {
+      if (!f.horaInicio) campos[`franjas[${i}].horaInicio`] = 'Indica la hora de inicio.';
+      else if (!f.horaFin) campos[`franjas[${i}].horaFin`] = 'Indica la hora de fin.';
+      else if (f.horaFin <= f.horaInicio) campos[`franjas[${i}].horaFin`] = 'La hora de fin debe ser posterior a la de inicio.';
+    });
+    this.campos.set(campos);
+    const n = Object.keys(campos).length;
+    if (n) {
+      this.error.set(n === 1 ? 'Revisa la franja marcada.' : `Revisa las ${n} franjas marcadas.`);
       return;
     }
     this.guardando.set(true);
@@ -66,7 +84,8 @@ export class AvailabilityPage implements OnInit {
       next: (f) => { this.franjas.set(f ?? []); this.guardando.set(false); this.guardado.set(true); },
       error: (e: HttpErrorResponse) => {
         this.guardando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos guardar tu disponibilidad.');
+        this.campos.set(camposDe(e));
+        this.error.set(mensajeDe(e, 'No pudimos guardar tu disponibilidad.'));
       },
     });
   }

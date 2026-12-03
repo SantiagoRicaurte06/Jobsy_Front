@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { switchMap } from 'rxjs';
 import { SettingsService, UserSettings, AuthService } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Valores de partida mientras llega la respuesta del servidor. */
 const POR_DEFECTO: UserSettings = {
@@ -70,7 +71,7 @@ export class SettingsPage implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.cargando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos cargar tus preferencias.');
+        this.error.set(mensajeDe(e, 'No pudimos cargar tus preferencias.'));
       },
     });
   }
@@ -92,7 +93,7 @@ export class SettingsPage implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.guardando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos guardar tus preferencias.');
+        this.error.set(mensajeDe(e, 'No pudimos guardar tus preferencias.'));
       },
     });
   }
@@ -124,7 +125,7 @@ export class SettingsPage implements OnInit {
         setTimeout(() => this.passwordCambiada.set(false), 3000);
       },
       error: (e: HttpErrorResponse) =>
-        this.errorPassword.set(e.error?.error?.mensaje ?? 'No pudimos cambiar tu contraseña.'),
+        this.errorPassword.set(mensajeDe(e, 'No pudimos cambiar tu contraseña.')),
     });
   }
 
@@ -151,7 +152,7 @@ export class SettingsPage implements OnInit {
         this.router.navigate(['/']);
       },
       error: (e: HttpErrorResponse) =>
-        this.errorBaja.set(e.error?.error?.mensaje ?? 'No pudimos dar de baja tu cuenta.'),
+        this.errorBaja.set(mensajeDe(e, 'No pudimos dar de baja tu cuenta.')),
     });
   }
 }

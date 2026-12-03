@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { mensajeDe } from '../../../core/utils/errores';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmployeeService, AuthService } from '../../../core/services';
@@ -39,6 +40,8 @@ export class EmployeeSearchPage {
 
   readonly employees = signal<Employee[]>([]);
   readonly cargando = signal(true);
+  /** Un fallo del servidor no es «nadie con esa búsqueda». */
+  readonly errorBusqueda = signal('');
   readonly totalPages = signal(1);
   readonly textoTotal = signal('');
   readonly oficios = signal<string[]>([]);
@@ -60,8 +63,13 @@ export class EmployeeSearchPage {
     this.employeeService.oficios().subscribe({ next: (l) => this.oficios.set(l), error: () => {} });
   }
 
+  recargar(): void {
+    this.load();
+  }
+
   private load(): void {
     this.cargando.set(true);
+    this.errorBusqueda.set('');
     const fin = (items: Employee[], total: number, hayMas: boolean, paginas: number) => {
       this.employees.set(items);
       this.totalPages.set(paginas);
@@ -73,7 +81,10 @@ export class EmployeeSearchPage {
       oficio: this.oficio(), dias: s?.dias.join(',') || null, horas: s?.horas ?? null,
     }).subscribe({
       next: (res) => fin(res.items, res.total, !!res.hasMore, paginasDisponibles(res)),
-      error: () => fin([], 0, false, 1),
+      error: (e) => {
+        this.errorBusqueda.set(mensajeDe(e, 'No pudimos cargar las personas.'));
+        fin([], 0, false, 1);
+      },
     });
   }
 

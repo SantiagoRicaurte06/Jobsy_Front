@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
 
@@ -34,6 +34,8 @@ const PASOS_EMPLEADOR: Paso[] = [
 })
 export class AccountCreatedPage {
   private auth = inject(AuthService);
+  /** La cuenta se guardó pero la foto no subió: se puede subir luego desde el perfil. */
+  readonly fotoFallo = inject(ActivatedRoute).snapshot.queryParamMap.get('foto') === 'fallo';
 
   readonly conSesion = this.auth.isLoggedIn;
   readonly nombre = computed(() => this.auth.user()?.nombre?.split(' ')[0] ?? null);

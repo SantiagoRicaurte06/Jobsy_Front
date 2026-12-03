@@ -10,6 +10,7 @@ import { RatingStarsComponent } from '../../../shared/components/rating-stars/ra
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /**
  * Detalle de un producto de la tienda.
@@ -226,7 +227,7 @@ export class ProductDetailPage implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.guardandoResena.set(false);
-          this.mensajeError.set(e.error?.error?.mensaje ?? 'Ocurrió un error al guardar la reseña. Inténtalo de nuevo.');
+          this.mensajeError.set(mensajeDe(e, 'Ocurrió un error al guardar la reseña. Inténtalo de nuevo.'));
         },
       });
   }
