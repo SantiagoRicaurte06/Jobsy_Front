@@ -37,6 +37,7 @@
         <button type="button" [class.is-active]="filtro() === f.value" [attr.aria-pressed]="filtro() === f.value"
           (click)="filtro.set(f.value)">{{ f.label }}</button>
       }
+      <button type="button" [class.is-active]="soloMios()" [attr.aria-pressed]="soloMios()" (click)="soloMios.set(!soloMios())">Mis reportes</button>
     </nav>
 
     @if (visibles().length === 0) {
@@ -107,6 +108,18 @@
       </div>
     </dl>
 
+    @if (historial().length) {
+      <h3 class="admin-reportes__chat-title">Historial de estados</h3>
+      <ol class="admin-reportes__historial">
+        @for (h of historial(); track $index) {
+          <li>
+            {{ cuando(h.fecha) }}: {{ h.de || '—' }} → {{ h.a }} ({{ h.quien }}@if (h.actorId) { #{{ h.actorId }} })
+            @if (h.motivo) { <span class="texto_gris">· {{ h.motivo }}</span> }
+          </li>
+        }
+      </ol>
+    }
+
     <h3 class="admin-reportes__chat-title">Conversación</h3>
     <ul class="admin-chat" #hiloAdmin aria-live="polite">
       @for (m of hilo(r); track $index) {
@@ -141,7 +154,20 @@
   </jobsy-modal>
 }
 
-@if (porConfirmar(); as c) {
-  <jobsy-confirmacion [titulo]="c.titulo" [mensaje]="c.mensaje" [textoAceptar]="c.aceptar" peligro
-    (aceptar)="porConfirmar.set(null); c.accion()" (cancelar)="porConfirmar.set(null)" />
+
+@if (pideMotivo(); as p) {
+  <jobsy-modal [title]="p.titulo" (cerrar)="pideMotivo.set(null)">
+    <form (ngSubmit)="confirmarMotivo()">
+      <label class="etiqueta" for="motivo-reporte">Motivo (queda en el historial)</label>
+      <textarea id="motivo-reporte" name="motivo" class="area_texto" maxlength="500" required
+        [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"></textarea>
+      @if (motivo().trim().length > 0 && motivo().trim().length < 5) {
+        <p class="error" role="alert">Escribe al menos 5 caracteres.</p>
+      }
+      <footer class="admin-reportes__modal-actions">
+        <button type="button" class="boton_simple" (click)="pideMotivo.set(null)">Cancelar</button>
+        <button type="submit" class="boton_principal" [disabled]="motivo().trim().length < 5">{{ p.aceptar }}</button>
+      </footer>
+    </form>
+  </jobsy-modal>
 }

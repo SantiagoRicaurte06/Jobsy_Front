@@ -1,14 +1,13 @@
 import { Component, DestroyRef, ElementRef, inject, signal, computed, effect, viewChild, OnInit } from '@angular/core';
-import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ReportService } from '../../../core/services';
-import { Report, ReportMessage, ReportStatus } from '../../../core/models';
+import { AdminService, AuthService, ReportService } from '../../../core/services';
+import { CambioReporte, Report, ReportMessage, ReportStatus } from '../../../core/models';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
-import { mensajeDe } from '../../../core/utils/errores';
+import { camposDe, mensajeDe } from '../../../core/utils/errores';
 import { comoRefresco } from '../../../core/utils/refresco';
 
 const ETIQUETA: Record<ReportStatus, string> = {
@@ -21,12 +20,22 @@ const ETIQUETA: Record<ReportStatus, string> = {
 @Component({
   selector: 'jobsy-admin-reports',
   standalone: true,
-  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe, ConfirmacionComponent],
+  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe],
   templateUrl: './reportes.html',
   styleUrl: './reportes.scss',
 })
 export class AdminReportsPage implements OnInit {
   private reportService = inject(ReportService);
+  private admin = inject(AdminService);
+  private auth = inject(AuthService);
+
+  /** «Mis reportes»: los que tiene asignados este agente (MID#64). */
+  readonly soloMios = signal(false);
+  /** Historial de estados del reporte abierto (MID#64). */
+  readonly historial = signal<CambioReporte[]>([]);
+  /** Accion pendiente de un motivo (retirar o un cambio que lo exige). */
+  readonly pideMotivo = signal<{ titulo: string; aceptar: string; accion: (motivo: string) => void } | null>(null);
+  readonly motivo = signal('');
   private destroyRef = inject(DestroyRef);
   private hiloAdmin = viewChild<ElementRef<HTMLElement>>('hiloAdmin');
 
@@ -107,7 +116,10 @@ export class AdminReportsPage implements OnInit {
 
   readonly visibles = computed(() => {
     const f = this.filtro();
-    const lista = f === 'todos' ? this.reports() : this.reports().filter((r) => r.estado === f);
+    const yo = this.auth.user()?.id;
+    const lista = this.reports()
+      .filter((r) => f === 'todos' || r.estado === f)
+      .filter((r) => !this.soloMios() || r.asignadoId === yo);
 
     // Primero los que esperan respuesta, luego por estado y por actividad.
     const orden: Record<ReportStatus, number> = {
@@ -125,6 +137,21 @@ export class AdminReportsPage implements OnInit {
     this.seleccionadoId.set(id);
     this.respuesta.set('');
     this.reportService.cargarHilo(id, true);
+    this.cargarHistorial(id);
+  }
+
+  private cargarHistorial(id: string): void {
+    this.historial.set([]);
+    this.admin.reportHistory(id).subscribe({ next: (h) => this.historial.set(h ?? []), error: () => {} });
+  }
+
+  confirmarMotivo(): void {
+    const p = this.pideMotivo();
+    const m = this.motivo().trim();
+    if (!p || m.length < 5) return;
+    this.pideMotivo.set(null);
+    this.motivo.set('');
+    p.accion(m);
   }
 
   /** Ctrl+Enter envia la respuesta. */
@@ -139,13 +166,22 @@ export class AdminReportsPage implements OnInit {
     this.seleccionadoId.set(null);
   }
 
-  cambiarEstado(id: string, estado: ReportStatus, alTerminar?: () => void): void {
+  cambiarEstado(id: string, estado: ReportStatus, alTerminar?: () => void, motivo?: string): void {
     const antes = this.reports().find((r) => r.id === id)?.estado;
     this.reportService.fijarEstadoLocal(id, estado);
-    this.reportService.setStatus(id, estado).subscribe({
-      next: () => alTerminar?.(),
+    this.reportService.setStatus(id, estado, motivo).subscribe({
+      next: () => {
+        alTerminar?.();
+        if (this.seleccionadoId() === id) this.cargarHistorial(id);
+      },
       error: (e: HttpErrorResponse) => {
         if (antes) this.reportService.fijarEstadoLocal(id, antes);
+        // Reabrir o saltarse pasos exige motivo (MID#64): se pide y se reintenta.
+        if (e.status === 400 && camposDe(e)['motivo'] && !motivo) {
+          this.pideMotivo.set({ titulo: `Motivo para pasar a «${ETIQUETA[estado]}»`, aceptar: 'Cambiar estado',
+            accion: (m) => this.cambiarEstado(id, estado, alTerminar, m) });
+          return;
+        }
         this.avisar(mensajeDe(e, 'No pudimos cambiar el estado.'));
       },
     });
@@ -182,18 +218,16 @@ export class AdminReportsPage implements OnInit {
     this.seleccionadoId.set(null);
   }
 
-  /** Accion destructiva esperando confirmacion (Jobsy_Front#97). */
-  readonly porConfirmar = signal<{ titulo: string; mensaje: string; aceptar: string; accion: () => void } | null>(null);
-
-  eliminar(id: string, asunto: string, confirmado = false): void {
-    if (!confirmado) {
-      this.porConfirmar.set({ titulo: '¿Retirar este reporte?', aceptar: 'Retirar reporte',
-        mensaje: `«${asunto}» dejará de aparecer en la bandeja.`, accion: () => this.eliminar(id, asunto, true) });
+  /** Retirar exige motivo, que queda en el historial (MID#64). */
+  eliminar(id: string, asunto: string, motivo?: string): void {
+    if (!motivo) {
+      this.pideMotivo.set({ titulo: `¿Por qué retiras «${asunto}»?`, aceptar: 'Retirar reporte',
+        accion: (m) => this.eliminar(id, asunto, m) });
       return;
     }
     this.reportService.quitarLocal(id);
     if (this.seleccionadoId() === id) this.seleccionadoId.set(null);
-    this.reportService.deleteReport(id).subscribe({
+    this.reportService.deleteReport(id, motivo).subscribe({
       next: () => this.avisar(`"${asunto}" retirado.`),
       error: (e: HttpErrorResponse) => {
         this.reportService.cargar(true);
