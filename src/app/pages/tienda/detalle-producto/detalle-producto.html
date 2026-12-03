@@ -235,11 +235,11 @@
                     accept="image/png, image/jpeg, image/webp"
                     multiple
                     (change)="onFotosSeleccionadas($event)"
-                    class="detalle-producto__file-input"
+                    class="oculto"
                   />
                   <span class="detalle-producto__upload-icon"><jobsy-icon name="camera" /></span>
                   <span class="detalle-producto__upload-text">Subir fotos desde tu dispositivo</span>
-                  <span class="detalle-producto__upload-limit">({{ maxFotos - nuevasFotos.length }} disponibles)</span>
+                  <span class="texto_gris">({{ maxFotos - nuevasFotos.length }} disponibles)</span>
                 </label>
               }
             </div>
