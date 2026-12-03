@@ -1,4 +1,6 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { AuthService } from '../../../core/services';
+import { HojaVidaAtsComponent } from '../../../shared/components/hoja-vida-ats/hoja-vida-ats';
 import { seguirCambios } from '../../../core/utils/cambios';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -16,7 +18,7 @@ type Estudio = Resume['educacion'][number];
 @Component({
   selector: 'jobsy-resume',
   standalone: true,
-  imports: [IconComponent, FormsModule, LoadingSpinnerComponent],
+  imports: [IconComponent, FormsModule, LoadingSpinnerComponent, HojaVidaAtsComponent],
   templateUrl: './hoja-vida.html',
   styleUrl: './hoja-vida.scss',
 })
@@ -35,6 +37,28 @@ export class ResumePage implements OnInit {
   readonly experiencias = signal<Experiencia[]>([]);
   readonly educacion = signal<Estudio[]>([]);
   readonly habilidades = signal<string[]>([]);
+  /** Solo para el PDF: aqui no se editan (no se envian al guardar). */
+  readonly certificaciones = signal<string[]>([]);
+
+  private auth = inject(AuthService);
+  /** Encabezado del PDF: nombre y contacto de la cuenta, sin el numero de documento. */
+  readonly encabezado = computed(() => {
+    const u = this.auth.user();
+    return {
+      nombre: [u?.nombre, u?.apellido].filter(Boolean).join(' '),
+      contacto: [u?.email, u?.telefono, u?.ciudad].filter(Boolean).join(' · '),
+    };
+  });
+  /** Hay algo que descargar (hoja vacia: el boton se desactiva y se explica). */
+  readonly hayContenido = computed(() => !!(this.resumenProfesional().trim() || this.experiencias().length || this.educacion().length || this.habilidades().length));
+
+  /** Descarga como PDF con el dialogo de impresion del navegador («Guardar como PDF»). */
+  descargarPdf(): void {
+    document.body.classList.add('imprimiendo_hv');
+    const quitar = () => document.body.classList.remove('imprimiendo_hv');
+    window.addEventListener('afterprint', quitar, { once: true });
+    window.print();
+  }
   /** Mismo tope que el servidor (MID validarHojaVida). */
   readonly maxExperiencias = 20;
   readonly nuevaHabilidad = signal('');
@@ -52,6 +76,7 @@ export class ResumePage implements OnInit {
         this.experiencias.set(r.experiencias);
         this.educacion.set(r.educacion);
         this.habilidades.set(r.habilidades);
+        this.certificaciones.set(r.certificaciones ?? []);
         this.cambios.marcar();
         this.cargando.set(false);
       },

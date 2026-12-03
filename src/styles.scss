@@ -474,3 +474,12 @@ table,
 @media (prefers-reduced-motion: reduce) {
   .trazo path { animation: none; stroke-dashoffset: 0; }
 }
+
+// ---- Impresión de la hoja de vida (Jobsy_Front#98) ----
+// Solo se imprime la plantilla ATS; el resto de la pantalla no sale en el PDF.
+.solo_impresion { display: none; }
+@media print {
+  body.imprimiendo_hv * { visibility: hidden; }
+  body.imprimiendo_hv .solo_impresion, body.imprimiendo_hv .solo_impresion * { visibility: visible; }
+  body.imprimiendo_hv .solo_impresion { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; }
+}
