@@ -2,11 +2,7 @@
   <h2 class="pago-tarjeta__title">Pago con tarjeta</h2>
   <p class="pago-tarjeta__subtitle">Aceptamos Visa, Mastercard y American Express.</p>
 
-  <!-- Formulario simulado: no hay pasarela conectada ni se almacena nada. -->
-  <p class="pago-tarjeta__demo">
-    <jobsy-icon name="triangle-alert" /> Modo demostración: no ingreses datos reales de tu tarjeta.
-    Este formulario no está conectado a ninguna pasarela.
-  </p>
+  <jobsy-aviso-demo contexto="tarjeta" />
 
   <form (ngSubmit)="pagar()">
     <jobsy-campos-tarjeta [(numero)]="numero" [(titular)]="titular" [(vencimiento)]="vencimiento" [(cvv)]="cvv" [errores]="errores()" />

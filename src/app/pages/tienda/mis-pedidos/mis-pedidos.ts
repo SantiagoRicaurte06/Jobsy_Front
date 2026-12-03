@@ -14,6 +14,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { refrescarMientrasVisible } from '../../../core/utils/refresco';
 import { mensajeDe } from '../../../core/utils/errores';
+import { AvisoDemoComponent } from '../../../shared/components/aviso-demo/aviso-demo';
 
 type Filtro = 'todos' | 'en_curso' | 'entregados' | 'cancelados';
 
@@ -48,7 +49,7 @@ const PASOS: OrderStatus[] = ['pagado', 'procesando', 'enviado', 'entregado'];
 @Component({
   selector: 'jobsy-my-orders',
   standalone: true,
-  imports: [RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
+  imports: [AvisoDemoComponent, RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-pedidos.html',
   styleUrl: './mis-pedidos.scss',
 })

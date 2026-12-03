@@ -1,12 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IconComponent } from '../../../../shared/components/icon/icon';
 import { CamposTarjetaComponent } from '../../../../shared/components/campos-tarjeta/campos-tarjeta';
 import { AceptarCondicionesComponent } from '../../../../shared/components/aceptar-condiciones/aceptar-condiciones';
 import { CheckoutBase } from '../checkout-base';
 import { soloDigitos, validarTarjeta } from '../../../../core/validation/tarjeta';
 import { enfocarPrimerError } from '../../../../core/utils/errores';
 import { CopPipe } from '../../../../shared/pipes';
+import { AvisoDemoComponent } from '../../../../shared/components/aviso-demo/aviso-demo';
 
 /**
  * Pago con tarjeta. Cuotas y «guardar tarjeta» se retiraron (Jobsy_Front#90):
@@ -15,7 +15,7 @@ import { CopPipe } from '../../../../shared/pipes';
 @Component({
   selector: 'jobsy-card',
   standalone: true,
-  imports: [IconComponent, FormsModule, CopPipe, CamposTarjetaComponent, AceptarCondicionesComponent],
+  imports: [AvisoDemoComponent, FormsModule, CopPipe, CamposTarjetaComponent, AceptarCondicionesComponent],
   templateUrl: './tarjeta.html',
   styleUrl: './tarjeta.scss',
 })

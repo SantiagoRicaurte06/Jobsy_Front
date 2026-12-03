@@ -5,11 +5,12 @@ import { WalletService, PaymentRecord } from '../../../../core/services';
 import { CheckoutBase } from '../checkout-base';
 import { RecargaSaldoComponent } from '../../../../shared/components/recarga-saldo/recarga-saldo';
 import { CopPipe } from '../../../../shared/pipes';
+import { AvisoDemoComponent } from '../../../../shared/components/aviso-demo/aviso-demo';
 
 @Component({
   selector: 'jobsy-balance',
   standalone: true,
-  imports: [RecargaSaldoComponent, CopPipe, AceptarCondicionesComponent],
+  imports: [AvisoDemoComponent, RecargaSaldoComponent, CopPipe, AceptarCondicionesComponent],
   templateUrl: './saldo.html',
   styleUrl: './saldo.scss',
 })

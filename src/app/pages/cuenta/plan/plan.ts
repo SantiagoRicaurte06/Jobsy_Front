@@ -5,11 +5,12 @@ import { Plan, Subscription } from '../../../core/models';
 import { CopPipe } from '../../../shared/pipes';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { AvisoDemoComponent } from '../../../shared/components/aviso-demo/aviso-demo';
 
 @Component({
   selector: 'jobsy-account-plan',
   standalone: true,
-  imports: [IconComponent, CopPipe, LoadingSpinnerComponent, DatePipe],
+  imports: [AvisoDemoComponent, IconComponent, CopPipe, LoadingSpinnerComponent, DatePipe],
   templateUrl: './plan.html',
   styleUrl: './plan.scss',
 })
