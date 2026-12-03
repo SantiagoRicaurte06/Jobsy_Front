@@ -133,6 +133,19 @@ export class HelpCenterPage {
       respuesta: 'En Mis pedidos, dentro de tu cuenta, ves el estado de cada compra.',
       enlace: { texto: 'Ir a Mis pedidos', ruta: '/app/pedidos' },
     },
+    // Reglas de MID#55 (services/devoluciones.go); el detalle legal, en Condiciones de compra.
+    {
+      id: 'cancelar-pedido', tema: 'tienda',
+      pregunta: '¿Puedo cancelar un pedido?',
+      respuesta: 'Sí, mientras no haya salido: en estado pendiente, pagado o en preparación lo cancelas desde Mis pedidos. Si ya lo pagaste te devolvemos el dinero al mismo medio (el saldo Jobsy, al instante) y el producto vuelve al inventario. Si ya fue enviado, ya no se puede cancelar: cuando lo recibas puedes pedir la devolución.',
+      enlace: { texto: 'Ir a Mis pedidos', ruta: '/app/pedidos' },
+    },
+    {
+      id: 'devolucion', tema: 'tienda',
+      pregunta: '¿Cómo devuelvo un producto?',
+      respuesta: 'Tienes 5 días hábiles desde la entrega para ejercer el derecho de retracto. Pídelo desde Mis pedidos con el motivo; la devolución es del pedido completo. Nuestro equipo la revisa: si la aprueba te reembolsamos; si la rechaza te explicamos por qué.',
+      enlace: { texto: 'Ver Condiciones de compra', ruta: '/legal/condiciones-compra' },
+    },
     {
       id: 'contrasena', tema: 'cuenta',
       pregunta: '¿Cómo cambio mi contraseña?',
