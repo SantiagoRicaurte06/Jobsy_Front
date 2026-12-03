@@ -5,7 +5,7 @@ import { EmployeeService, AuthService } from '../../../core/services';
 import { Employee } from '../../../core/models';
 import { paginasDisponibles, textoTotal } from '../../../core/utils/paginacion';
 import { DIA_NOMBRE } from '../../../core/utils/horario';
-import { coincideOficio, leerSemana, oficiosDe, semanaEnUrl } from '../../../core/utils/semana';
+import { leerSemana, semanaEnUrl } from '../../../core/utils/semana';
 import { EmployeeCardComponent } from '../../../shared/components/employee-card/employee-card';
 import { SearchBarComponent } from '../../../shared/components/search-bar/search-bar';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination';
@@ -15,13 +15,11 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { CambioSemana, TuSemanaComponent } from '../../../shared/components/tu-semana/tu-semana';
 
 const POR_PAGINA = 9;
-/** Con oficio elegido se trae una muestra amplia y se filtra aquí. */
-const MUESTRA = 50;
 
 /**
  * Búsqueda de personas. Búsqueda, oficio, semana y página viven en la URL.
- * El middleware filtra solo por nombre; el oficio se filtra en el cliente
- * sobre una muestra amplia y se pagina aquí.
+ * El MID filtra por nombre, oficio y semana (todos los días elegidos con esas
+ * horas) y pagina después de filtrar (MID#57).
  */
 @Component({
   selector: 'jobsy-employee-search',
@@ -59,32 +57,22 @@ export class EmployeeSearchPage {
 
   constructor() {
     this.route.queryParamMap.subscribe(() => this.load());
-    this.employeeService.list('', 1, MUESTRA).subscribe({
-      next: (res) => this.oficios.set(oficiosDe(res.items.map((e) => e.especialidades))),
-      error: () => {},
-    });
+    this.employeeService.oficios().subscribe({ next: (l) => this.oficios.set(l), error: () => {} });
   }
 
   private load(): void {
     this.cargando.set(true);
-    const oficio = this.oficio();
     const fin = (items: Employee[], total: number, hayMas: boolean, paginas: number) => {
       this.employees.set(items);
       this.totalPages.set(paginas);
       this.textoTotal.set(textoTotal(total, hayMas, 'persona', 'personas'));
       this.cargando.set(false);
     };
-    const pedido = oficio
-      ? this.employeeService.list(this.busqueda(), 1, MUESTRA)
-      : this.employeeService.list(this.busqueda(), this.page(), POR_PAGINA);
-
-    pedido.subscribe({
-      next: (res) => {
-        if (!oficio) return fin(res.items, res.total, !!res.hasMore, paginasDisponibles(res));
-        const todos = res.items.filter((e) => coincideOficio(e.especialidades, oficio));
-        const inicio = (this.page() - 1) * POR_PAGINA;
-        fin(todos.slice(inicio, inicio + POR_PAGINA), todos.length, false, Math.max(1, Math.ceil(todos.length / POR_PAGINA)));
-      },
+    const s = this.semana();
+    this.employeeService.list(this.busqueda(), this.page(), POR_PAGINA, {
+      oficio: this.oficio(), dias: s?.dias.join(',') || null, horas: s?.horas ?? null,
+    }).subscribe({
+      next: (res) => fin(res.items, res.total, !!res.hasMore, paginasDisponibles(res)),
       error: () => fin([], 0, false, 1),
     });
   }

@@ -1,7 +1,7 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
-import { JobService, AuthService } from '../../../core/services';
+import { JobService, AuthService, EmployeeService } from '../../../core/services';
 import { Job, JobFilters, JobSize, MODALIDAD_TEXTO, TAMANO_TEXTO, WorkModality } from '../../../core/models';
 import { paginasDisponibles, textoTotal } from '../../../core/utils/paginacion';
 import { JobCardComponent } from '../../../shared/components/job-card/job-card';
@@ -10,15 +10,13 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { GrupoFiltro } from '../../../shared/components/filter-panel/filter-panel';
-import { HORAS_DEFECTO, Semana, coincideOficio, leerSemana, oficiosDe, pagoSemana, semanaEnUrl } from '../../../core/utils/semana';
+import { HORAS_DEFECTO, Semana, leerSemana, semanaEnUrl } from '../../../core/utils/semana';
 import { DIAS_SEMANA, DIA_INICIAL, DIA_NOMBRE, DiaSemana } from '../../../core/utils/horario';
 import { SearchBarComponent } from '../../../shared/components/search-bar/search-bar';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { CopPipe } from '../../../shared/pipes';
 
 const POR_PAGINA = 9;
-/** Con oficio o días elegidos se trae una muestra amplia y se filtra aquí. */
-const MUESTRA = 50;
 
 interface FichaFiltro {
   texto: string;
@@ -45,6 +43,7 @@ type MenuFiltro = 'dias' | GrupoFiltro;
 })
 export class JobSearchPage {
   private jobService = inject(JobService);
+  private employeeService = inject(EmployeeService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private cop = inject(CopPipe);
@@ -141,46 +140,18 @@ export class JobSearchPage {
   constructor() {
     // Cada cambio de la URL recarga el listado.
     this.route.queryParamMap.subscribe(() => this.load());
-    this.jobService.list({}, 1, MUESTRA).subscribe({
-      next: (res) => this.oficios.set(oficiosDe(res.items.map((j) => j.etiquetas))),
-      error: () => {},
-    });
+    this.employeeService.oficios().subscribe({ next: (l) => this.oficios.set(l), error: () => {} });
   }
 
   private load(): void {
     this.cargando.set(true);
-    const oficio = this.oficio();
+    // Oficio y días los filtra el MID antes de paginar (MID#57).
     const semana = this.semana();
-
-    // Sin oficio ni días, el servidor pagina.
-    if (!oficio && !semana) {
-      this.jobService.list(this.filters(), this.page(), POR_PAGINA).subscribe({
-        next: (res) => {
-          this.jobs.set(res.items);
-          this.totalPages.set(paginasDisponibles(res));
-          this.textoTotal.set(textoTotal(res.total, !!res.hasMore, 'oferta', 'ofertas'));
-          this.cargando.set(false);
-        },
-        error: () => this.sinResultados(),
-      });
-      return;
-    }
-
-    // Con oficio o días: muestra amplia, filtro aquí y, con días, la que más paga primero.
-    this.jobService.list(this.filters(), 1, MUESTRA).subscribe({
+    this.jobService.list({ ...this.filters(), oficio: this.oficio() ?? undefined, dias: semana?.dias.join(',') || undefined }, this.page(), POR_PAGINA).subscribe({
       next: (res) => {
-        let lista = res.items.filter((j) => coincideOficio(j.etiquetas, oficio));
-        if (semana) {
-          lista = lista
-            .map((j) => ({ j, pago: pagoSemana(j, semana) }))
-            .filter((x) => x.pago.comunes.length > 0)
-            .sort((a, b) => b.pago.total - a.pago.total)
-            .map((x) => x.j);
-        }
-        const inicio = (this.page() - 1) * POR_PAGINA;
-        this.jobs.set(lista.slice(inicio, inicio + POR_PAGINA));
-        this.totalPages.set(Math.max(1, Math.ceil(lista.length / POR_PAGINA)));
-        this.textoTotal.set(textoTotal(lista.length, false, 'oferta', 'ofertas'));
+        this.jobs.set(res.items);
+        this.totalPages.set(paginasDisponibles(res));
+        this.textoTotal.set(textoTotal(res.total, !!res.hasMore, 'oferta', 'ofertas'));
         this.cargando.set(false);
       },
       error: () => this.sinResultados(),

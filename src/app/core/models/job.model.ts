@@ -72,6 +72,9 @@ export interface JobFilters {
   ciudad?: string;
   modalidad?: WorkModality[];
   busqueda?: string;
+  /** Filtran en el MID: oficio en las etiquetas; dias (lun,mar) con al menos uno en comun. */
+  oficio?: string;
+  dias?: string;
 }
 
 /** Estado de una oferta que su empleador puede cambiar. */
