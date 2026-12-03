@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { JobService, EmployeeService, AuthService } from '../../../core/services';
-import { Job, Employee } from '../../../core/models';
+import { Job, Employee, esMensual } from '../../../core/models';
 import { textoTotal } from '../../../core/utils/paginacion';
 import { CopPipe } from '../../../shared/pipes';
 import { JobCardComponent } from '../../../shared/components/job-card/job-card';
@@ -85,10 +85,10 @@ export class LandingPage implements OnInit {
   );
 
   /** La oferta que se muestra sobre la foto: una con horario, para que se vea la franja. */
-  readonly ofertaMuestra = computed(() => this.jobs().find((j) => !!j.horario && j.precioHora > 0) ?? null);
+  readonly ofertaMuestra = computed(() => this.jobs().find((j) => !!j.horario && j.precioHora > 0 && !esMensual(j.modalidad)) ?? null);
   /** La oferta del comprobante: otra con horario, para no repetir la del campo azul. */
   readonly ofertaSemana = computed(() => {
-    const conHorario = this.jobs().filter((j) => !!j.horario && j.precioHora > 0);
+    const conHorario = this.jobs().filter((j) => !!j.horario && j.precioHora > 0 && !esMensual(j.modalidad));
     return conHorario[1] ?? conHorario[0] ?? null;
   });
 

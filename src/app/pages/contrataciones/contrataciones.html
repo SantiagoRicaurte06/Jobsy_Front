@@ -81,10 +81,30 @@
                 {{ ocupado() === h.id ? 'Finalizando...' : 'Finalizar servicio' }}
               </button>
             }
-            @if (h.soyEmpleador && h.estado === 'completada' && !resenadas().includes(h.id) && resena()?.id !== h.id) {
+            @if (h.estado === 'activa' && cancelando()?.id !== h.id) {
+              <button type="button" class="boton_simple boton_chico" [disabled]="ocupado() === h.id"
+                (click)="cancelando.set({ id: h.id, motivo: '' })">Cancelar contratación</button>
+            }
+            @if (h.estado === 'completada' && !h.yaResenada && resena()?.id !== h.id) {
               <button type="button" class="boton_principal boton_chico" (click)="abrirResena(h)">Dejar reseña</button>
             }
           </div>
+
+          @if (cancelando(); as c) {
+            @if (c.id === h.id) {
+              <form class="form_resena" (ngSubmit)="cancelar()">
+                <label class="etiqueta" [attr.for]="'motivo-' + h.id">Motivo de la cancelación</label>
+                <textarea [id]="'motivo-' + h.id" class="campo" rows="2" maxlength="300" required
+                  [ngModel]="c.motivo" (ngModelChange)="cancelando.set({ id: h.id, motivo: $event })" name="motivo"></textarea>
+                <div class="acciones_contratacion">
+                  <button type="button" class="boton_simple boton_chico" (click)="cancelando.set(null)">Volver</button>
+                  <button type="submit" class="boton_principal boton_chico" [disabled]="ocupado() === h.id">
+                    {{ ocupado() === h.id ? 'Cancelando...' : 'Confirmar cancelación' }}
+                  </button>
+                </div>
+              </form>
+            }
+          }
 
           @if (resena()?.id === h.id) {
             <form class="form_resena" (ngSubmit)="publicarResena(h)">

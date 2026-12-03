@@ -7,6 +7,7 @@ import { EmployeeCardComponent } from '../../../shared/components/employee-card/
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Perfiles de empleados que el usuario guardo desde su detalle. */
 @Component({
@@ -49,7 +50,7 @@ export class SavedProfilesPage implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.quitando.set(null);
-        this.error.set(err.error?.error?.mensaje ?? 'No pudimos quitar el perfil.');
+        this.error.set(mensajeDe(err, 'No pudimos quitar el perfil.'));
       },
     });
   }

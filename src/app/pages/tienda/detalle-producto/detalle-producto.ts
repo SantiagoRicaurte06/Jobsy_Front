@@ -10,6 +10,7 @@ import { RatingStarsComponent } from '../../../shared/components/rating-stars/ra
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /**
  * Detalle de un producto de la tienda.
@@ -124,10 +125,22 @@ export class ProductDetailPage implements OnInit {
       this.router.navigate(['/auth/login'], { queryParams: { redirect: this.router.url } });
       return;
     }
-    this.mostrarFormulario.update((v) => !v);
     this.mensajeError.set(null);
     this.mensajeExito.set(null);
+    this.noPuedeResenar.set(null);
+    if (this.mostrarFormulario()) {
+      this.mostrarFormulario.set(false);
+      return;
+    }
+    // Solo reseña quien compró y aún no reseñó: se pregunta antes de abrir el formulario.
+    this.reviewService.canReview(this.id()).subscribe({
+      next: (r) => (r.puede ? this.mostrarFormulario.set(true) : this.noPuedeResenar.set(r.motivo ?? 'No puedes reseñar este producto.')),
+      error: () => this.mostrarFormulario.set(true),
+    });
   }
+
+  /** Por qué el usuario no puede reseñar (sin compra o reseña ya publicada). */
+  readonly noPuedeResenar = signal<string | null>(null);
 
   setCalificacion(estrellas: number): void {
     this.nuevaCalificacion = estrellas;
@@ -214,7 +227,7 @@ export class ProductDetailPage implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.guardandoResena.set(false);
-          this.mensajeError.set(e.error?.error?.mensaje ?? 'Ocurrió un error al guardar la reseña. Inténtalo de nuevo.');
+          this.mensajeError.set(mensajeDe(e, 'Ocurrió un error al guardar la reseña. Inténtalo de nuevo.'));
         },
       });
   }

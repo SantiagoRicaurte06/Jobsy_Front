@@ -1,5 +1,6 @@
 import { ParamMap } from '@angular/router';
 import { DIAS_SEMANA, DiaSemana, diaDe, leerHorario } from './horario';
+import { Job, esMensual } from '../models';
 
 /**
  * La semana que arma el visitante en la portada (días, horas por día y
@@ -45,9 +46,14 @@ export function semanaEnUrl(s: Semana | null): { dias: string | null; horas: num
 }
 
 /** Lo que paga una oferta en los días que coinciden con la semana elegida. */
-export function pagoSemana(horario: string, precioHora: number, s: Semana): { comunes: DiaSemana[]; total: number } {
-  const h = leerHorario(horario);
+export function pagoSemana(j: Pick<Job, 'horario' | 'precioHora' | 'modalidad'>, s: Semana): { comunes: DiaSemana[]; total: number } {
+  const h = leerHorario(j.horario);
   const comunes = h.dias.filter((d) => s.dias.includes(d));
+  // Salario mensual: su equivalente semanal (12 meses / 52 semanas), en proporcion a los dias que coinciden.
+  if (esMensual(j.modalidad)) {
+    return { comunes, total: h.dias.length ? Math.round((j.precioHora * 12 / 52) * comunes.length / h.dias.length) : 0 };
+  }
+  const precioHora = j.precioHora;
   const horasDia = horasDe(h.inicio, h.fin) ?? s.horas;
   return { comunes, total: Math.round(precioHora * horasDia * comunes.length) };
 }

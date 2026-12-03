@@ -2,10 +2,10 @@ import {
   Component, DestroyRef, computed, effect, inject, input, model, signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Employee, Job } from '../../../../core/models';
+import { Employee, Job, esMensual } from '../../../../core/models';
 import { DIAS_SEMANA, DIA_INICIAL, DIA_NOMBRE, DiaSemana } from '../../../../core/utils/horario';
 import { coincideOficio, oficiosDe, pagoSemana, semanaEnUrl } from '../../../../core/utils/semana';
-import { CopPipe } from '../../../../shared/pipes';
+import { CopPipe, UnidadPipe } from '../../../../shared/pipes';
 import { IconComponent } from '../../../../shared/components/icon/icon';
 
 export type ModoPlan = 'contratar' | 'trabajar';
@@ -26,7 +26,7 @@ function mediana(valores: number[]): number | null {
 @Component({
   selector: 'jobsy-planificador',
   standalone: true,
-  imports: [RouterLink, CopPipe, IconComponent],
+  imports: [RouterLink, CopPipe, UnidadPipe, IconComponent],
   templateUrl: './planificador.html',
   styleUrl: './planificador.scss',
 })
@@ -72,7 +72,7 @@ export class PlanificadorComponent {
   readonly tarifaReferencia = computed(() => {
     const deP = mediana(this.personas().map((e) => e.tarifaHora).filter((t): t is number => !!t));
     if (deP) return deP;
-    return mediana(this.jobs().filter((j) => this.coincideOficio(j.etiquetas)).map((j) => j.precioHora));
+    return mediana(this.jobs().filter((j) => !esMensual(j.modalidad) && this.coincideOficio(j.etiquetas)).map((j) => j.precioHora));
   });
 
   readonly costoSemana = computed(() => {
@@ -86,7 +86,7 @@ export class PlanificadorComponent {
     return this.jobs()
       .filter((j) => this.coincideOficio(j.etiquetas))
       .map((j) => {
-        const { comunes, total } = pagoSemana(j.horario, j.precioHora, { dias: mis, horas: this.horas() });
+        const { comunes, total } = pagoSemana(j, { dias: mis, horas: this.horas() });
         return { job: j, comunes, semana: total };
       })
       .filter((o) => o.comunes.length > 0)

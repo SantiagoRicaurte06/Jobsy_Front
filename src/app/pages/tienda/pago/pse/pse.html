@@ -5,11 +5,13 @@
   <form (ngSubmit)="pagar()">
     <div class="grupo_campo">
       <label class="etiqueta" for="banco">Banco</label>
-      <select id="banco" class="lista"
+      <select id="banco" class="lista" [attr.aria-invalid]="!!errores()['banco']"
+        [attr.aria-describedby]="errores()['banco'] ? 'e-banco' : null"
         [ngModel]="banco()" (ngModelChange)="banco.set($event)" name="banco">
         <option value="">Selecciona tu banco</option>
         @for (b of bancos; track b) { <option [value]="b">{{ b }}</option> }
       </select>
+      @if (errores()['banco']; as e) { <p class="error" id="e-banco">{{ e }}</p> }
     </div>
 
     <div class="grupo_campo">
@@ -17,15 +19,23 @@
       <div class="pse__radios" role="radiogroup" aria-labelledby="tipoPersona">
         <label class="casilla">
           <input type="radio" name="tipoPersona" value="natural"
-            [ngModel]="tipoPersona()" (ngModelChange)="tipoPersona.set($event)" />
+            [ngModel]="tipoPersona()" (ngModelChange)="cambiarPersona($event)" />
           Persona natural
         </label>
         <label class="casilla">
           <input type="radio" name="tipoPersona" value="juridica"
-            [ngModel]="tipoPersona()" (ngModelChange)="tipoPersona.set($event)" />
+            [ngModel]="tipoPersona()" (ngModelChange)="cambiarPersona($event)" />
           Persona jurídica
         </label>
       </div>
+    </div>
+
+    <div class="grupo_campo">
+      <label class="etiqueta" for="tipoCuenta">Tipo de cuenta</label>
+      <select id="tipoCuenta" class="lista" [ngModel]="tipoCuenta()" (ngModelChange)="tipoCuenta.set($event)" name="tipoCuenta">
+        <option value="ahorros">Ahorros</option>
+        <option value="corriente">Corriente</option>
+      </select>
     </div>
 
     <div class="pse__row">
@@ -33,30 +43,34 @@
         <label class="etiqueta" for="tipoDoc">Tipo de documento</label>
         <select id="tipoDoc" class="lista"
           [ngModel]="tipoDocumento()" (ngModelChange)="tipoDocumento.set($event)" name="tipoDoc">
-          <option value="CC">Cédula de ciudadanía</option>
-          <option value="CE">Cédula de extranjería</option>
-          <option value="NIT">NIT</option>
+          @for (d of documentos(); track d.valor) { <option [value]="d.valor">{{ d.texto }}</option> }
         </select>
       </div>
 
       <div class="grupo_campo">
         <label class="etiqueta" for="documento">Número de documento</label>
-        <input id="documento" type="text" class="campo" placeholder="1234567890" maxlength="14" inputmode="numeric"
+        <input id="documento" type="text" class="campo" [placeholder]="tipoDocumento() === 'NIT' ? '900123456-7' : '1234567890'"
+          maxlength="14" inputmode="numeric" [attr.aria-invalid]="!!errores()['documento']"
+          [attr.aria-describedby]="errores()['documento'] ? 'e-documento' : null"
           [ngModel]="documento()" (ngModelChange)="documento.set($event)" name="documento" />
+        @if (errores()['documento']; as e) { <p class="error" id="e-documento">{{ e }}</p> }
       </div>
     </div>
 
     <div class="grupo_campo">
       <label class="etiqueta" for="email">Correo electrónico</label>
       <input id="email" type="email" class="campo" placeholder="tucorreo@ejemplo.com" maxlength="150" autocomplete="email"
+        [attr.aria-invalid]="!!errores()['email']" [attr.aria-describedby]="errores()['email'] ? 'e-email' : 'ayuda-email'"
         [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" />
-      <p class="ayuda">Enviaremos el comprobante a este correo.</p>
+      @if (errores()['email']; as e) { <p class="error" id="e-email">{{ e }}</p> }
+      @else { <p class="ayuda" id="ayuda-email">Enviaremos el comprobante a este correo.</p> }
     </div>
 
     @if (error()) {
-      <p class="pildora_error">{{ error() }}</p>
+      <p class="pildora_error" role="alert">{{ error() }}</p>
     }
 
+    <jobsy-aceptar-condiciones />
     <button type="submit" class="boton_principal boton_ancho" [disabled]="procesando()">
       {{ procesando() ? 'Redirigiendo al banco...' : 'Pagar ' + (cart.total() | cop) + ' con PSE' }}
     </button>

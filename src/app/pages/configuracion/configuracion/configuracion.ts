@@ -1,10 +1,15 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { seguirCambios } from '../../../core/utils/cambios';
 import * as R from '../../../core/validation/reglas';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { switchMap } from 'rxjs';
 import { SettingsService, UserSettings, AuthService } from '../../../core/services';
+import { CopPipe } from '../../../shared/pipes';
+import { ResumenBaja } from '../../../core/services/settings.service';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Valores de partida mientras llega la respuesta del servidor. */
 const POR_DEFECTO: UserSettings = {
@@ -33,7 +38,7 @@ const POR_DEFECTO: UserSettings = {
 @Component({
   selector: 'jobsy-settings',
   standalone: true,
-  imports: [IconComponent, FormsModule],
+  imports: [IconComponent, FormsModule, CopPipe],
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.scss',
 })
@@ -43,6 +48,9 @@ export class SettingsPage implements OnInit {
   private router = inject(Router);
 
   readonly valores = signal<UserSettings>({ ...POR_DEFECTO });
+  /** Cambios sin guardar en las preferencias (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => this.valores());
+  readonly hayCambios = this.cambios.hayCambios;
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly guardado = signal(false);
@@ -65,11 +73,12 @@ export class SettingsPage implements OnInit {
     this.settings.load().subscribe({
       next: (v) => {
         this.valores.set(v);
+        this.cambios.marcar();
         this.cargando.set(false);
       },
       error: (e: HttpErrorResponse) => {
         this.cargando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos cargar tus preferencias.');
+        this.error.set(mensajeDe(e, 'No pudimos cargar tus preferencias.'));
       },
     });
   }
@@ -85,18 +94,24 @@ export class SettingsPage implements OnInit {
     this.settings.save(this.valores()).subscribe({
       next: (v) => {
         this.valores.set(v);
+        this.cambios.marcar();
         this.guardando.set(false);
         this.guardado.set(true);
         setTimeout(() => this.guardado.set(false), 2500);
       },
       error: (e: HttpErrorResponse) => {
         this.guardando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos guardar tus preferencias.');
+        this.error.set(mensajeDe(e, 'No pudimos guardar tus preferencias.'));
       },
     });
   }
 
+  /** Peticion en curso: el doble clic no manda dos (Jobsy_Front#97). */
+  readonly cambiandoPassword = signal(false);
+  readonly dandoDeBaja = signal(false);
+
   cambiarPassword(): void {
+    if (this.cambiandoPassword()) return;
     this.passwordCambiada.set(false);
 
     const errPassword = R.password(this.passwordNueva());
@@ -110,25 +125,41 @@ export class SettingsPage implements OnInit {
     }
     this.errorPassword.set('');
 
-    this.settings.changePassword(this.passwordActual(), this.passwordNueva()).subscribe({
+    const nueva = this.passwordNueva();
+    this.cambiandoPassword.set(true);
+    this.settings.changePassword(this.passwordActual(), nueva).pipe(
+      // El servidor revoca las sesiones abiertas, esta incluida: se entra de nuevo con la nueva.
+      switchMap(() => this.auth.login({ usuario: this.auth.user()?.email ?? '', password: nueva })),
+    ).subscribe({
       next: () => {
+        this.cambiandoPassword.set(false);
         this.passwordActual.set('');
         this.passwordNueva.set('');
         this.passwordConfirm.set('');
         this.passwordCambiada.set(true);
         setTimeout(() => this.passwordCambiada.set(false), 3000);
       },
-      error: (e: HttpErrorResponse) =>
-        this.errorPassword.set(e.error?.error?.mensaje ?? 'No pudimos cambiar tu contraseña.'),
+      error: (e: HttpErrorResponse) => {
+        this.cambiandoPassword.set(false);
+        this.errorPassword.set(mensajeDe(e, 'No pudimos cambiar tu contraseña.'));
+      },
     });
   }
 
   // ---- Baja de la cuenta ----
 
+  /** Lo que pasara con la baja; se pide antes de dejar confirmar (MID#62). */
+  readonly resumenBaja = signal<ResumenBaja | null>(null);
+
   pedirBaja(): void {
     this.confirmandoBaja.set(true);
     this.passwordBaja.set('');
     this.errorBaja.set('');
+    this.resumenBaja.set(null);
+    this.settings.resumenBaja().subscribe({
+      next: (r) => this.resumenBaja.set(r),
+      error: (e: HttpErrorResponse) => this.errorBaja.set(mensajeDe(e, 'No pudimos revisar tu cuenta. Intenta de nuevo.')),
+    });
   }
 
   cancelarBaja(): void {
@@ -140,13 +171,17 @@ export class SettingsPage implements OnInit {
       this.errorBaja.set('Escribe tu contraseña para confirmar.');
       return;
     }
+    if (this.dandoDeBaja()) return;
+    this.dandoDeBaja.set(true);
     this.settings.deleteAccount(this.passwordBaja()).subscribe({
       next: () => {
-        this.auth.logout();
+        this.auth.logout(false); // la baja ya revoco el token
         this.router.navigate(['/']);
       },
-      error: (e: HttpErrorResponse) =>
-        this.errorBaja.set(e.error?.error?.mensaje ?? 'No pudimos dar de baja tu cuenta.'),
+      error: (e: HttpErrorResponse) => {
+        this.dandoDeBaja.set(false);
+        this.errorBaja.set(mensajeDe(e, 'No pudimos dar de baja tu cuenta.'));
+      },
     });
   }
 }

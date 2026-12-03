@@ -1,8 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import * as R from '../../../core/validation/reglas';
+import { seguirCambios } from '../../../core/utils/cambios';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EmployeeService, ScheduleSlot } from '../../../core/services';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { camposDe, mensajeDe } from '../../../core/utils/errores';
 
 const DIAS = [
   { value: 'lun', label: 'Lunes' }, { value: 'mar', label: 'Martes' }, { value: 'mie', label: 'Miercoles' },
@@ -28,9 +31,13 @@ export class AvailabilityPage implements OnInit {
   readonly guardado = signal(false);
   readonly error = signal('');
 
+  /** Cambios sin guardar (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => this.franjas());
+  readonly hayCambios = this.cambios.hayCambios;
+
   ngOnInit(): void {
     this.employees.myAvailability().subscribe({
-      next: (f) => { this.franjas.set(f ?? []); this.cargando.set(false); },
+      next: (f) => { this.franjas.set(f ?? []); this.cambios.marcar(); this.cargando.set(false); },
       error: () => { this.error.set('No pudimos cargar tu disponibilidad.'); this.cargando.set(false); },
     });
   }
@@ -39,8 +46,16 @@ export class AvailabilityPage implements OnInit {
     return this.franjas().filter((f) => f.dia === dia);
   }
 
+  /** Siguiente franja libre del dia; null si ya tiene el maximo (MID#59). */
+  libre(dia: string): { horaInicio: string; horaFin: string } | null {
+    return this.de(dia).length >= R.MAX_FRANJAS_DIA ? null : R.franjaLibre(this.de(dia));
+  }
+
   agregar(dia: string): void {
-    this.franjas.update((l) => [...l, { dia, horaInicio: '08:00', horaFin: '12:00' }]);
+    // Antes siempre 08:00-12:00: dos clics creaban una franja duplicada.
+    const f = this.libre(dia);
+    if (!f) return;
+    this.franjas.update((l) => [...l, { dia, ...f }]);
     this.guardado.set(false);
   }
 
@@ -54,19 +69,32 @@ export class AvailabilityPage implements OnInit {
     this.guardado.set(false);
   }
 
+  /** Errores por franja, con la misma ruta que usa el MID: franjas[2].horaFin. */
+  readonly campos = signal<Record<string, string>>({});
+
+  /** Primer error de una franja (se pinta debajo de ella). */
+  errorDe(f: ScheduleSlot): string | null {
+    const i = this.franjas().indexOf(f);
+    const c = this.campos();
+    return c[`franjas[${i}].horaInicio`] ?? c[`franjas[${i}].horaFin`] ?? c[`franjas[${i}].dia`] ?? c[`franjas[${i}].nota`] ?? null;
+  }
+
   guardar(): void {
-    const mala = this.franjas().find((f) => !f.horaInicio || !f.horaFin || f.horaFin <= f.horaInicio);
-    if (mala) {
-      this.error.set(`Revisa la franja del ${DIAS.find((d) => d.value === mala.dia)?.label}: la hora de fin debe ser posterior a la de inicio.`);
+    const campos = R.franjas(this.franjas());
+    this.campos.set(campos);
+    const n = Object.keys(campos).length;
+    if (n) {
+      this.error.set(n === 1 ? 'Revisa la franja marcada.' : `Revisa las ${n} franjas marcadas.`);
       return;
     }
     this.guardando.set(true);
     this.error.set('');
     this.employees.setMyAvailability(this.franjas()).subscribe({
-      next: (f) => { this.franjas.set(f ?? []); this.guardando.set(false); this.guardado.set(true); },
+      next: (f) => { this.franjas.set(f ?? []); this.cambios.marcar(); this.guardando.set(false); this.guardado.set(true); },
       error: (e: HttpErrorResponse) => {
         this.guardando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos guardar tu disponibilidad.');
+        this.campos.set(camposDe(e));
+        this.error.set(mensajeDe(e, 'No pudimos guardar tu disponibilidad.'));
       },
     });
   }

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /**
  * Dos pasos en una pantalla: sin token pide el correo; con ?token= (el enlace
@@ -35,7 +36,7 @@ export class ForgotPasswordPage {
       next: () => this.router.navigate(['/auth/correo-enviado'], { queryParams: { email: this.email() } }),
       error: (e: HttpErrorResponse) => {
         this.cargando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos enviar el enlace. Intenta más tarde.');
+        this.error.set(mensajeDe(e, 'No pudimos enviar el enlace. Intenta más tarde.'));
       },
     });
   }
@@ -52,7 +53,7 @@ export class ForgotPasswordPage {
       next: () => this.router.navigate(['/auth/login'], { queryParams: { motivo: 'restablecida' } }),
       error: (e: HttpErrorResponse) => {
         this.cargando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos cambiar la contraseña. Intenta más tarde.');
+        this.error.set(mensajeDe(e, 'No pudimos cambiar la contraseña. Intenta más tarde.'));
       },
     });
   }

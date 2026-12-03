@@ -1,3 +1,4 @@
+@if (aviso()) { <p class="pildora_info" role="status">{{ aviso() }}</p> }
 <section class="mis_postulaciones">
   <header class="cabecera_postulaciones">
     <h1>Mis postulaciones</h1>
@@ -37,7 +38,7 @@
               {{ row.job?.direccion }}@if (row.job) {, {{ row.job.ciudad }}}
             </p>
             @if (row.job) {
-              <p class="tarifa_postulacion">{{ row.job.precioHora | cop }} <span>/ hora</span></p>
+              <p class="tarifa_postulacion">{{ row.job.precioHora | cop }} <span>/ {{ row.job.modalidad | unidad }}</span></p>
             }
             <p class="texto_mini texto_gris">Postulado el {{ row.application.fechaPostulacion | date: 'longDate' }}</p>
           </div>
@@ -57,7 +58,7 @@
             }
             @if (row.application.estado === 'pendiente') {
               <button type="button" class="cancelar_mis_postulaciones"
-                (click)="cancelar(row.application.id)">
+                [disabled]="retirando() === row.application.id" (click)="cancelar(row.application.id)">
                 Cancelar
               </button>
             }
@@ -67,3 +68,8 @@
     </ul>
   }
 </section>
+
+@if (porConfirmar(); as c) {
+  <jobsy-confirmacion [titulo]="c.titulo" [mensaje]="c.mensaje" [textoAceptar]="c.aceptar" peligro
+    (aceptar)="porConfirmar.set(null); c.accion()" (cancelar)="porConfirmar.set(null)" />
+}

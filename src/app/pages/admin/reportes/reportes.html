@@ -139,3 +139,8 @@
     </footer>
   </jobsy-modal>
 }
+
+@if (porConfirmar(); as c) {
+  <jobsy-confirmacion [titulo]="c.titulo" [mensaje]="c.mensaje" [textoAceptar]="c.aceptar" peligro
+    (aceptar)="porConfirmar.set(null); c.accion()" (cancelar)="porConfirmar.set(null)" />
+}

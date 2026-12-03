@@ -43,6 +43,14 @@
           <p class="texto_detalle_empleado">{{ e.descripcion }}</p>
         </section>
 
+        @if (e.modalidades?.length) {
+          <section>
+            <h2>Modalidades</h2>
+            <p class="texto_detalle_empleado">
+              @for (m of e.modalidades; track m; let ultimo = $last) { {{ modalidadTexto[m] }}@if (!ultimo) {, } }
+            </p>
+          </section>
+        }
         @if (e.experiencia) {
           <section class="seccion_detalle_empleado">
             <h2>Experiencia</h2>
@@ -90,29 +98,10 @@
             </ul>
           }
 
-          @if (rol() === 'empleador') {
-            <form class="formulario_resena_detalle_empleado" (submit)="enviarResena($event)">
-              <h3>¿Trabajó en tu casa? Cuéntalo</h3>
-              <jobsy-rating-stars [value]="nuevaCalificacion()" [editable]="true" [showValue]="false"
-                (valueChange)="setCalificacion($event)" />
-
-              <label class="oculto" for="comentario-resena">Comentario</label>
-              <textarea id="comentario-resena" class="area_texto" rows="3" maxlength="500"
-                placeholder="¿Cómo te fue? Puntualidad, cuidado, trato…"
-                [value]="nuevoComentario()"
-                (input)="nuevoComentario.set($any($event.target).value)"></textarea>
-
-              @if (errorResena()) {
-                <p class="error" role="alert"><jobsy-icon name="circle-alert" /> {{ errorResena() }}</p>
-              }
-
-              <div class="acciones_resena_detalle_empleado">
-                <button type="submit" class="boton_principal" [disabled]="nuevaCalificacion() === 0 || enviandoResena()">
-                  {{ enviandoResena() ? 'Publicando…' : 'Publicar reseña' }}
-                </button>
-                <p class="ayuda">Solo se aceptan reseñas de hogares que contrataron a esta persona en Jobsy.</p>
-              </div>
-            </form>
+          @if (isLoggedIn()) {
+            <!-- Entrada unica para resenar: Mis contrataciones, al terminar el servicio (MID#52). -->
+            <p class="ayuda">¿Trabajó contigo? Cuando el servicio esté finalizado podrás reseñarlo desde
+              <a routerLink="/app/contrataciones">Mis contrataciones</a>.</p>
           }
         </section>
       </article>

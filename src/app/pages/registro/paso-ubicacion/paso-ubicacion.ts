@@ -1,5 +1,5 @@
 
-import { Component, inject, Input, signal } from '@angular/core';
+import { Component, effect, inject, Input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,6 +10,7 @@ import { environment } from '../../../../environments/environment';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { StepProgressComponent } from '../../../shared/components/step-progress/step-progress';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-step-location',
@@ -31,7 +32,6 @@ export class StepLocationPage {
 
   readonly ciudad = signal(this.registration.draft().ciudad || 'Yopal');
   readonly barrio = signal(this.registration.draft().barrio);
-  readonly distanciaKm = signal(this.registration.draft().distanciaKm);
   readonly fotoPreview = signal(this.registration.draft().fotoUrl);
   readonly cargando = signal(false);
   readonly error = signal('');
@@ -53,6 +53,9 @@ export class StepLocationPage {
     this.fotoPreview.set(URL.createObjectURL(file));
   }
 
+  /** Lo escrito se guarda en el borrador al momento: retroceder o recargar no lo pierde (Jobsy_Front#94). */
+  private readonly guardarAlEscribir = effect(() => this.registration.patch({ ciudad: this.ciudad(), barrio: this.barrio() }));
+
   back(): void {
     const anterior = this.rol() === 'empleador' ? '/registro/paso-1' : '/registro/paso-2';
     this.router.navigate([anterior]);
@@ -72,17 +75,16 @@ export class StepLocationPage {
     this.registration.patch({
       ciudad: this.ciudad(),
       barrio: this.barrio(),
-      distanciaKm: this.distanciaKm(),
       // Con backend real la url es la que devuelve la subida; un blob: local
       // no le sirve a nadie mas.
       fotoUrl: environment.useMocks ? this.fotoPreview() : '',
     });
 
     // La cuenta ya existe (se creo al elegir el rol): aqui solo se completa el perfil.
-    const { nacionalidad, genero, fechaNacimiento, documento, modalidades, experiencia,
-      especialidades, ciudad, barrio, distanciaKm } = this.registration.draft();
-    const datos = { nacionalidad, genero, fechaNacimiento, documento, ciudad, barrio, distanciaKm,
-      ...(this.rol() === 'empleado' ? { modalidades, experiencia, especialidades } : {}) };
+    const { nacionalidad, genero, fechaNacimiento, documento, modalidades, experiencia, aniosExperiencia,
+      especialidades, ciudad, barrio } = this.registration.draft();
+    const datos = { nacionalidad, genero, fechaNacimiento, documento, ciudad, barrio,
+      ...(this.rol() === 'empleado' ? { modalidades, experiencia, especialidades, ...(aniosExperiencia != null ? { aniosExperiencia } : {}) } : {}) };
     const foto = environment.useMocks ? null : this.foto;
     this.cargando.set(true);
 
@@ -91,17 +93,18 @@ export class StepLocationPage {
       .pipe(
         // La foto es opcional: si falla se puede subir luego desde el perfil.
         switchMap((user) =>
-          foto ? this.perfil.uploadPhoto(foto).pipe(map(() => user), catchError(() => of(user))) : of(user),
+          // Antes el fallo se descartaba en silencio; ahora se avisa en la pantalla siguiente.
+          foto ? this.perfil.uploadPhoto(foto).pipe(map(() => ({ user, fotoFallo: false })), catchError(() => of({ user, fotoFallo: true }))) : of({ user, fotoFallo: false }),
         ),
       )
       .subscribe({
-        next: (user) => {
+        next: ({ user, fotoFallo }) => {
           this.auth.actualizarUsuario(user);
           this.registration.reset();
-          this.router.navigate(['/registro/cuenta-creada']);
+          this.router.navigate(['/registro/cuenta-creada'], fotoFallo ? { queryParams: { foto: 'fallo' } } : {});
         },
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos guardar tus datos. Intenta de nuevo.');
+          this.error.set(mensajeDe(err, 'No pudimos guardar tus datos. Intenta de nuevo.'));
           this.cargando.set(false);
         },
       });

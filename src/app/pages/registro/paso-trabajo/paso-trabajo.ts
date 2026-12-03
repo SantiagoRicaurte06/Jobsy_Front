@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from "@angular/core";
+import { Component, effect, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { RegistrationService } from "../../../core/services";
@@ -24,6 +24,7 @@ export class StepWorkPage {
   readonly modalidades = signal<WorkModality[]>(this.registration.draft().modalidades);
   readonly especialidades = signal<string[]>(this.registration.draft().especialidades);
   readonly experiencia = signal(this.registration.draft().experiencia);
+  readonly aniosExperiencia = signal<number | null>(this.registration.draft().aniosExperiencia ?? null);
   readonly error = signal('');
 
   readonly opcionesModalidad: { value: WorkModality; icon: string; label: string; text: string }[] = [
@@ -49,6 +50,9 @@ export class StepWorkPage {
     );
   }
 
+  /** Lo escrito se guarda en el borrador al momento: retroceder o recargar no lo pierde (Jobsy_Front#94). */
+  private readonly guardarAlEscribir = effect(() => this.registration.patch({ modalidades: this.modalidades(), especialidades: this.especialidades(), experiencia: this.experiencia(), aniosExperiencia: this.aniosExperiencia() }));
+
   back(): void {
     this.router.navigate(['/registro/paso-1']);
   }
@@ -56,6 +60,11 @@ export class StepWorkPage {
   next(): void {
     if (!this.modalidades().length) {
       this.error.set('Elige al menos una modalidad de trabajo.');
+      return;
+    }
+    const anios = this.aniosExperiencia();
+    if (anios == null || anios < 0 || anios > 60 || !Number.isInteger(anios)) {
+      this.error.set('Indica tus años de experiencia (de 0 a 60).');
       return;
     }
     const invalido = R.texto('La experiencia', this.experiencia(), 0, 1000);
@@ -68,6 +77,7 @@ export class StepWorkPage {
       modalidades: this.modalidades(),
       especialidades: this.especialidades(),
       experiencia: this.experiencia(),
+      aniosExperiencia: anios,
     });
     this.router.navigate(['/registro/paso-3'])
   }

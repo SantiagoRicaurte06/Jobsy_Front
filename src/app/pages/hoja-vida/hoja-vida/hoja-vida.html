@@ -1,14 +1,30 @@
 <section class="hoja_vida">
   @if (cargando()) {
     <jobsy-loading-spinner />
+  } @else if (errorCarga()) {
+    <div class="tarjeta" role="alert">
+      <p class="error">{{ errorCarga() }}</p>
+      <button type="button" class="boton_simple boton_chico" (click)="ngOnInit()">Reintentar</button>
+    </div>
   } @else {
     <div class="encabezado_seccion cabecera_hoja_vida">
       <div>
         <h1>Hoja de vida</h1>
       </div>
-      <button type="button" class="boton_principal boton_chico" [disabled]="guardando()" (click)="guardar()">
-        {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
-      </button>
+      <div>
+        <button type="button" class="boton_simple boton_chico" [disabled]="!hayContenido() || hayCambios()" (click)="descargarPdf()"
+          [title]="!hayContenido() ? 'Completa tu hoja de vida para descargarla' : hayCambios() ? 'Guarda los cambios antes de descargar' : ''">
+          <jobsy-icon name="download" /> Descargar PDF
+        </button>
+        <button type="button" class="boton_principal boton_chico" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
+          {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </div>
+    @if (!hayContenido()) { <p class="ayuda">Agrega tu perfil, experiencia o estudios para poder descargar tu hoja de vida en PDF.</p> }
+    <div class="solo_impresion" aria-hidden="true">
+      <jobsy-hoja-vida-ats [nombre]="encabezado().nombre" [contacto]="encabezado().contacto" [resumen]="resumenProfesional()"
+        [experiencias]="experiencias()" [educacion]="educacion()" [habilidades]="habilidades()" [certificaciones]="certificaciones()" />
     </div>
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
@@ -22,16 +38,19 @@
       <h2>Resumen profesional</h2>
       <p class="ayuda_hoja_vida">Un párrafo corto que aparece al inicio de tu hoja de vida.</p>
 
-      <textarea class="area_texto" maxlength="2000"
+      <textarea id="resumen" class="area_texto" maxlength="2000" [attr.aria-invalid]="!!campos()['resumenProfesional']"
         placeholder="Ej: Profesional del hogar con 6 años de experiencia en limpieza profunda y cocina."
         [ngModel]="resumenProfesional()" (ngModelChange)="resumenProfesional.set($event)" name="resumen"></textarea>
+      @if (campos()['resumenProfesional']; as e) { <p class="error">{{ e }}</p> }
     </section>
 
     <!-- ---- Experiencia ---- -->
     <section class="bloque_hoja_vida tarjeta">
       <div class="encabezado_bloque_hoja_vida">
         <h2>Experiencia laboral</h2>
-        <button type="button" class="boton_simple boton_chico" (click)="agregarExperiencia()">+ Agregar</button>
+        <button type="button" class="boton_simple boton_chico" (click)="agregarExperiencia()"
+          [disabled]="experiencias().length >= maxExperiencias"
+          [title]="experiencias().length >= maxExperiencias ? 'Hasta ' + maxExperiencias + ' experiencias' : ''">+ Agregar</button>
       </div>
 
       @if (experiencias().length === 0) {
@@ -48,33 +67,38 @@
           <div class="fila_hoja_vida">
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-cargo-' + i">Cargo</label>
-              <input [id]="'hoja-vida-cargo-' + i" type="text" class="campo" placeholder="Empleada de hogar"
+              <input [attr.aria-invalid]="!!campos()['experiencias[' + i + '].cargo']" [id]="'hoja-vida-cargo-' + i" type="text" class="campo" placeholder="Empleada de hogar"
                 maxlength="100" [(ngModel)]="exp.cargo" [name]="'cargo' + i" />
+              @if (campos()['experiencias[' + i + '].cargo']; as e) { <p class="error">{{ e }}</p> }
             </div>
 
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-empresa-' + i">Empleador</label>
-              <input [id]="'hoja-vida-empresa-' + i" type="text" class="campo" placeholder="Familia Rodríguez"
+              <input [attr.aria-invalid]="!!campos()['experiencias[' + i + '].empresa']" [id]="'hoja-vida-empresa-' + i" type="text" class="campo" placeholder="Familia Rodríguez"
                 maxlength="150" [(ngModel)]="exp.empresa" [name]="'empresa' + i" />
+              @if (campos()['experiencias[' + i + '].empresa']; as e) { <p class="error">{{ e }}</p> }
             </div>
           </div>
 
           <div class="fila_hoja_vida">
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-desde-' + i">Desde</label>
-              <input [id]="'hoja-vida-desde-' + i" type="month" class="campo" min="1950-01" [max]="mesMax" [(ngModel)]="exp.desde" [name]="'desde' + i" />
+              <input [attr.aria-invalid]="!!campos()['experiencias[' + i + '].desde']" [id]="'hoja-vida-desde-' + i" type="month" class="campo" min="1950-01" [max]="mesMax" [(ngModel)]="exp.desde" [name]="'desde' + i" />
+              @if (campos()['experiencias[' + i + '].desde']; as e) { <p class="error">{{ e }}</p> }
             </div>
 
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-hasta-' + i">Hasta</label>
-              <input [id]="'hoja-vida-hasta-' + i" type="month" class="campo" [min]="exp.desde || '1950-01'" [max]="mesMax" [(ngModel)]="exp.hasta" [name]="'hasta' + i" />
+              <input [attr.aria-invalid]="!!campos()['experiencias[' + i + '].hasta']" [id]="'hoja-vida-hasta-' + i" type="month" class="campo" [min]="exp.desde || '1950-01'" [max]="mesMax" [(ngModel)]="exp.hasta" [name]="'hasta' + i" />
+              @if (campos()['experiencias[' + i + '].hasta']; as e) { <p class="error">{{ e }}</p> }
             </div>
           </div>
 
           <div class="grupo_campo">
             <label class="etiqueta" [for]="'hoja-vida-desc-' + i">Descripción</label>
-            <textarea [id]="'hoja-vida-desc-' + i" class="area_texto" placeholder="Tareas principales que realizabas."
+            <textarea [attr.aria-invalid]="!!campos()['experiencias[' + i + '].descripcion']" [id]="'hoja-vida-desc-' + i" class="area_texto" placeholder="Tareas principales que realizabas."
               maxlength="500" [(ngModel)]="exp.descripcion" [name]="'desc' + i"></textarea>
+            @if (campos()['experiencias[' + i + '].descripcion']; as e) { <p class="error">{{ e }}</p> }
           </div>
         </div>
       }
@@ -101,20 +125,23 @@
           <div class="fila_hoja_vida fila_hoja_vida_tres">
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-titulo-' + i">Título</label>
-              <input [id]="'hoja-vida-titulo-' + i" type="text" class="campo" placeholder="Bachiller académico"
+              <input [attr.aria-invalid]="!!campos()['educacion[' + i + '].titulo']" [id]="'hoja-vida-titulo-' + i" type="text" class="campo" placeholder="Bachiller académico"
                 maxlength="150" [(ngModel)]="est.titulo" [name]="'titulo' + i" />
+              @if (campos()['educacion[' + i + '].titulo']; as e) { <p class="error">{{ e }}</p> }
             </div>
 
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-inst-' + i">Institución</label>
-              <input [id]="'hoja-vida-inst-' + i" type="text" class="campo" placeholder="Colegio Braulio González"
+              <input [attr.aria-invalid]="!!campos()['educacion[' + i + '].institucion']" [id]="'hoja-vida-inst-' + i" type="text" class="campo" placeholder="Colegio Braulio González"
                 maxlength="150" [(ngModel)]="est.institucion" [name]="'inst' + i" />
+              @if (campos()['educacion[' + i + '].institucion']; as e) { <p class="error">{{ e }}</p> }
             </div>
 
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-ano-' + i">Año</label>
-              <input [id]="'hoja-vida-ano-' + i" type="text" class="campo" placeholder="2018"
+              <input [attr.aria-invalid]="!!campos()['educacion[' + i + '].ano']" [id]="'hoja-vida-ano-' + i" type="text" class="campo" placeholder="2018"
                 inputmode="numeric" maxlength="4" pattern="[0-9]{4}" [(ngModel)]="est.ano" [name]="'ano' + i" />
+              @if (campos()['educacion[' + i + '].ano']; as e) { <p class="error">{{ e }}</p> }
             </div>
           </div>
         </div>

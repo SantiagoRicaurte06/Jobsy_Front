@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { seguirCambios } from '../../../core/utils/cambios';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -7,6 +8,7 @@ import { User } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { camposDe, enfocarPrimerError, mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-edit-profile',
@@ -40,19 +42,31 @@ export class EditProfilePage implements OnInit {
   readonly ciudades = R.CIUDADES;
 
   // El telefono es opcional, pero si se escribe tiene que ser valido.
-  readonly errores = computed(() => ({
-    nombre: R.nombrePersona('El nombre', this.nombre()),
-    apellido: R.nombrePersona('El apellido', this.apellido()),
-    telefono: this.telefono().trim() ? R.telefono(this.telefono()) : null,
-    descripcion: R.texto('La descripción', this.descripcion(), 0, 1000),
-  }));
+  /** Errores por campo que devolvio el MID al guardar; se limpian al reintentar. */
+  readonly servidor = signal<Record<string, string>>({});
+  readonly errores = computed(() => {
+    const s = this.servidor();
+    return {
+      nombre: R.nombrePersona('El nombre', this.nombre()) ?? s['nombre'] ?? null,
+      apellido: R.nombrePersona('El apellido', this.apellido()) ?? s['apellido'] ?? null,
+      telefono: (this.telefono().trim() ? R.telefono(this.telefono()) : null) ?? s['telefono'] ?? null,
+      descripcion: R.texto('La descripción', this.descripcion(), 0, 1000) ?? s['descripcion'] ?? null,
+    };
+  });
   readonly opcionesEspecialidad = [
     'Limpieza profunda', 'Cocina', 'Planchado', 'Zonas verdes',
     'Cuidado de niños', 'Cuidado de adultos', 'Mascotas', 'Bioseguridad',
   ];
 
+  /** Cambios sin guardar (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => [this.nombre(), this.apellido(), this.telefono(), this.ciudad(), this.descripcion(), this.especialidades()]);
+  readonly hayCambios = this.cambios.hayCambios;
+
   ngOnInit(): void {
-    this.profileService.me().subscribe((u) => {
+    this.profileService.me().subscribe({ error: (e) => {
+      this.error.set(mensajeDe(e, 'No pudimos cargar tu perfil.'));
+      this.cargando.set(false);
+    }, next: (u) => {
       if (u) {
         this.nombre.set(u.nombre);
         this.apellido.set(u.apellido);
@@ -64,11 +78,13 @@ export class EditProfilePage implements OnInit {
           this.employeeService.getById(u.id).subscribe((e) => {
             this.descripcion.set(e?.descripcion ?? '');
             this.especialidades.set(this.aOpciones(e?.especialidades ?? []));
+            this.cambios.marcar();
           });
         }
       }
+      this.cambios.marcar();
       this.cargando.set(false);
-    });
+    } });
   }
 
   /**
@@ -90,8 +106,11 @@ export class EditProfilePage implements OnInit {
 
   submit(): void {
     this.intentado.set(true);
-    if (Object.values(this.errores()).some((e) => e)) {
-      this.error.set('Revisa los campos marcados.');
+    this.servidor.set({});
+    const n = Object.values(this.errores()).filter(Boolean).length;
+    if (n) {
+      this.error.set(n === 1 ? 'Revisa el campo marcado.' : `Revisa los ${n} campos marcados.`);
+      enfocarPrimerError(this.errores());
       return;
     }
     this.error.set('');
@@ -109,12 +128,15 @@ export class EditProfilePage implements OnInit {
       .subscribe({
         next: (user) => {
           this.auth.actualizarUsuario(user);
+          this.cambios.marcar();
           this.guardando.set(false);
           this.guardado.set(true);
           setTimeout(() => this.router.navigate(['/app/perfil']), 1200);
         },
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos guardar los cambios.');
+          this.servidor.set(camposDe(err));
+          this.error.set(mensajeDe(err, 'No pudimos guardar los cambios.'));
+          enfocarPrimerError(this.servidor());
           this.guardando.set(false);
         },
       });

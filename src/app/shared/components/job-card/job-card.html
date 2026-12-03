@@ -28,7 +28,7 @@
     <div class="condiciones_tarjeta_empleo">
       <p class="tarifa_tarjeta_empleo">
         <span class="cifra">{{ job().precioHora | cop }}</span>
-        <span class="unidad_tarjeta_empleo">por hora</span>
+        <span class="unidad_tarjeta_empleo">por {{ job().modalidad | unidad }}</span>
       </p>
       <jobsy-franja-semana [horario]="job().horario" [mios]="misDias()" />
     </div>

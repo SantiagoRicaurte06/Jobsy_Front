@@ -119,6 +119,14 @@
 
               <div class="pedido__acciones">
                 <a routerLink="/app/reportes" class="boton_simple boton_chico">¿Problema con este pedido?</a>
+                @if (cancelable(p)) {
+                  <button type="button" class="boton_simple boton_chico" [disabled]="ocupado() === p.id"
+                    (click)="porConfirmar.set({ pedido: p, tipo: 'cancelar' })">Cancelar pedido</button>
+                }
+                @if (p.estado === 'entregado') {
+                  <button type="button" class="boton_simple boton_chico" [disabled]="ocupado() === p.id"
+                    (click)="porConfirmar.set({ pedido: p, tipo: 'devolver' })">Pedir devolución</button>
+                }
                 <button type="button" class="boton_secundario boton_chico" [disabled]="ocupado() === p.id" (click)="repetir(p)">
                   {{ ocupado() === p.id ? 'Agregando…' : 'Volver a comprar' }}
                 </button>
@@ -130,3 +138,12 @@
     </ul>
   }
 </section>
+
+@if (porConfirmar(); as c) {
+  <jobsy-confirmacion pedirMotivo peligro
+    [titulo]="c.tipo === 'cancelar' ? '¿Cancelar el pedido ' + c.pedido.numero + '?' : '¿Pedir la devolución del pedido ' + c.pedido.numero + '?'"
+    [mensaje]="c.tipo === 'cancelar' ? 'Si ya lo pagaste, te devolvemos el dinero al mismo medio de pago.' : 'Tienes 5 días hábiles desde la entrega. Devuelve el producto en el mismo estado y con su empaque.'"
+    [textoAceptar]="c.tipo === 'cancelar' ? 'Cancelar pedido' : 'Pedir devolución'"
+    [etiquetaMotivo]="c.tipo === 'cancelar' ? 'Motivo (opcional)' : 'Motivo de la devolución'"
+    (aceptar)="confirmarAccion($event)" (cancelar)="porConfirmar.set(null)" />
+}

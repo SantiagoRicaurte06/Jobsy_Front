@@ -33,6 +33,9 @@ export const MODALIDAD_TEXTO: Record<WorkModality, string> = {
   fin_de_semana: 'Fin de semana',
 };
 
+/** La jornada completa se paga como salario mensual; el resto, por hora. */
+export const esMensual = (m: WorkModality | null | undefined) => m === 'jornada_completa';
+
 export const MODALIDADES: WorkModality[] = [
   'por_horas', 'jornada_completa', 'fin_de_semana',
 ];
@@ -48,6 +51,8 @@ export interface Job {
   /** Gama alta. Independiente del tamano. */
   esLujo?: boolean;
   precioHora: number;
+  /** A que periodo corresponde precioHora. El MID asume hora si falta. */
+  periodoPago?: 'hora' | 'quincena' | 'mes';
   moneda: 'COP';
   horario: string;
   direccion: string;
@@ -67,6 +72,9 @@ export interface JobFilters {
   ciudad?: string;
   modalidad?: WorkModality[];
   busqueda?: string;
+  /** Filtran en el MID: oficio en las etiquetas; dias (lun,mar) con al menos uno en comun. */
+  oficio?: string;
+  dias?: string;
 }
 
 /** Estado de una oferta que su empleador puede cambiar. */

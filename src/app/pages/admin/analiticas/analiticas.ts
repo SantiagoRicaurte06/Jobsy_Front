@@ -1,56 +1,57 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { AdminService, PeriodoAnaliticas } from '../../../core/services/admin.service';
 import { BarChartComponent, BarDatum } from '../../../shared/components/bar-chart/bar-chart';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 
+/**
+ * Admin > Analiticas. Antes mostraba cifras escritas en el codigo y el
+ * selector de periodo no cambiaba nada; ahora todo sale del MID para el
+ * periodo elegido (Jobsy_Front#102).
+ */
 @Component({
   selector: 'jobsy-admin-analytics',
   standalone: true,
-  imports: [IconComponent, BarChartComponent],
+  imports: [IconComponent, BarChartComponent, EmptyStateComponent, LoadingSpinnerComponent],
   templateUrl: './analiticas.html',
   styleUrl: './analiticas.scss',
 })
 export class AdminAnalyticsPage {
-  readonly periodo = signal<'7d' | '30d' | '12m'>('30d');
+  private admin = inject(AdminService);
+
+  readonly periodo = signal<PeriodoAnaliticas>('30d');
 
   readonly periodos = [
-    { value: '7d' as const, label: 'Últimos 7 días' },
-    { value: '30d' as const, label: 'Últimos 30 días' },
-    { value: '12m' as const, label: 'Últimos 12 meses' },
+    { value: '7d' as const, label: 'Últimos 7 días', serie: 'por día' },
+    { value: '30d' as const, label: 'Últimos 30 días', serie: 'por semana' },
+    { value: '12m' as const, label: 'Últimos 12 meses', serie: 'por mes' },
   ];
 
-  readonly usuariosNuevos: BarDatum[] = [
-    { label: 'S1', value: 24 },
-    { label: 'S2', value: 38 },
-    { label: 'S3', value: 52, destacado: true },
-    { label: 'S4', value: 41 },
-  ];
+  readonly datos = rxResource({ params: () => this.periodo(), stream: ({ params }) => this.admin.analiticas(params) });
 
-  readonly contrataciones: BarDatum[] = [
-    { label: 'Ene', value: 12 },
-    { label: 'Feb', value: 19 },
-    { label: 'Mar', value: 28, destacado: true },
-    { label: 'Abr', value: 22 },
-    { label: 'May', value: 25 },
-    { label: 'Jun', value: 18 },
-  ];
+  readonly agrupacion = computed(() => this.periodos.find((p) => p.value === this.periodo())!.serie);
 
-  readonly metricas = [
-    { label: 'Usuarios totales', value: '312', delta: '+12%' },
-    { label: 'Empleos publicados', value: '186', delta: '+8%' },
-    { label: 'Contrataciones', value: '124', delta: '+21%' },
-    { label: 'Tasa de conversion', value: '38%', delta: '+4%' },
-  ];
+  private serie(puntos: { etiqueta: string; valor: number }[] | undefined): BarDatum[] {
+    const max = Math.max(0, ...(puntos ?? []).map((p) => p.valor));
+    return (puntos ?? []).map((p) => ({ label: p.etiqueta, value: p.valor, destacado: max > 0 && p.valor === max }));
+  }
 
-  readonly ciudades = [
-    { nombre: 'Yopal', usuarios: 218, porcentaje: 70 },
-    { nombre: 'Aguazul', usuarios: 47, porcentaje: 15 },
-    { nombre: 'Tauramena', usuarios: 28, porcentaje: 9 },
-    { nombre: 'Villanueva', usuarios: 19, porcentaje: 6 },
-  ];
+  readonly usuariosNuevos = computed(() => this.serie(this.datos.value()?.usuariosNuevos));
+  readonly contrataciones = computed(() => this.serie(this.datos.value()?.contrataciones));
+  readonly metricas = computed(() => this.datos.value()?.metricas ?? []);
+  readonly ciudades = computed(() => this.datos.value()?.ciudades ?? []);
+  readonly topEmpleados = computed(() => this.datos.value()?.topEmpleados ?? []);
+  readonly sinActividad = computed(() => this.metricas().every((m) => m.valor === 0));
 
-  readonly topEmpleados = [
-    { nombre: 'Martha C.', servicios: 23, calificacion: 5.0, zona: 'Sirivana' },
-    { nombre: 'Jose Luis  R.', servicios: 19, calificacion: 5.0, zona: 'Centro' },
-    { nombre: 'Carmen E.', servicios: 15, calificacion: 4.8, zona: 'El Alcaravan' },
-  ];
+  valor(m: { valor: number; unidad?: string }): string {
+    return m.unidad === '%' ? `${m.valor}%` : m.valor.toLocaleString('es-CO');
+  }
+
+  variacion(m: { variacion: number | null; unidad?: string }): string {
+    if (m.variacion == null) return 'Sin periodo anterior para comparar';
+    const signo = m.variacion > 0 ? '+' : '';
+    return `${signo}${m.variacion}${m.unidad === '%' ? ' pts' : '%'} vs. periodo anterior`;
+  }
 }

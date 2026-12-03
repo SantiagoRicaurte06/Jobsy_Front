@@ -1,8 +1,9 @@
 
-import { Component, inject, signal } from "@angular/core";
+import { Component, effect, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { RegistrationService } from "../../../core/services";
+import { enfocarPrimerError } from '../../../core/utils/errores';
 import * as R from "../../../core/validation/reglas";
 import { StepProgressComponent } from "../../../shared/components/step-progress/step-progress";
 
@@ -32,23 +33,29 @@ export class StepPersonalPage {
   readonly nacionalidades = ['Colombiana', 'Venezolana', 'Ecuatoriana', 'Peruana', 'Otra'];
   readonly generos = ['Femenino', 'Masculino', 'No binario', 'Prefiero no decirlo'];
 
+  /** Lo escrito se guarda en el borrador al momento: retroceder o recargar no lo pierde (Jobsy_Front#94). */
+  private readonly guardarAlEscribir = effect(() => this.registration.patch({ nacionalidad: this.nacionalidad(), genero: this.genero(), fechaNacimiento: this.fechaNacimiento(), documento: this.documento() }));
+
   back():void {
     this.router.navigate(['/registro/checklist']);
   }
 
+  /** Error de cada campo, debajo del campo (Jobsy_Front#88). */
+  readonly errores = signal<Record<string, string | null>>({});
+
   next():void {
-    if (!this.genero() || !this.fechaNacimiento() || !this.documento()) {
-      this.error.set('Completa todos los campos para continuar.');
-      return;
-    }
     // Sin puntos ni espacios: "1.234.567.890" se guarda como 1234567890.
     const documento = this.documento().replace(/[. ]/g, '');
-    const invalido = R.primero(
-      R.fechaNacimiento(this.fechaNacimiento()),
-      R.documento(documento, this.nacionalidad() === 'Colombiana'),
-    );
-    if (invalido) {
-      this.error.set(invalido);
+    const e: Record<string, string | null> = {
+      genero: this.genero() ? null : 'Elige una opción de género.',
+      fecha: this.fechaNacimiento() ? R.fechaNacimiento(this.fechaNacimiento()) : 'Indica tu fecha de nacimiento.',
+      documento: documento ? R.documento(documento, this.nacionalidad() === 'Colombiana') : 'Escribe tu número de documento.',
+    };
+    this.errores.set(e);
+    const n = Object.values(e).filter(Boolean).length;
+    if (n) {
+      this.error.set(n === 1 ? 'Revisa el campo marcado.' : `Revisa los ${n} campos marcados.`);
+      enfocarPrimerError(e, { genero: 'genero-0' });
       return;
     }
     this.error.set('');

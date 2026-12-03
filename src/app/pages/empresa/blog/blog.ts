@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ApiService } from '../../../core/services';
 import { environment } from '../../../../environments/environment';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 interface Post {
   id: string;
@@ -49,7 +50,7 @@ export class BlogPage {
       },
       error: (e: HttpErrorResponse) => {
         this.enviandoBoletin.set(false);
-        this.boletinError.set(e.error?.error?.mensaje ?? 'No pudimos suscribirte. Intenta de nuevo.');
+        this.boletinError.set(mensajeDe(e, 'No pudimos suscribirte. Intenta de nuevo.'));
       },
     });
   }

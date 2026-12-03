@@ -25,7 +25,7 @@ export interface PaymentDetails {
   entrega?: DeliveryInfo;
 }
 
-/** Tienda_APi — pedidos y pasarela de pago (PSE, tarjeta, billetera, saldo). */
+/** Tienda_APi — pedidos y pasarela de pago (PSE, tarjeta, saldo). */
 @Injectable({ providedIn: 'root' })
 export class OrderService {
   private api = inject(ApiService);
@@ -42,6 +42,8 @@ export class OrderService {
     items: CartItem[],
     metodoPago: PaymentMethod,
     datos: PaymentDetails = {},
+    /** Misma clave en un reintento: el servidor no vuelve a cobrar. */
+    claveIdempotencia?: string,
   ): Observable<Order> {
     if (environment.useMocks) {
       const order: Order = {
@@ -61,7 +63,18 @@ export class OrderService {
       };
       return mockResponse(order, 900);
     }
-    return this.api.post<Order>(`${this.path}/pedidos`, { items, metodoPago, ...datos });
+    return this.api.post<Order>(`${this.path}/pedidos`, { items, metodoPago, ...datos },
+      claveIdempotencia ? { 'Idempotency-Key': claveIdempotencia } : undefined);
+  }
+
+  /** El comprador cancela un pedido que aun no salio; si se cobro, se reembolsa (MID#55). */
+  cancelar(id: string, motivo: string): Observable<{ estado: string; mensaje: string }> {
+    return this.api.post<{ estado: string; mensaje: string }>(`${this.path}/pedidos/${id}/cancelar`, { motivo });
+  }
+
+  /** Retracto: pide la devolucion de un pedido entregado (5 dias habiles). */
+  pedirDevolucion(id: string, motivo: string): Observable<Order> {
+    return this.api.post<Order>(`${this.path}/pedidos/${id}/devolucion`, { motivo });
   }
 
   myOrders(): Observable<Order[]> {

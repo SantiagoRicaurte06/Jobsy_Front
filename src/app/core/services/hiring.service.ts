@@ -31,6 +31,8 @@ export interface Hiring {
   fecha: string;
   /** De que lado esta quien consulta, para decidir que acciones ofrecer. */
   soyEmpleador: boolean;
+  /** Quien pregunta ya dejo su resena de este servicio (lo dice el MID). */
+  yaResenada?: boolean;
   agenda?: ScheduleSlot[];
   /** Titulo de la oferta y nombre de la otra parte. */
   titulo?: string;
@@ -93,5 +95,10 @@ export class HiringService {
   /** Solo el empleador puede dar por terminado el servicio. */
   finish(id: string): Observable<Hiring> {
     return this.api.post<Hiring>(`${this.path}/${id}/finalizar`, {});
+  }
+
+  /** Cualquiera de las partes cancela una contratacion activa, con motivo. */
+  cancel(id: string, motivo: string): Observable<Hiring> {
+    return this.api.post<Hiring>(`${this.path}/${id}/cancelar`, { motivo });
   }
 }

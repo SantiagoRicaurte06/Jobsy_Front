@@ -1,4 +1,6 @@
 import { Component, OnInit, computed, inject, signal, DestroyRef } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -11,6 +13,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { refrescarMientrasVisible } from '../../../core/utils/refresco';
+import { mensajeDe } from '../../../core/utils/errores';
 
 type Filtro = 'todos' | 'en_curso' | 'entregados' | 'cancelados';
 
@@ -22,6 +25,7 @@ const ETIQUETA: Record<OrderStatus, string> = {
   entregado: 'Entregado',
   cancelado: 'Cancelado',
   reembolsado: 'Reembolsado',
+  devolucion_solicitada: 'Devolución solicitada',
 };
 
 const METODO: Record<PaymentMethod, string> = {
@@ -44,7 +48,7 @@ const PASOS: OrderStatus[] = ['pagado', 'procesando', 'enviado', 'entregado'];
 @Component({
   selector: 'jobsy-my-orders',
   standalone: true,
-  imports: [RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent],
+  imports: [RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-pedidos.html',
   styleUrl: './mis-pedidos.scss',
 })
@@ -112,6 +116,41 @@ export class MyOrdersPage implements OnInit {
     refrescarMientrasVisible(this.destroyRef, () => this.cargar(null));
   }
 
+  /** Cancelar o pedir devolucion, esperando confirmacion con motivo (MID#55). */
+  readonly porConfirmar = signal<{ pedido: Order; tipo: 'cancelar' | 'devolver' } | null>(null);
+
+  /** Se puede cancelar antes de que salga (pendiente, pagado, preparando). */
+  cancelable(p: Order): boolean {
+    return p.estado === 'pendiente' || p.estado === 'pagado' || p.estado === 'procesando';
+  }
+
+  confirmarAccion(motivo: string): void {
+    const c = this.porConfirmar();
+    this.porConfirmar.set(null);
+    if (!c) return;
+    if (c.tipo === 'devolver' && motivo.trim().length < 5) {
+      this.aviso.set('Cuéntanos el motivo de la devolución (al menos 5 caracteres).');
+      return;
+    }
+    this.ocupado.set(c.pedido.id);
+    const peticion: Observable<unknown> = c.tipo === 'cancelar'
+      ? this.orders.cancelar(c.pedido.id, motivo)
+      : this.orders.pedirDevolucion(c.pedido.id, motivo);
+    peticion.subscribe({
+      next: () => {
+        this.ocupado.set(null);
+        this.aviso.set(c.tipo === 'cancelar'
+          ? `Pedido ${c.pedido.numero} cancelado. Si ya se había cobrado, te devolvimos el dinero.`
+          : `Recibimos tu solicitud de devolución del pedido ${c.pedido.numero}.`);
+        this.cargar(null);
+      },
+      error: (e) => {
+        this.ocupado.set(null);
+        this.aviso.set(mensajeDe(e, 'No pudimos completar la solicitud.'));
+      },
+    });
+  }
+
   /** Lee los pedidos; con `destacar` abre ese (o el mas reciente si no hay ninguno abierto). */
   private cargar(destacar: string | null): void {
     this.orders.myOrders().subscribe({
@@ -126,7 +165,7 @@ export class MyOrdersPage implements OnInit {
         this.cargando.set(false);
       },
       error: (e: HttpErrorResponse) => {
-        if (this.cargando()) this.error.set(e.error?.error?.mensaje ?? 'No pudimos cargar tus pedidos.');
+        if (this.cargando()) this.error.set(mensajeDe(e, 'No pudimos cargar tus pedidos.'));
         this.cargando.set(false);
       },
     });

@@ -20,27 +20,30 @@
     <fieldset class="grupo_campo paso-personal__grupo">
       <legend class="etiqueta">Género</legend>
       <div class="paso-personal__options">
-        @for (g of generos; track g) {
+        @for (g of generos; track g; let i = $index) {
           <label class="paso-personal__radio" [class.is-selected]="genero() === g">
-            <input type="radio" name="genero" [value]="g"
+            <input type="radio" name="genero" [value]="g" [id]="'genero-' + i"
               [ngModel]="genero()" (ngModelChange)="genero.set($event)" />
             {{ g }}
           </label>
         }
       </div>
+      @if (errores()['genero']; as e) { <p class="error" id="e-genero">{{ e }}</p> }
     </fieldset>
 
     <div class="grupo_campo">
       <label class="etiqueta" for="fecha">Fecha de nacimiento</label>
-      <input id="fecha" type="date" class="campo" [min]="fechaMin" [max]="fechaMax" required
+      <input [attr.aria-invalid]="!!errores()['fecha']" [attr.aria-describedby]="errores()['fecha'] ? 'e-fecha' : null" id="fecha" type="date" class="campo" [min]="fechaMin" [max]="fechaMax" required
         [ngModel]="fechaNacimiento()" (ngModelChange)="fechaNacimiento.set($event)" name="fecha" />
+      @if (errores()['fecha']; as e) { <p class="error" id="e-fecha">{{ e }}</p> }
     </div>
 
     <div class="grupo_campo">
       <label class="etiqueta" for="documento">Número de documento</label>
-      <input id="documento" type="text" class="campo" placeholder="1234567890"
+      <input [attr.aria-invalid]="!!errores()['documento']" [attr.aria-describedby]="errores()['documento'] ? 'e-documento' : null" id="documento" type="text" class="campo" placeholder="1234567890"
         maxlength="15" [attr.inputmode]="nacionalidad() === 'Colombiana' ? 'numeric' : null"
         [ngModel]="documento()" (ngModelChange)="documento.set($event)" name="documento" />
+      @if (errores()['documento']; as e) { <p class="error" id="e-documento">{{ e }}</p> }
       <p class="ayuda">Cédula de 6 a 10 dígitos (pasaporte o PPT: 5 a 15 letras o números). Solo se usa para verificar tu perfil.</p>
     </div>
 

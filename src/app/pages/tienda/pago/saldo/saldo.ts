@@ -1,4 +1,5 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { AceptarCondicionesComponent } from '../../../../shared/components/aceptar-condiciones/aceptar-condiciones';
 import { forkJoin } from 'rxjs';
 import { WalletService, PaymentRecord } from '../../../../core/services';
 import { CheckoutBase } from '../checkout-base';
@@ -8,7 +9,7 @@ import { CopPipe } from '../../../../shared/pipes';
 @Component({
   selector: 'jobsy-balance',
   standalone: true,
-  imports: [RecargaSaldoComponent, CopPipe],
+  imports: [RecargaSaldoComponent, CopPipe, AceptarCondicionesComponent],
   templateUrl: './saldo.html',
   styleUrl: './saldo.scss',
 })

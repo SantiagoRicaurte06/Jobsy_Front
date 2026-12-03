@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, signal, computed, inject, effect } from '@angular/core';
 import { UserRole, WorkModality } from '../models';
 import { AuthService } from './auth.service';
 
@@ -17,11 +17,12 @@ export interface RegistrationDraft {
   // Paso 2 — trabajo
   modalidades: WorkModality[];
   experiencia: string;
+  /** Años de experiencia (0-60), aparte del texto libre. */
+  aniosExperiencia: number | null;
   especialidades: string[];
   // Paso 3 — ubicacion
   ciudad: string;
   barrio: string;
-  distanciaKm: number;
   fotoUrl: string;
 }
 
@@ -38,22 +39,55 @@ export interface UsuarioRegistrado extends RegistrationDraft {
 const EMPTY: RegistrationDraft = {
   nombre: '', apellido: '', email: '', password: '', rol: null,
   nacionalidad: '', genero: '', fechaNacimiento: '', documento: '',
-  modalidades: [], experiencia: '', especialidades: [],
-  ciudad: '', barrio: '', distanciaKm: 5, fotoUrl: '',
+  modalidades: [], experiencia: '', aniosExperiencia: null, especialidades: [],
+  ciudad: '', barrio: '', fotoUrl: '',
 };
 
+/** Clave del borrador en sessionStorage (se borra al cerrar la pestaña). */
+export const CLAVE_BORRADOR = 'jobsy.registro';
+
 /**
- * Estado del asistente de registro.
- * Vive mientras el usuario recorre /registro/*; se limpia al terminar.
+ * Lo unico que se guarda del borrador (Jobsy_Front#94). Fuera: la contraseña,
+ * el numero de documento (dato sensible: se vuelve a escribir tras recargar)
+ * y la foto (es un archivo).
+ */
+const GUARDABLES: (keyof RegistrationDraft)[] = [
+  'nombre', 'apellido', 'email', 'rol', 'nacionalidad', 'genero', 'fechaNacimiento',
+  'modalidades', 'experiencia', 'aniosExperiencia', 'especialidades', 'ciudad', 'barrio',
+];
+
+function leerBorrador(): Partial<RegistrationDraft> {
+  try {
+    return JSON.parse(sessionStorage.getItem(CLAVE_BORRADOR) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Estado del asistente de registro. Cada paso lo actualiza mientras se
+ * escribe, asi que avanzar, retroceder o recargar no pierde lo escrito.
+ * Se limpia al terminar y al cerrar sesion.
  */
 @Injectable({ providedIn: 'root' })
 export class RegistrationService {
-  private _draft = signal<RegistrationDraft>({ ...EMPTY });
+  private _draft = signal<RegistrationDraft>({ ...EMPTY, ...leerBorrador() });
   private auth = inject(AuthService);
 
   readonly draft = this._draft.asReadonly();
-  // Tras recargar en mitad de los pasos el borrador se pierde, pero la cuenta ya existe.
   readonly rol = computed(() => this._draft().rol ?? this.auth.role());
+
+  constructor() {
+    effect(() => {
+      const d = this._draft();
+      const guardar = Object.fromEntries(GUARDABLES.map((k) => [k, d[k]]));
+      try {
+        sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify(guardar));
+      } catch {
+        // Sin almacenamiento el asistente sigue funcionando en memoria.
+      }
+    });
+  }
 
   /** Pasos visibles en la barra de progreso. El empleador no elige modalidad de trabajo. */
   readonly steps = computed(() =>
@@ -68,5 +102,18 @@ export class RegistrationService {
 
   reset(): void {
     this._draft.set({ ...EMPTY });
+    try {
+      sessionStorage.removeItem(CLAVE_BORRADOR);
+    } catch {
+      // nada que borrar
+    }
+  }
+
+  /** Primer paso incompleto antes de `paso` (1, 2 o 3), o null si se puede entrar. */
+  pasoPendiente(paso: number): string | null {
+    const d = this._draft();
+    if (paso >= 2 && (!d.genero || !d.fechaNacimiento)) return '/registro/paso-1';
+    if (paso >= 3 && this.rol() !== 'empleador' && !d.modalidades.length) return '/registro/paso-2';
+    return null;
   }
 }

@@ -5,6 +5,7 @@ import { switchMap } from 'rxjs';
 import { OrderService, CartService, DeliveryService, LegalService, PaymentDetails } from '../../../core/services';
 import { aceptaciones } from '../../legal/textos';
 import { PaymentMethod } from '../../../core/models';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /**
  * Parte comun de las cuatro pantallas de pago.
@@ -24,6 +25,13 @@ export abstract class CheckoutBase {
 
   readonly procesando = signal(false);
   readonly error = signal('');
+
+  /**
+   * Clave del intento de pago. Se reutiliza si la peticion falla (reintento,
+   * red lenta) para que el servidor no cobre dos veces, y se renueva en cuanto
+   * el servidor responde.
+   */
+  private clave = crypto.randomUUID();
 
   /**
    * Cobra y decide a donde ir.
@@ -51,10 +59,11 @@ export abstract class CheckoutBase {
 
     // Primero queda la constancia de la aceptacion; sin ella no se cobra.
     this.legal.aceptar(aceptaciones('condiciones_compra')).pipe(
-      switchMap(() => this.orderService.checkout(this.cart.items(), metodo, { ...datos, entrega })),
+      switchMap(() => this.orderService.checkout(this.cart.items(), metodo, { ...datos, entrega }, this.clave)),
     ).subscribe({
       next: (pedido) => {
         this.procesando.set(false);
+        this.clave = crypto.randomUUID();
 
         if (pedido.estadoPago === 'rechazado') {
           this.error.set('La entidad rechazó el pago. Prueba con otro método.');
@@ -76,7 +85,7 @@ export abstract class CheckoutBase {
       },
       error: (e: HttpErrorResponse) => {
         this.procesando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos procesar el pago.');
+        this.error.set(mensajeDe(e, 'No pudimos procesar el pago.'));
       },
     });
   }

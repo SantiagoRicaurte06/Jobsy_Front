@@ -11,25 +11,25 @@
 
   <label class="etiqueta" for="r-monto">Monto (COP)</label>
   <input id="r-monto" type="number" class="campo" min="10000" max="2000000" step="1000"
-    [value]="monto()" (input)="monto.set(+$any($event.target).value)" />
+    [attr.aria-invalid]="!!errores()['monto']" [value]="monto()" (input)="monto.set(+$any($event.target).value)" />
+  @if (errores()['monto']; as e) { <p class="error">{{ e }}</p> }
 
-  <label class="etiqueta" for="r-titular">Titular</label>
-  <input id="r-titular" maxlength="60" class="campo" autocomplete="cc-name" [value]="titular()" (input)="titular.set($any($event.target).value)" />
-
-  <label class="etiqueta" for="r-numero">Numero de tarjeta</label>
-  <input id="r-numero" maxlength="23" class="campo" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111"
-    [value]="numero()" (input)="numero.set($any($event.target).value)" />
-
-  <div class="recarga__fila">
-    <div>
-      <label class="etiqueta" for="r-venc">Vence (MM/AA)</label>
-      <input id="r-venc" maxlength="5" class="campo" autocomplete="cc-exp" placeholder="12/30" [value]="venc()" (input)="venc.set($any($event.target).value)" />
-    </div>
-    <div>
-      <label class="etiqueta" for="r-cvv">CVV</label>
-      <input id="r-cvv" class="campo" inputmode="numeric" autocomplete="cc-csc" maxlength="4" [value]="cvv()" (input)="cvv.set($any($event.target).value)" />
-    </div>
+  <div class="recarga__montos" role="radiogroup" aria-label="Método de recarga">
+    <label class="casilla"><input type="radio" name="r-metodo" value="tarjeta" [ngModel]="metodo()" (ngModelChange)="metodo.set($event)" /> Tarjeta</label>
+    <label class="casilla"><input type="radio" name="r-metodo" value="pse" [ngModel]="metodo()" (ngModelChange)="metodo.set($event)" /> PSE</label>
   </div>
+
+  @if (metodo() === 'tarjeta') {
+    <jobsy-campos-tarjeta prefijo="r-" [(numero)]="numero" [(titular)]="titular" [(vencimiento)]="venc" [(cvv)]="cvv" [errores]="errores()" />
+  } @else {
+    <label class="etiqueta" for="r-banco">Banco</label>
+    <select id="r-banco" class="lista" [attr.aria-invalid]="!!errores()['banco']" [ngModel]="banco()" (ngModelChange)="banco.set($event)" name="r-banco">
+      <option value="">Selecciona tu banco</option>
+      @for (b of bancos; track b) { <option [value]="b">{{ b }}</option> }
+    </select>
+    @if (errores()['banco']; as e) { <p class="error">{{ e }}</p> }
+    <p class="texto_mini texto_gris">Irás al portal de tu banco; el saldo se abona cuando el banco confirme el pago.</p>
+  }
 
   @if (error()) {
     <p class="pildora_error" role="alert">{{ error() }}</p>
@@ -41,5 +41,5 @@
       {{ enviando() ? 'Procesando...' : 'Recargar $' + monto().toLocaleString('es-CO') }}
     </button>
   </div>
-  <p class="texto_mini texto_gris"><jobsy-icon name="lock" /> Solo enviamos el titular y los ultimos 4 digitos.</p>
+  <p class="texto_mini texto_gris"><jobsy-icon name="lock" /> De la tarjeta solo enviamos el titular y los últimos 4 dígitos.</p>
 </form>

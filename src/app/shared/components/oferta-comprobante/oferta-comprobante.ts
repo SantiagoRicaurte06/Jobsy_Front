@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Job } from '../../../core/models';
-import { CopPipe } from '../../pipes';
+import { CopPipe, UnidadPipe } from '../../pipes';
 import { IconComponent } from '../icon/icon';
 import { FranjaSemanaComponent } from '../franja-semana/franja-semana';
 
@@ -14,7 +14,7 @@ import { FranjaSemanaComponent } from '../franja-semana/franja-semana';
 @Component({
   selector: 'jobsy-oferta-comprobante',
   standalone: true,
-  imports: [RouterLink, CopPipe, IconComponent, FranjaSemanaComponent],
+  imports: [RouterLink, CopPipe, UnidadPipe, IconComponent, FranjaSemanaComponent],
   templateUrl: './oferta-comprobante.html',
   styleUrl: './oferta-comprobante.scss',
 })

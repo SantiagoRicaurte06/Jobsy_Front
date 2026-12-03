@@ -1,4 +1,4 @@
-import { luhn } from './recarga-saldo';
+import { luhn } from '../../../core/validation/tarjeta';
 
 describe('luhn', () => {
   it('acepta numeros de prueba validos y rechaza uno alterado', () => {

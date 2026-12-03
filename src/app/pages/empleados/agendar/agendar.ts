@@ -6,6 +6,7 @@ import { EmployeeService, HiringService, ScheduleSlot } from '../../../core/serv
 import { Employee } from '../../../core/models';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Codigos de dia tal como los espera el catalogo (catalogo.dias_semana). */
 const CODIGOS_DIA = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
@@ -168,7 +169,7 @@ export class SchedulePage implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.enviando.set(false);
-          this.error.set(e.error?.error?.mensaje ?? 'No pudimos agendar el servicio.');
+          this.error.set(mensajeDe(e, 'No pudimos agendar el servicio.'));
         },
       });
   }

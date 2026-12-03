@@ -4,6 +4,7 @@ import { ProfileService } from '../../../core/services';
 import { HttpErrorResponse } from '@angular/common/http';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-upload-photo',
@@ -52,7 +53,7 @@ export class UploadPhotoPage {
       next: () => this.router.navigate(['/app/perfil']),
       // Sin esto el boton se quedaba en "subiendo" si el servidor rechazaba la foto.
       error: (err: HttpErrorResponse) => {
-        this.error.set(err?.error?.error?.mensaje ?? 'No pudimos subir la foto.');
+        this.error.set(mensajeDe(err, 'No pudimos subir la foto.'));
         this.subiendo.set(false);
       },
     });

@@ -5,6 +5,9 @@
   </header>
 
   <div class="cuerpo_cuenta_creada">
+  @if (fotoFallo) {
+    <p class="error" role="status">Tu cuenta quedó lista, pero no pudimos subir tu foto. Puedes subirla desde tu perfil.</p>
+  }
   <p class="texto_cuenta_creada">
     @if (conSesion()) {
       Ya entraste a Jobsy. Elige por dónde empezar; puedes hacer lo demás después.

@@ -6,6 +6,7 @@ import { switchMap } from 'rxjs/operators';
 import { AuthService, RegistrationService } from '../../../core/services';
 import { UserRole } from '../../../core/models';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-select-role',
@@ -69,7 +70,7 @@ export class SelectRolePage {
           this.router.navigate(['/registro/checklist']);
         },
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos crear tu cuenta. Intenta de nuevo.');
+          this.error.set(mensajeDe(err, 'No pudimos crear tu cuenta. Intenta de nuevo.'));
           this.cargando.set(false);
         },
       });

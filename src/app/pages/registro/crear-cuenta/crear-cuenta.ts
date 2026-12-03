@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { RegistrationService } from '../../../core/services';
+import { enfocarPrimerError } from '../../../core/utils/errores';
 import * as R from '../../../core/validation/reglas';
 import { EMPRESA } from '../../legal/textos';
 
@@ -29,34 +30,28 @@ export class CreateAccountPage {
   readonly correoDatos = EMPRESA.correoDatos;
   readonly error = signal('');
 
+  /** Error de cada campo, debajo del campo (Jobsy_Front#88). */
+  readonly errores = signal<Record<string, string | null>>({});
+
   submit(): void {
-    if (!this.nombre() || !this.apellido() || !this.email() || !this.password()) {
-      this.error.set('Completa todos los campos.');
+    const e: Record<string, string | null> = {
+      nombre: this.nombre() ? R.nombrePersona('El nombre', this.nombre()) : 'Escribe tu nombre.',
+      apellido: this.apellido() ? R.nombrePersona('El apellido', this.apellido()) : 'Escribe tu apellido.',
+      email: this.email() ? R.correo(this.email()) : 'Escribe tu correo electrónico.',
+      password: this.password() ? R.password(this.password()) : 'Crea una contraseña.',
+      confirm: this.password() !== this.confirm() ? 'Las contraseñas no coinciden.' : null,
+      // Son dos autorizaciones distintas: cada una con su casilla (Ley 1581).
+      aceptaciones: !this.aceptaTerminos() || !this.aceptaDatos()
+        ? 'Debes aceptar los términos y condiciones y autorizar el tratamiento de tus datos.' : null,
+    };
+    this.errores.set(e);
+    const n = Object.values(e).filter(Boolean).length;
+    if (n) {
+      this.error.set(n === 1 ? 'Revisa el campo marcado.' : `Revisa los ${n} campos marcados.`);
+      enfocarPrimerError(e, { aceptaciones: 'aceptaTerminos' });
       return;
     }
-    const invalido = R.primero(
-      R.nombrePersona('El nombre', this.nombre()),
-      R.nombrePersona('El apellido', this.apellido()),
-      R.correo(this.email()),
-    );
-    if (invalido) {
-      this.error.set(invalido);
-      return;
-    }
-    const errPassword = R.password(this.password());
-    if (errPassword) {
-      this.error.set(errPassword);
-      return;
-    }
-    if (this.password() !== this.confirm()) {
-      this.error.set('Las contraseñas no coinciden.');
-      return;
-    }
-    // Son dos autorizaciones distintas: cada una con su casilla (Ley 1581).
-    if (!this.aceptaTerminos() || !this.aceptaDatos()) {
-      this.error.set('Debes aceptar los términos y condiciones y autorizar el tratamiento de tus datos.');
-      return;
-    }
+    this.error.set('');
 
     this.registration.patch({
       nombre: this.nombre(),

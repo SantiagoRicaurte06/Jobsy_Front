@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Job, MODALIDAD_TEXTO } from '../../../core/models';
 import { HORAS_DEFECTO, pagoSemana } from '../../../core/utils/semana';
 import { DiaSemana } from '../../../core/utils/horario';
-import { CopPipe } from '../../pipes';
+import { CopPipe, UnidadPipe } from '../../pipes';
 import { IconComponent } from '../icon/icon';
 import { FranjaSemanaComponent } from '../franja-semana/franja-semana';
 
@@ -15,7 +15,7 @@ import { FranjaSemanaComponent } from '../franja-semana/franja-semana';
 @Component({
   selector: 'jobsy-job-card',
   standalone: true,
-  imports: [IconComponent, RouterLink, CopPipe, FranjaSemanaComponent],
+  imports: [IconComponent, RouterLink, CopPipe, UnidadPipe, FranjaSemanaComponent],
   templateUrl: './job-card.html',
   styleUrl: './job-card.scss',
 })
@@ -29,7 +29,7 @@ export class JobCardComponent {
     const dias = this.misDias();
     if (!dias?.length) return null;
     const j = this.job();
-    return { ...pagoSemana(j.horario, j.precioHora, { dias, horas: HORAS_DEFECTO }), elegidos: dias.length };
+    return { ...pagoSemana(j, { dias, horas: HORAS_DEFECTO }), elegidos: dias.length };
   });
 
   readonly modalidad = computed(() => MODALIDAD_TEXTO[this.job().modalidad] ?? '');

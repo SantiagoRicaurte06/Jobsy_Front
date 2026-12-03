@@ -2,6 +2,8 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, forkJoin } from 'rxjs';
 import { Product, Category } from '../models';
+import { mensajeDe } from '../utils/errores';
+import { nivelStock } from '../utils/stock';
 import { AdminService, ProductPayload } from './admin.service';
 import { ProductService } from './product.service';
 import { environment } from '../../../environments/environment';
@@ -46,9 +48,9 @@ export class AdminStore {
     this._products().reduce((suma, p) => suma + p.stock * p.precio, 0),
   );
 
-  readonly stockCritico = computed(() => this._products().filter((p) => p.stock <= 2).length);
+  readonly stockCritico = computed(() => this._products().filter((p) => nivelStock(p.stock) === 'critico').length);
   readonly stockBajo = computed(
-    () => this._products().filter((p) => p.stock > 2 && p.stock <= 10).length,
+    () => this._products().filter((p) => nivelStock(p.stock) === 'bajo').length,
   );
 
   /** Productos ordenados de menor a mayor stock: los que urge reponer. */
@@ -258,7 +260,7 @@ function aPayload(p: Partial<Product>): ProductPayload {
 
 /** Mensaje del servidor si lo hay; si no, uno generico. */
 function mensaje(e: HttpErrorResponse, porDefecto: string): string {
-  return e.error?.error?.mensaje ?? porDefecto;
+  return mensajeDe(e, porDefecto);
 }
 
 /** "Insumos de Aseo" -> "insumos-de-aseo". NFD + filtro quita las tildes. */

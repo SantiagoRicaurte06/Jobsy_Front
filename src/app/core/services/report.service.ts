@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ApiService } from './api.service';
+import { mensajeDe } from '../utils/errores';
 import { AdminService } from './admin.service';
 import { environment } from '../../../environments/environment';
 import { Report, ReportMessage, ReportStatus } from '../models';
@@ -151,8 +152,4 @@ export class ReportService {
   fijarError(texto: string | null): void {
     this._error.set(texto);
   }
-}
-
-function mensajeDe(e: HttpErrorResponse, porDefecto: string): string {
-  return e.error?.error?.mensaje ?? porDefecto;
 }

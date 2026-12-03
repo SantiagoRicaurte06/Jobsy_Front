@@ -3,7 +3,7 @@
     <div>
       <h1>Configuración</h1>
     </div>
-    <button type="button" class="boton_principal boton_chico" [disabled]="guardando()" (click)="guardar()">
+    <button type="button" class="boton_principal boton_chico" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
       {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
     </button>
   </div>
@@ -86,7 +86,7 @@
       <li>
         <div>
           <strong id="cfg-perfilPublico">Perfil público</strong>
-          <span id="cfg-perfilPublico-ayuda">Cualquiera puede abrir tu perfil.</span>
+          <span id="cfg-perfilPublico-ayuda">Si lo desactivas, solo te ven quienes tienen una postulación o contratación contigo.</span>
         </div>
         <input type="checkbox" role="switch" class="configuracion__switch" name="perfilPublico" aria-labelledby="cfg-perfilPublico" aria-describedby="cfg-perfilPublico-ayuda"
           [ngModel]="valores().perfilPublico" (ngModelChange)="set('perfilPublico', $event)" />
@@ -101,41 +101,7 @@
           [ngModel]="valores().aparecerBusquedas" (ngModelChange)="set('aparecerBusquedas', $event)" />
       </li>
 
-      <li>
-        <div>
-          <strong id="cfg-hvVisible">Hoja de vida visible</strong>
-          <span id="cfg-hvVisible-ayuda">Los empleadores pueden ver tu hoja de vida.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="hvVisible" aria-labelledby="cfg-hvVisible" aria-describedby="cfg-hvVisible-ayuda"
-          [ngModel]="valores().hvVisible" (ngModelChange)="set('hvVisible', $event)" />
-      </li>
-
-      <li>
-        <div>
-          <strong id="cfg-mostrarCorreo">Mostrar correo</strong>
-          <span id="cfg-mostrarCorreo-ayuda">Tu correo aparece en tu perfil.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="mostrarCorreo" aria-labelledby="cfg-mostrarCorreo" aria-describedby="cfg-mostrarCorreo-ayuda"
-          [ngModel]="valores().mostrarCorreo" (ngModelChange)="set('mostrarCorreo', $event)" />
-      </li>
-
-      <li>
-        <div>
-          <strong id="cfg-mostrarTelefono">Mostrar teléfono</strong>
-          <span id="cfg-mostrarTelefono-ayuda">Solo visible tras confirmar una contratación.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="mostrarTelefono" aria-labelledby="cfg-mostrarTelefono" aria-describedby="cfg-mostrarTelefono-ayuda"
-          [ngModel]="valores().mostrarTelefono" (ngModelChange)="set('mostrarTelefono', $event)" />
-      </li>
-
-      <li>
-        <div>
-          <strong id="cfg-mostrarUbicacion">Mostrar ubicación</strong>
-          <span id="cfg-mostrarUbicacion-ayuda">Tu ciudad y barrio aparecen en tu perfil.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="mostrarUbicacion" aria-labelledby="cfg-mostrarUbicacion" aria-describedby="cfg-mostrarUbicacion-ayuda"
-          [ngModel]="valores().mostrarUbicacion" (ngModelChange)="set('mostrarUbicacion', $event)" />
-      </li>
+      <!-- Hoja de vida visible y mostrar correo, teléfono y ubicación se retiraron: no controlaban nada (MID#49). -->
     </ul>
   </section>
 
@@ -179,20 +145,11 @@
       </p>
     }
 
-    <button type="button" class="boton_secundario boton_chico" (click)="cambiarPassword()">
-      Cambiar contraseña
+    <button type="button" class="boton_secundario boton_chico" [disabled]="cambiandoPassword()" (click)="cambiarPassword()">
+      {{ cambiandoPassword() ? 'Cambiando...' : 'Cambiar contraseña' }}
     </button>
 
-    <ul class="configuracion__switches configuracion__switches--top">
-      <li>
-        <div>
-          <strong id="cfg-dobleFactor">Verificación en dos pasos</strong>
-          <span id="cfg-dobleFactor-ayuda">Pide un código adicional al iniciar sesión.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="dobleFactor" aria-labelledby="cfg-dobleFactor" aria-describedby="cfg-dobleFactor-ayuda"
-          [ngModel]="valores().dobleFactor" (ngModelChange)="set('dobleFactor', $event)" />
-      </li>
-    </ul>
+    <!-- La verificación en dos pasos se retiró hasta que exista el flujo real (Jobsy_Front#89). -->
   </section>
 
   <!-- ---- Zona peligrosa ---- -->
@@ -201,10 +158,31 @@
     <p class="configuracion__hint">
       Tu perfil dejará de aparecer y no podrás volver a entrar. Las contrataciones,
       pedidos y reseñas en los que participaste se conservan, porque forman parte del
-      historial de las otras personas.
+      historial de las otras personas. Para que borremos tus datos personales, escribe
+      al correo de la Política de tratamiento de datos.
     </p>
 
     @if (confirmandoBaja()) {
+      @if (resumenBaja(); as r) {
+        @if (r.bloqueos.length) {
+          <div role="alert">
+            <p class="error">Todavía no puedes eliminar tu cuenta:</p>
+            <ul>@for (b of r.bloqueos; track b) { <li class="error">{{ b }}</li> }</ul>
+          </div>
+        } @else {
+          <p class="configuracion__hint">Al eliminarla:</p>
+          <ul class="configuracion__hint">
+            @if (r.ofertasAbiertas) { <li>Se cerrarán tus {{ r.ofertasAbiertas }} oferta(s) publicada(s).</li> }
+            @if (r.postulacionesAbiertas) { <li>Se retirarán tus {{ r.postulacionesAbiertas }} postulación(es) en curso.</li> }
+            @if (r.suscripcionActiva) { <li>Se cancelará la renovación de tu plan.</li> }
+            @if (r.saldo > 0) { <li>Te devolveremos tu saldo de {{ r.saldo | cop }}: abriremos un caso con soporte.</li> }
+            <li>Se vaciará tu carrito y se cerrarán tus sesiones en todos los equipos.</li>
+          </ul>
+        }
+      } @else if (!errorBaja()) {
+        <p class="configuracion__hint">Revisando tu cuenta…</p>
+      }
+
       <div class="grupo_campo">
         <label class="etiqueta" for="passBaja">Escribe tu contraseña para confirmar</label>
         <input id="passBaja" maxlength="72" type="password" class="campo" autocomplete="current-password"
@@ -215,8 +193,8 @@
         <p class="error" role="alert">{{ errorBaja() }}</p>
       }
 
-      <button type="button" class="configuracion__delete" (click)="confirmarBaja()">
-        Sí, eliminar mi cuenta
+      <button type="button" class="configuracion__delete" (click)="confirmarBaja()" [disabled]="!resumenBaja()?.puedeDarseDeBaja || dandoDeBaja()">
+        {{ dandoDeBaja() ? 'Eliminando...' : 'Sí, eliminar mi cuenta' }}
       </button>
       <button type="button" class="boton_secundario boton_chico" (click)="cancelarBaja()">
         Cancelar

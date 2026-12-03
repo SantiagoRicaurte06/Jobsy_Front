@@ -1,4 +1,7 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { AuthService } from '../../../core/services';
+import { HojaVidaAtsComponent } from '../../../shared/components/hoja-vida-ats/hoja-vida-ats';
+import { seguirCambios } from '../../../core/utils/cambios';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ResumeService } from '../../../core/services';
@@ -6,6 +9,7 @@ import { Resume } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { camposDe, enfocarPrimerError, mensajeDe } from '../../../core/utils/errores';
 
 /** Los sub-objetos de Resume son anonimos, asi que los tipamos aqui. */
 type Experiencia = Resume['experiencias'][number];
@@ -14,7 +18,7 @@ type Estudio = Resume['educacion'][number];
 @Component({
   selector: 'jobsy-resume',
   standalone: true,
-  imports: [IconComponent, FormsModule, LoadingSpinnerComponent],
+  imports: [IconComponent, FormsModule, LoadingSpinnerComponent, HojaVidaAtsComponent],
   templateUrl: './hoja-vida.html',
   styleUrl: './hoja-vida.scss',
 })
@@ -22,6 +26,7 @@ export class ResumePage implements OnInit {
   private resumeService = inject(ResumeService);
 
   readonly cargando = signal(true);
+  readonly errorCarga = signal('');
   readonly guardando = signal(false);
   readonly guardado = signal(false);
   readonly error = signal('');
@@ -32,17 +37,53 @@ export class ResumePage implements OnInit {
   readonly experiencias = signal<Experiencia[]>([]);
   readonly educacion = signal<Estudio[]>([]);
   readonly habilidades = signal<string[]>([]);
+  /** Solo para el PDF: aqui no se editan (no se envian al guardar). */
   readonly certificaciones = signal<string[]>([]);
+
+  private auth = inject(AuthService);
+  /** Encabezado del PDF: nombre y contacto de la cuenta, sin el numero de documento. */
+  readonly encabezado = computed(() => {
+    const u = this.auth.user();
+    return {
+      nombre: [u?.nombre, u?.apellido].filter(Boolean).join(' '),
+      contacto: [u?.email, u?.telefono, u?.ciudad].filter(Boolean).join(' · '),
+    };
+  });
+  /** Hay algo que descargar (hoja vacia: el boton se desactiva y se explica). */
+  readonly hayContenido = computed(() => !!(this.resumenProfesional().trim() || this.experiencias().length || this.educacion().length || this.habilidades().length));
+
+  /** Descarga como PDF con el dialogo de impresion del navegador («Guardar como PDF»). */
+  descargarPdf(): void {
+    document.body.classList.add('imprimiendo_hv');
+    const quitar = () => document.body.classList.remove('imprimiendo_hv');
+    window.addEventListener('afterprint', quitar, { once: true });
+    window.print();
+  }
+  /** Mismo tope que el servidor (MID validarHojaVida). */
+  readonly maxExperiencias = 20;
   readonly nuevaHabilidad = signal('');
 
+  /** Cambios sin guardar (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => [this.resumenProfesional(), this.experiencias(), this.educacion(), this.habilidades()]);
+  readonly hayCambios = this.cambios.hayCambios;
+
   ngOnInit(): void {
-    this.resumeService.get().subscribe((r) => {
-      this.resumenProfesional.set(r.resumenProfesional);
-      this.experiencias.set(r.experiencias);
-      this.educacion.set(r.educacion);
-      this.habilidades.set(r.habilidades);
-      this.certificaciones.set(r.certificaciones);
-      this.cargando.set(false);
+    this.cargando.set(true);
+    this.errorCarga.set('');
+    this.resumeService.get().subscribe({
+      next: (r) => {
+        this.resumenProfesional.set(r.resumenProfesional);
+        this.experiencias.set(r.experiencias);
+        this.educacion.set(r.educacion);
+        this.habilidades.set(r.habilidades);
+        this.certificaciones.set(r.certificaciones ?? []);
+        this.cambios.marcar();
+        this.cargando.set(false);
+      },
+      error: (e) => {
+        this.errorCarga.set(mensajeDe(e, 'No pudimos cargar tu hoja de vida.'));
+        this.cargando.set(false);
+      },
     });
   }
 
@@ -90,35 +131,55 @@ export class ResumePage implements OnInit {
    * Las experiencias y los estudios se editan con [(ngModel)] sobre los
    * objetos de la lista, asi que se validan al guardar y no con computed().
    */
-  private validar(): string | null {
-    const r = R.texto('El resumen', this.resumenProfesional(), 0, 2000);
-    if (r) return r;
+  /** Errores por campo con la ruta del MID: experiencias[0].desde (Jobsy_Front#88). */
+  readonly campos = signal<Record<string, string>>({});
+
+  /**
+   * Las experiencias y los estudios se editan con [(ngModel)] sobre los
+   * objetos de la lista, asi que se validan al guardar y no con computed().
+   */
+  private validar(): Record<string, string> {
+    const c: Record<string, string | null> = {
+      resumenProfesional: R.texto('El resumen', this.resumenProfesional(), 0, 2000),
+    };
     for (const [i, e] of this.experiencias().entries()) {
-      const err = R.primero(
-        R.texto('El cargo', e.cargo, 2, 100),
-        R.texto('La empresa o familia', e.empresa, 2, 150),
-        R.mesPasado('La fecha de inicio', e.desde),
-        e.hasta ? R.mesPasado('La fecha de fin', e.hasta) : null,
-        e.hasta && e.hasta < e.desde ? 'La fecha de fin no puede ser anterior a la de inicio.' : null,
-        R.texto('La descripción', e.descripcion, 0, 500),
-      );
-      if (err) return `Experiencia ${i + 1}: ${err}`;
+      const k = `experiencias[${i}].`;
+      c[k + 'cargo'] = R.texto('El cargo', e.cargo, 2, 100);
+      c[k + 'empresa'] = R.texto('La empresa o familia', e.empresa, 2, 150);
+      c[k + 'desde'] = R.mesPasado('La fecha de inicio', e.desde);
+      c[k + 'hasta'] = (e.hasta ? R.mesPasado('La fecha de fin', e.hasta) : null)
+        ?? (e.hasta && e.hasta < e.desde ? 'La fecha de fin no puede ser anterior a la de inicio.' : null);
+      c[k + 'descripcion'] = R.texto('La descripción', e.descripcion, 0, 500);
     }
     for (const [i, e] of this.educacion().entries()) {
-      const err = R.primero(
-        R.texto('El título', e.titulo, 2, 150),
-        R.texto('La institución', e.institucion, 2, 150),
-        R.anio(e.ano),
-      );
-      if (err) return `Estudio ${i + 1}: ${err}`;
+      const k = `educacion[${i}].`;
+      c[k + 'titulo'] = R.texto('El título', e.titulo, 2, 150);
+      c[k + 'institucion'] = R.texto('La institución', e.institucion, 2, 150);
+      c[k + 'ano'] = R.anio(e.ano);
     }
-    return null;
+    return Object.fromEntries(Object.entries(c).filter(([, v]) => !!v)) as Record<string, string>;
+  }
+
+  /** Id del input de una ruta del MID, para llevar el foco al primer error. */
+  private idDe(ruta: string): string {
+    const m = /^(\w+)\[(\d+)\]\.(\w+)$/.exec(ruta);
+    if (!m) return 'resumen';
+    const ids: Record<string, string> = { cargo: 'cargo', empresa: 'empresa', desde: 'desde', hasta: 'hasta', descripcion: 'desc', titulo: 'titulo', institucion: 'inst', ano: 'ano' };
+    return `hoja-vida-${ids[m[3]] ?? m[3]}-${m[2]}`;
+  }
+
+  private marcar(campos: Record<string, string>): void {
+    this.campos.set(campos);
+    const primero = Object.keys(campos)[0];
+    if (primero) enfocarPrimerError({ [primero]: campos[primero] }, { [primero]: this.idDe(primero) });
   }
 
   guardar(): void {
-    const invalido = this.validar();
-    if (invalido) {
-      this.error.set(invalido);
+    const campos = this.validar();
+    this.marcar(campos);
+    const n = Object.keys(campos).length;
+    if (n) {
+      this.error.set(n === 1 ? 'Revisa el campo marcado.' : `Revisa los ${n} campos marcados.`);
       return;
     }
     this.error.set('');
@@ -130,16 +191,22 @@ export class ResumePage implements OnInit {
         experiencias: this.experiencias(),
         educacion: this.educacion(),
         habilidades: this.habilidades(),
-        certificaciones: this.certificaciones(),
+        // Las certificaciones no se editan aqui: no se envian para no tocarlas.
       })
       .subscribe({
-        next: () => {
+        next: (r) => {
+          this.resumenProfesional.set(r.resumenProfesional);
+          this.experiencias.set(r.experiencias);
+          this.educacion.set(r.educacion);
+          this.habilidades.set(r.habilidades);
+          this.cambios.marcar();
           this.guardando.set(false);
           this.guardado.set(true);
           setTimeout(() => this.guardado.set(false), 2500);
         },
         error: (err: HttpErrorResponse) => {
-          this.error.set(err?.error?.error?.mensaje ?? 'No pudimos guardar la hoja de vida.');
+          this.marcar(camposDe(err));
+          this.error.set(mensajeDe(err, 'No pudimos guardar la hoja de vida.'));
           this.guardando.set(false);
         },
       });

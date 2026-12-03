@@ -9,6 +9,7 @@ import { StepProgressComponent } from '../../../shared/components/step-progress/
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-hiring',
@@ -131,7 +132,7 @@ export class HiringPage implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.enviando.set(false);
-          this.error.set(e.error?.error?.mensaje ?? 'No pudimos completar la contratación.');
+          this.error.set(mensajeDe(e, 'No pudimos completar la contratación.'));
         },
       });
   }

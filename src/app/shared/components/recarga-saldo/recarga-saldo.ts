@@ -1,16 +1,30 @@
 import { Component, inject, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 import { WalletService } from '../../../core/services';
 import { IconComponent } from '../icon/icon';
+import { CamposTarjetaComponent } from '../campos-tarjeta/campos-tarjeta';
+import { mensajeDe } from '../../../core/utils/errores';
+import { soloDigitos, validarTarjeta } from '../../../core/validation/tarjeta';
 
 const MIN = 10000;
 const MAX = 2000000;
 
-/** Formulario para recargar el saldo Jobsy con tarjeta. Emite `recargado` al aprobarse. */
+/** Bancos de PSE (los mismos del checkout; sin billeteras, Jobsy_Front#91). */
+export const BANCOS_PSE = [
+  'Bancolombia', 'Banco de Bogotá', 'Davivienda', 'BBVA Colombia',
+  'Banco de Occidente', 'Banco Popular', 'Scotiabank Colpatria', 'Banco Caja Social', 'Banco AV Villas',
+];
+
+/**
+ * Recarga del saldo Jobsy con tarjeta (se abona al momento) o PSE (se abona
+ * cuando el banco confirma). Usa los mismos campos y reglas de tarjeta que el
+ * checkout (Jobsy_Front#90). Emite `recargado` al aprobarse con tarjeta.
+ */
 @Component({
   selector: 'jobsy-recarga-saldo',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, FormsModule, CamposTarjetaComponent],
   templateUrl: './recarga-saldo.html',
   styleUrl: './recarga-saldo.scss',
 })
@@ -21,62 +35,62 @@ export class RecargaSaldoComponent {
   readonly cancelar = output<void>();
 
   readonly montos = [20000, 50000, 100000, 200000];
+  readonly bancos = BANCOS_PSE;
   readonly monto = signal(50000);
+  readonly metodo = signal<'tarjeta' | 'pse'>('tarjeta');
   readonly titular = signal('');
   readonly numero = signal('');
   readonly venc = signal('');
   readonly cvv = signal('');
+  readonly banco = signal('');
+  readonly errores = signal<Record<string, string>>({});
   readonly enviando = signal(false);
   readonly error = signal('');
+  /** Se reutiliza en reintentos tras un fallo; el servidor no cobra dos veces. */
+  private clave = crypto.randomUUID();
 
-  /** Validacion local de la tarjeta; el numero completo nunca sale del navegador. */
-  private invalido(): string | null {
-    const n = this.numero().replace(/\D/g, '');
-    if (this.monto() < MIN || this.monto() > MAX) return 'La recarga debe estar entre $10.000 y $2.000.000.';
-    if (this.titular().trim().length < 3) return 'Escribe el nombre del titular como aparece en la tarjeta.';
-    if (n.length < 13 || n.length > 19 || !luhn(n)) return 'El numero de tarjeta no es valido.';
-    const m = /^(\d{2})\/(\d{2})$/.exec(this.venc().trim());
-    if (!m || +m[1] < 1 || +m[1] > 12) return 'La fecha de vencimiento debe ser MM/AA.';
-    const fin = new Date(2000 + +m[2], +m[1]); // primer dia del mes siguiente
-    if (fin <= new Date()) return 'La tarjeta esta vencida.';
-    if (!/^\d{3,4}$/.test(this.cvv())) return 'El CVV tiene 3 o 4 digitos.';
-    return null;
+  private invalidos(): Record<string, string> {
+    const e: Record<string, string> = {};
+    if (this.monto() < MIN || this.monto() > MAX) e['monto'] = 'La recarga debe estar entre $10.000 y $2.000.000.';
+    if (this.metodo() === 'pse') {
+      if (!this.banco()) e['banco'] = 'Elige tu banco.';
+      return e;
+    }
+    return { ...e, ...validarTarjeta({ numero: this.numero(), titular: this.titular(), vencimiento: this.venc(), cvv: this.cvv() }) };
   }
 
   recargar(event: Event): void {
     event.preventDefault();
-    const malo = this.invalido();
-    if (malo) {
-      this.error.set(malo);
+    const e = this.invalidos();
+    this.errores.set(e);
+    if (Object.keys(e).length) {
+      this.error.set('Revisa los datos de la recarga.');
       return;
     }
     this.enviando.set(true);
     this.error.set('');
-    const n = this.numero().replace(/\D/g, '');
-    this.wallet.recargar(this.monto(), this.titular().trim(), n.slice(-4)).subscribe({
+    const datos = this.metodo() === 'pse'
+      ? { metodoPago: 'pse', banco: this.banco() }
+      : { metodoPago: 'tarjeta', titular: this.titular().trim(), ultimos4: soloDigitos(this.numero()).slice(-4) };
+    this.wallet.recargar(this.monto(), datos, this.clave).subscribe({
       next: (r) => {
         this.enviando.set(false);
+        this.clave = crypto.randomUUID();
+        // PSE: el saldo se abona cuando el banco confirma.
+        if (r.urlRedireccion) {
+          window.location.href = r.urlRedireccion;
+          return;
+        }
         if (r.estado !== 'aprobado') {
-          this.error.set(r.mensaje || 'El banco no aprobo la recarga.');
+          this.error.set(r.mensaje || 'El banco no aprobó la recarga.');
           return;
         }
         this.recargado.emit(this.monto());
       },
-      error: (e: HttpErrorResponse) => {
+      error: (err: HttpErrorResponse) => {
         this.enviando.set(false);
-        this.error.set(e.error?.error?.mensaje ?? 'No pudimos recargar tu saldo.');
+        this.error.set(mensajeDe(err, 'No pudimos recargar tu saldo.'));
       },
     });
   }
-}
-
-/** Digito de control de las tarjetas (algoritmo de Luhn). */
-export function luhn(n: string): boolean {
-  let suma = 0;
-  for (let i = 0; i < n.length; i++) {
-    let d = +n[n.length - 1 - i];
-    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
-    suma += d;
-  }
-  return suma % 10 === 0;
 }

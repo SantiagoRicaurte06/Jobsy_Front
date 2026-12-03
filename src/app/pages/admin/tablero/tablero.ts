@@ -1,4 +1,5 @@
 import { descargarCsv } from '../../../core/utils/csv';
+import { nivelStock } from '../../../core/utils/stock';
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -10,6 +11,7 @@ import { BarChartComponent, BarDatum } from '../../../shared/components/bar-char
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-admin-dashboard',
@@ -62,7 +64,7 @@ export class AdminDashboardPage implements OnInit {
       fecha: o.fecha as string | undefined,
     })),
     ...this.porReponer()
-      .filter((p) => p.stock <= 10)
+      .filter((p) => nivelStock(p.stock) !== 'ok')
       .map((p) => ({ icon: 'triangle-alert', text: `Stock bajo en ${p.nombre} - quedan ${p.stock} unidades`, fecha: undefined })),
     ...(this.reportesAbiertos() > 0
       ? [{ icon: 'bell', text: `${this.reportesAbiertos()} reporte(s) de soporte por atender`, fecha: undefined }]
@@ -105,7 +107,57 @@ export class AdminDashboardPage implements OnInit {
 
   /** Solo se reembolsa lo que ya se cobro. */
   reembolsable(o: Order): boolean {
-    return o.estado === 'pagado' || o.estado === 'enviado' || o.estado === 'entregado';
+    return ['pagado', 'procesando', 'enviado', 'entregado', 'devolucion_solicitada'].includes(o.estado);
+  }
+
+  /** Siguiente paso del ciclo de envio (MID#54), o null si ya no avanza. */
+  siguiente(o: Order): { estado: 'procesando' | 'enviado' | 'entregado'; texto: string } | null {
+    if (o.estado === 'pagado') return { estado: 'procesando', texto: 'Preparar' };
+    if (o.estado === 'procesando') return { estado: 'enviado', texto: 'Marcar enviado' };
+    if (o.estado === 'enviado') return { estado: 'entregado', texto: 'Marcar entregado' };
+    return null;
+  }
+
+  /** Devolucion pedida por el comprador: aprobar (reembolsa) o rechazar, con motivo (MID#55). */
+  readonly porResolver = signal<{ pedido: Order; aprobar: boolean } | null>(null);
+
+  resolverDevolucion(motivo: string): void {
+    const r = this.porResolver();
+    this.porResolver.set(null);
+    if (!r) return;
+    if (motivo.trim().length < 3) {
+      this.avisoReembolso.set('Escribe el motivo de la decisión.');
+      return;
+    }
+    this.reembolsando.set(r.pedido.id);
+    this.adminService.resolveReturn(r.pedido.id, r.aprobar, motivo).subscribe({
+      next: (res) => {
+        this.recentOrders.update((l) => l.map((x) => (x.id === r.pedido.id ? { ...x, estado: res.estado as Order['estado'] } : x)));
+        this.avisoReembolso.set(res.mensaje);
+        this.reembolsando.set(null);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.avisoReembolso.set(mensajeDe(e, 'No se pudo resolver la devolución.'));
+        this.reembolsando.set(null);
+      },
+    });
+  }
+
+  avanzar(o: Order): void {
+    const s = this.siguiente(o);
+    if (!s) return;
+    this.reembolsando.set(o.id);
+    this.adminService.setOrderStatus(o.id, s.estado).subscribe({
+      next: () => {
+        this.recentOrders.update((lista) => lista.map((x) => (x.id === o.id ? { ...x, estado: s.estado } : x)));
+        this.avisoReembolso.set(`Pedido ${o.numero}: ${s.estado}. Se avisó al comprador.`);
+        this.reembolsando.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.avisoReembolso.set(mensajeDe(err, 'No se pudo cambiar el estado del pedido.'));
+        this.reembolsando.set(null);
+      },
+    });
   }
 
   reembolsar(o: Order): void {
@@ -122,7 +174,7 @@ export class AdminDashboardPage implements OnInit {
         this.reembolsando.set(null);
       },
       error: (err: HttpErrorResponse) => {
-        this.avisoReembolso.set(err?.error?.error?.mensaje ?? 'No se pudo reembolsar el pedido.');
+        this.avisoReembolso.set(mensajeDe(err, 'No se pudo reembolsar el pedido.'));
         this.reembolsando.set(null);
       },
     });

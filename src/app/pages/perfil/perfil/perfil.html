@@ -1,6 +1,11 @@
 <section class="perfil">
   @if (cargando()) {
     <jobsy-loading-spinner />
+  } @else if (errorCarga()) {
+    <div class="tarjeta" role="alert">
+      <p class="error">{{ errorCarga() }}</p>
+      <button type="button" class="boton_simple boton_chico" (click)="ngOnInit()">Reintentar</button>
+    </div>
   } @else {
     <!-- Cabecera con campo azul -->
     <header class="perfil__head">
@@ -83,6 +88,7 @@
       <!-- Documentos de verificacion -->
       <section class="perfil__block tarjeta">
         <h3>Documentos de verificación</h3>
+        @if (errorDocumentos()) { <p class="error" role="alert">{{ errorDocumentos() }}</p> }
 
         <ul class="perfil__docs">
           @for (d of documentos(); track d.id) {

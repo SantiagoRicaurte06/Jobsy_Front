@@ -12,6 +12,7 @@ import { IconComponent } from '../../shared/components/icon/icon';
 import { ConfirmacionComponent } from '../../shared/components/confirmacion/confirmacion';
 import { FranjaSemanaComponent } from '../../shared/components/franja-semana/franja-semana';
 import { DIAS_SEMANA, horaLegible } from '../../core/utils/horario';
+import { mensajeDe } from '../../core/utils/errores';
 
 /** Lo que pinta la franja de la semana de un servicio. */
 interface FranjaServicio {
@@ -82,9 +83,8 @@ export class HiringsPage implements OnInit {
     return { dias, inicio: h.horaInicio || null, fin: sumarHoras(h.horaInicio, h.duracionHoras) };
   }
 
-  /** Resena en curso (una a la vez) y las contrataciones ya resenadas en esta visita. */
+  /** Resena en curso (una a la vez). Cuales ya se resenaron lo dice el servidor (yaResenada). */
   readonly resena = signal<{ id: string; calificacion: number; comentario: string } | null>(null);
-  readonly resenadas = signal<string[]>([]);
 
   ngOnInit(): void {
     this.cargar();
@@ -98,15 +98,40 @@ export class HiringsPage implements OnInit {
         this.cargando.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        this.aviso.set(err?.error?.error?.mensaje ?? 'No pudimos cargar tus contrataciones.');
+        this.aviso.set(mensajeDe(err, 'No pudimos cargar tus contrataciones.'));
         this.cargando.set(false);
       },
     });
   }
 
-  /** El MID solo maneja dos estados: se crea activa y al finalizar queda completada. */
+  /** Se crea activa; termina completada (finalizar) o cancelada (con motivo). */
   estadoTexto(estado: string): string {
-    return estado === 'completada' ? 'Completada' : 'En curso';
+    return estado === 'completada' ? 'Completada' : estado === 'cancelada' ? 'Cancelada' : 'En curso';
+  }
+
+  /** Cancelacion en curso (una a la vez), con su motivo. */
+  readonly cancelando = signal<{ id: string; motivo: string } | null>(null);
+
+  cancelar(): void {
+    const c = this.cancelando();
+    if (!c) return;
+    if (c.motivo.trim().length < 5) {
+      this.aviso.set('Escribe el motivo de la cancelación (al menos 5 caracteres).');
+      return;
+    }
+    this.ocupado.set(c.id);
+    this.hirings.cancel(c.id, c.motivo.trim()).subscribe({
+      next: (act) => {
+        this.lista.update((l) => l.map((x) => (x.id === c.id ? { ...x, ...act, titulo: x.titulo, contraparte: x.contraparte } : x)));
+        this.ocupado.set(null);
+        this.cancelando.set(null);
+        this.aviso.set('La contratación quedó cancelada y se avisó a la otra parte.');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.aviso.set(mensajeDe(err, 'No se pudo cancelar la contratación.'));
+        this.ocupado.set(null);
+      },
+    });
   }
 
   readonly horaLegible = horaLegible;
@@ -129,11 +154,11 @@ export class HiringsPage implements OnInit {
       next: (act) => {
         this.lista.update((l) => l.map((x) => (x.id === h.id ? { ...x, ...act, titulo: x.titulo, contraparte: x.contraparte } : x)));
         this.ocupado.set(null);
-        this.aviso.set('Servicio finalizado. Ahora puedes dejar una reseña.');
+        this.aviso.set('Servicio finalizado. Ahora pueden dejar su reseña.');
         this.resena.set({ id: h.id, calificacion: 5, comentario: '' });
       },
       error: (err: HttpErrorResponse) => {
-        this.aviso.set(err?.error?.error?.mensaje ?? 'No se pudo finalizar el servicio.');
+        this.aviso.set(mensajeDe(err, 'No se pudo finalizar el servicio.'));
         this.ocupado.set(null);
       },
     });
@@ -159,13 +184,13 @@ export class HiringsPage implements OnInit {
       .addReview({ sobreUsuarioId: h.contraparteId, postulacionId: h.postulacionId, calificacion: r.calificacion, comentario: r.comentario.trim() })
       .subscribe({
         next: () => {
-          this.resenadas.update((l) => [...l, h.id]);
+          this.lista.update((l) => l.map((x) => (x.id === h.id ? { ...x, yaResenada: true } : x)));
           this.resena.set(null);
           this.ocupado.set(null);
           this.aviso.set(`Gracias. Tu reseña para ${h.contraparte ?? 'esta persona'} quedó publicada.`);
         },
         error: (err: HttpErrorResponse) => {
-          this.aviso.set(err?.error?.error?.mensaje ?? 'No se pudo publicar la reseña.');
+          this.aviso.set(mensajeDe(err, 'No se pudo publicar la reseña.'));
           this.ocupado.set(null);
         },
       });

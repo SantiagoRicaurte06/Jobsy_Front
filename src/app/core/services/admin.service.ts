@@ -22,6 +22,19 @@ export interface SalesPoint {
   ventas: number;
 }
 
+export type PeriodoAnaliticas = '7d' | '30d' | '12m';
+
+/** Admin > Analiticas de un periodo, calculado por el MID en hora de Colombia. */
+export interface Analiticas {
+  periodo: PeriodoAnaliticas;
+  /** variacion: % contra el periodo anterior (puntos si unidad es '%'); null sin base. */
+  metricas: { clave: string; etiqueta: string; valor: number; unidad?: string; variacion: number | null }[];
+  usuariosNuevos: { etiqueta: string; valor: number }[];
+  contrataciones: { etiqueta: string; valor: number }[];
+  ciudades: { nombre: string; usuarios: number; porcentaje: number }[] | null;
+  topEmpleados: { nombre: string; servicios: number; calificacion: number; zona?: string }[] | null;
+}
+
 export interface RefundResult {
   pedidoId: string;
   pagoId?: string;
@@ -84,6 +97,13 @@ export class AdminService {
     return this.api.get<SalesPoint[]>(`${this.path}/admin/ventas`, { ano });
   }
 
+  analiticas(periodo: PeriodoAnaliticas): Observable<Analiticas> {
+    if (environment.useMocks) {
+      return mockResponse<Analiticas>({ periodo, metricas: [], usuariosNuevos: [], contrataciones: [], ciudades: [], topEmpleados: [] });
+    }
+    return this.api.get<Analiticas>(`${this.path}/admin/analiticas`, { periodo });
+  }
+
   topProducts(limit = 4): Observable<Product[]> {
     if (environment.useMocks) return mockResponse(MOCK_PRODUCTS.slice(0, limit));
     return this.api.get<Product[]>(`${this.path}/admin/productos-top`, { limit });
@@ -98,11 +118,22 @@ export class AdminService {
    * Devuelve el dinero de un pedido cobrado (pagado, enviado o entregado) y
    * repone su stock. El servidor rechaza los que no estan cobrados.
    */
+  /** Aprueba (reembolsa) o rechaza la devolucion solicitada de un pedido. */
+  resolveReturn(id: string, aprobar: boolean, motivo: string): Observable<RefundResult> {
+    return this.api.post<RefundResult>(`${this.path}/admin/pedidos/${id}/devolucion`, { aprobar, motivo });
+  }
+
   refundOrder(id: string, motivo: string): Observable<RefundResult> {
     if (environment.useMocks) {
       return mockResponse({ pedidoId: id, monto: 0, estado: 'reembolsado', mensaje: 'Reembolso simulado.', stockRepuesto: true });
     }
     return this.api.post<RefundResult>(`${this.path}/admin/pedidos/${id}/reembolsar`, { motivo });
+  }
+
+  /** Mueve un pedido por el ciclo de envio; el servidor valida la transicion. */
+  setOrderStatus(id: string, estado: 'procesando' | 'enviado' | 'entregado'): Observable<Order> {
+    if (environment.useMocks) return mockResponse({ id, estado } as Order);
+    return this.api.put<Order>(`${this.path}/admin/pedidos/${id}/estado`, { estado });
   }
 
   // ---- Catalogo ----

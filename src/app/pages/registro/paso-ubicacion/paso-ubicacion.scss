@@ -38,19 +38,6 @@
     img { width: 100%; height: 100%; object-fit: cover; }
   }
 
-  // ---- Slider de distancia ----
-  &__range {
-    width: 100%;
-    accent-color: v.$color-primary;
-  }
-
-  &__range-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: v.$font-size-xs;
-    color: v.$color-text-muted;
-  }
-
   &__actions {
     display: flex;
     justify-content: space-between;

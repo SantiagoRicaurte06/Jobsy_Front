@@ -85,7 +85,7 @@ export class AuthService {
 
     if (environment.useMocks) {
       // Guarda el registro completo (todo lo que rellenó el formulario).
-      this.guardarUsuario({ ...draft, rol, id: user.id, fechaRegistro: user.fechaRegistro, verificado: false });
+      this.guardarUsuario({ ...draft, password: '', rol, id: user.id, fechaRegistro: user.fechaRegistro, verificado: false });
       return mockResponse(user);
     }
 
@@ -100,7 +100,8 @@ export class AuthService {
     const opcionales: Partial<RegisterRequest> = {
       nacionalidad: draft.nacionalidad, genero: draft.genero, fechaNacimiento: draft.fechaNacimiento,
       documento: draft.documento, ciudad: draft.ciudad, barrio: draft.barrio,
-      distanciaKm: draft.distanciaKm, experiencia: draft.experiencia,
+      experiencia: draft.experiencia,
+      aniosExperiencia: draft.aniosExperiencia ?? undefined,
       modalidades: draft.modalidades, especialidades: draft.especialidades,
     };
     for (const [clave, valor] of Object.entries(opcionales)) {
@@ -133,12 +134,22 @@ export class AuthService {
     return this.api.post<void>(`${environment.endpoints.usuarios}/restablecer`, { token, password });
   }
 
-  logout(): void {
+  /**
+   * Cierra la sesion. Con `revocar`, el servidor invalida el token en todos
+   * los equipos (un token copiado deja de servir); si falla, igual se sale aqui.
+   */
+  logout(revocar = true): void {
+    const token = this.token;
+    if (revocar && token && !environment.useMocks) {
+      this.api.post<void>(`${environment.endpoints.usuarios}/logout`, {}, { Authorization: `Bearer ${token}` })
+        .subscribe({ error: () => {} });
+    }
     this.storage.remove(StorageKeys.session);
     // Datos personales recordados para el checkout: en un equipo compartido
     // no deben quedarle al siguiente.
     try {
       localStorage.removeItem('jobsy.entrega');
+      sessionStorage.removeItem('jobsy.registro'); // borrador del registro (CLAVE_BORRADOR)
     } catch {
       // Sin almacenamiento no hay nada que borrar.
     }

@@ -3,7 +3,7 @@ import { DatePipe, LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService, JobService } from '../../../core/services';
 import { Job, MODALIDAD_TEXTO, TAMANO_TEXTO } from '../../../core/models';
-import { CopPipe } from '../../../shared/pipes';
+import { CopPipe, UnidadPipe } from '../../../shared/pipes';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -13,7 +13,7 @@ import { FranjaSemanaComponent } from '../../../shared/components/franja-semana/
   selector: 'jobsy-job-detail',
   standalone: true,
   imports: [
-    DatePipe, LowerCasePipe, IconComponent, RouterLink, CopPipe,
+    DatePipe, LowerCasePipe, IconComponent, RouterLink, CopPipe, UnidadPipe,
     LoadingSpinnerComponent, EmptyStateComponent, FranjaSemanaComponent,
   ],
   templateUrl: './detalle-empleo.html',

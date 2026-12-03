@@ -33,6 +33,17 @@ export interface UserSettings {
  * solo encendia un indicador verde, y el formulario de contrasena validaba
  * pero no cambiaba nada.
  */
+export interface ResumenBaja {
+  contratacionesActivas: number;
+  pedidosEnCurso: number;
+  ofertasAbiertas: number;
+  postulacionesAbiertas: number;
+  saldo: number;
+  suscripcionActiva: boolean;
+  bloqueos: string[];
+  puedeDarseDeBaja: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
   private api = inject(ApiService);
@@ -58,6 +69,11 @@ export class SettingsService {
    * resenas de otras personas cuelgan de ella. Deja de poder entrar y de
    * aparecer en los listados.
    */
+  /** Lo que la baja afecta y lo que la impide (contrataciones activas, pedidos en curso). */
+  resumenBaja(): Observable<ResumenBaja> {
+    return this.api.get<ResumenBaja>(`${this.path}/baja/resumen`);
+  }
+
   deleteAccount(password: string): Observable<void> {
     return this.api.post<void>(`${this.path}/baja`, { password });
   }

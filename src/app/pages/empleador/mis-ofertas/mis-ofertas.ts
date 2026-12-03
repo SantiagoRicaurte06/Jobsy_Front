@@ -1,4 +1,5 @@
 import { refrescarMientrasVisible } from '../../../core/utils/refresco';
+import { mensajeDe } from '../../../core/utils/errores';
 import { Component, computed, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApplicationService, HiringService, JobService } from '../../../core/services';
 import { OfferStatus, OwnJob, ReceivedApplication } from '../../../core/models';
-import { CopPipe } from '../../../shared/pipes';
+import { CopPipe, UnidadPipe } from '../../../shared/pipes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -40,7 +41,7 @@ interface FormContrato {
 @Component({
   selector: 'jobsy-my-offers',
   standalone: true,
-  imports: [RouterLink, FormsModule, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
+  imports: [RouterLink, FormsModule, DatePipe, CopPipe, UnidadPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-ofertas.html',
   styleUrl: './mis-ofertas.scss',
 })
@@ -106,7 +107,7 @@ export class MyOffersPage implements OnInit {
   }
 
   private mensaje(err: HttpErrorResponse, porDefecto: string): string {
-    return err?.error?.error?.mensaje ?? porDefecto;
+    return mensajeDe(err, porDefecto);
   }
 
   private reemplazar(o: OwnJob): void {

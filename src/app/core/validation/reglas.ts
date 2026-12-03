@@ -7,15 +7,17 @@
  *
  * Cada funcion devuelve el mensaje de error, o null si el valor es valido.
  */
+import { WorkModality, esMensual } from '../models';
 
 export const LIMITES = {
   tarifaMin: 5000,
   tarifaMax: 200000,
+  salarioMin: 500000,
+  salarioMax: 10000000,
   horasMin: 1,
   horasMax: 12,
   edadMin: 18,
   edadMax: 80,
-  distanciaMax: 100,
 } as const;
 
 /** Dias que admite un horario, en el orden de la semana. */
@@ -61,6 +63,10 @@ export function rango(etiqueta: string, valor: number | null | undefined, min: n
 
 export const tarifa = (valor: number | null | undefined) =>
   rango('La tarifa por hora', valor, LIMITES.tarifaMin, LIMITES.tarifaMax);
+
+/** Pago de una oferta: salario mensual en jornada completa, tarifa por hora en el resto. */
+export const pago = (valor: number | null | undefined, modalidad: WorkModality | null | undefined) =>
+  esMensual(modalidad) ? rango('El salario mensual', valor, LIMITES.salarioMin, LIMITES.salarioMax) : tarifa(valor);
 
 export function direccion(valor: string | null | undefined): string | null {
   const err = texto('La dirección', valor, 6, 120);
@@ -209,3 +215,50 @@ export const CIUDADES = [
   'Envigado', 'Itagüí', 'Bello', 'Sabaneta', 'Soacha', 'Chía', 'Zipaquirá', 'Soledad', 'Floridablanca',
   'Girón', 'Piedecuesta', 'Palmira', 'Jamundí', 'Dosquebradas', 'Sogamoso', 'Duitama',
 ] as const;
+
+/**
+ * Reglas de las franjas de disponibilidad, las mismas del MID (MID#59): por
+ * dia una de manana (antes de las 12), una de tarde y una de noche (desde las
+ * 18), sin solaparse, de al menos una hora y sin pasar de medianoche.
+ * Devuelve los errores con la ruta del MID: { 'franjas[1].horaInicio': '...' }.
+ */
+export const MAX_FRANJAS_DIA = 3;
+const turnoDe = (h: string) => (h < '12:00' ? 1 : h < '18:00' ? 2 : 3);
+const aMin = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3, 5);
+
+export function franjas(lista: { dia: string; horaInicio: string; horaFin: string }[]): Record<string, string> {
+  const e: Record<string, string> = {};
+  lista.forEach((f, i) => {
+    const k = `franjas[${i}].`;
+    if (!f.horaInicio) e[k + 'horaInicio'] = 'Indica la hora de inicio.';
+    else if (!f.horaFin) e[k + 'horaFin'] = 'Indica la hora de fin.';
+    else if (f.horaFin <= f.horaInicio) e[k + 'horaFin'] = 'La hora de fin debe ser posterior a la de inicio (sin pasar de medianoche).';
+    else if (aMin(f.horaFin) - aMin(f.horaInicio) < 60) e[k + 'horaFin'] = 'Cada franja debe durar al menos una hora.';
+    else {
+      for (let j = 0; j < i; j++) {
+        const a = lista[j];
+        if (a.dia !== f.dia || !a.horaInicio || !a.horaFin) continue;
+        if (turnoDe(a.horaInicio) === turnoDe(f.horaInicio)) {
+          e[k + 'horaInicio'] = 'Ya tienes una franja en ese turno (mañana, tarde o noche) este día.';
+          break;
+        }
+        if (a.horaInicio < f.horaFin && f.horaInicio < a.horaFin) {
+          e[k + 'horaInicio'] = `Se cruza con ${a.horaInicio}–${a.horaFin}.`;
+          break;
+        }
+      }
+    }
+  });
+  return e;
+}
+
+/** Siguiente franja libre del dia (una por turno sin cruces), o null si ya no cabe otra. */
+export function franjaLibre(delDia: { horaInicio: string; horaFin: string }[]): { horaInicio: string; horaFin: string } | null {
+  const propuestas = [
+    { horaInicio: '08:00', horaFin: '12:00' },
+    { horaInicio: '13:00', horaFin: '17:00' },
+    { horaInicio: '18:00', horaFin: '21:00' },
+  ];
+  return propuestas.find((p) => delDia.every((f) =>
+    turnoDe(f.horaInicio) !== turnoDe(p.horaInicio) && !(f.horaInicio < p.horaFin && p.horaInicio < f.horaFin))) ?? null;
+}

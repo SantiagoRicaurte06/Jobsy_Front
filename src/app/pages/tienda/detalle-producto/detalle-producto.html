@@ -65,7 +65,7 @@
 
         <ul class="hechos_detalle_producto">
           <li><jobsy-icon name="truck" /> Envío fijo de {{ envio | cop }} por pedido</li>
-          <li><jobsy-icon name="credit-card" /> PSE, tarjeta, Nequi, Daviplata o saldo Jobsy</li>
+          <li><jobsy-icon name="credit-card" /> PSE, tarjeta o saldo Jobsy</li>
           <li><jobsy-icon name="package" /> Referencia {{ p.sku }}</li>
         </ul>
       </div>
@@ -120,6 +120,13 @@
         <div class="detalle-producto__alert detalle-producto__alert--success">
           <span><jobsy-icon name="check" /></span>
           <p>{{ mensajeExito() }}</p>
+        </div>
+      }
+
+      @if (noPuedeResenar()) {
+        <div class="detalle-producto__alert detalle-producto__alert--error" role="status">
+          <span><jobsy-icon name="triangle-alert" /></span>
+          <p>{{ noPuedeResenar() }}</p>
         </div>
       }
 

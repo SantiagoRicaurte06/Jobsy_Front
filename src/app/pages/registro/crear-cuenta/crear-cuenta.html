@@ -9,30 +9,33 @@
     <div class="fila_crear_cuenta">
       <div class="grupo_campo">
         <label class="etiqueta" for="nombre">Nombre</label>
-        <input id="nombre" type="text" class="campo" placeholder="Santiago" maxlength="60" autocomplete="given-name"
+        <input [attr.aria-invalid]="!!errores()['nombre']" [attr.aria-describedby]="errores()['nombre'] ? 'e-nombre' : null" id="nombre" type="text" class="campo" placeholder="Santiago" maxlength="60" autocomplete="given-name"
           [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" name="nombre" />
+        @if (errores()['nombre']; as e) { <p class="error" id="e-nombre">{{ e }}</p> }
       </div>
 
       <div class="grupo_campo">
         <label class="etiqueta" for="apellido">Apellido</label>
-        <input id="apellido" type="text" class="campo" placeholder="Ricaurte" maxlength="60" autocomplete="family-name"
+        <input [attr.aria-invalid]="!!errores()['apellido']" [attr.aria-describedby]="errores()['apellido'] ? 'e-apellido' : null" id="apellido" type="text" class="campo" placeholder="Ricaurte" maxlength="60" autocomplete="family-name"
           [ngModel]="apellido()" (ngModelChange)="apellido.set($event)" name="apellido" />
+        @if (errores()['apellido']; as e) { <p class="error" id="e-apellido">{{ e }}</p> }
       </div>
     </div>
 
     <div class="grupo_campo">
       <label class="etiqueta" for="email">Correo electrónico</label>
-      <input id="email" type="email" class="campo" placeholder="tucorreo@ejemplo.com"
+      <input [attr.aria-invalid]="!!errores()['email']" [attr.aria-describedby]="errores()['email'] ? 'e-email' : null" id="email" type="email" class="campo" placeholder="tucorreo@ejemplo.com"
         autocomplete="email" maxlength="150"
         [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" />
+      @if (errores()['email']; as e) { <p class="error" id="e-email">{{ e }}</p> }
     </div>
 
     <div class="grupo_campo">
       <label class="etiqueta" for="password">Contraseña</label>
-      <input id="password" maxlength="72" type="password" class="campo" placeholder="Mínimo 8 caracteres"
+      <input [attr.aria-invalid]="!!errores()['password']" [attr.aria-describedby]="errores()['password'] ? 'e-password requisitos_password' : 'requisitos_password'" id="password" maxlength="72" type="password" class="campo" placeholder="Mínimo 8 caracteres"
         autocomplete="new-password"
-        [ngModel]="password()" (ngModelChange)="password.set($event)" name="password"
-        aria-describedby="requisitos_password" />
+        [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" />
+      @if (errores()['password']; as e) { <p class="error" id="e-password">{{ e }}</p> }
       <ul id="requisitos_password" class="requisitos" aria-live="polite">
         @for (r of requisitos(); track r.texto) {
           <li [class.cumple]="r.ok">{{ r.texto }}<span class="oculto">{{ r.ok ? ': cumplido' : ': pendiente' }}</span></li>
@@ -42,13 +45,14 @@
 
     <div class="grupo_campo">
       <label class="etiqueta" for="confirm">Confirmar contraseña</label>
-      <input id="confirm" maxlength="72" type="password" class="campo" placeholder="Repite tu contraseña"
+      <input [attr.aria-invalid]="!!errores()['confirm']" [attr.aria-describedby]="errores()['confirm'] ? 'e-confirm' : null" id="confirm" maxlength="72" type="password" class="campo" placeholder="Repite tu contraseña"
         autocomplete="new-password"
         [ngModel]="confirm()" (ngModelChange)="confirm.set($event)" name="confirm" />
+      @if (errores()['confirm']; as e) { <p class="error" id="e-confirm">{{ e }}</p> }
     </div>
 
     <label class="casilla terminos_crear_cuenta">
-      <input type="checkbox" [ngModel]="aceptaTerminos()" (ngModelChange)="aceptaTerminos.set($event)" name="aceptaTerminos" />
+      <input id="aceptaTerminos" type="checkbox" [ngModel]="aceptaTerminos()" (ngModelChange)="aceptaTerminos.set($event)" name="aceptaTerminos" />
       <span>Leí y acepto los <a routerLink="/legal/terminos" target="_blank">Términos y condiciones</a>.</span>
     </label>
 
@@ -59,6 +63,8 @@
       <a routerLink="/legal/privacidad" target="_blank">Política de tratamiento de datos</a>. Conozco mis derechos a
       conocer, actualizar, rectificar y suprimir mis datos y revocar esta autorización en {{ correoDatos }}.</span>
     </label>
+
+    @if (errores()['aceptaciones']; as e) { <p class="error" id="e-aceptaciones">{{ e }}</p> }
 
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>

@@ -8,6 +8,7 @@ import { ReportService } from '../../../core/services';
 import { Report, ReportMessage, ReportStatus } from '../../../core/models';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Cada cuanto se relee el hilo abierto; la lista se relee cada 3 vueltas. */
 const REFRESCO_MS = 5000;
@@ -225,7 +226,7 @@ export class ReportCenterPage implements OnInit {
         },
         error: (e: HttpErrorResponse) => {
           this.enviando.set(false);
-          this.error.set(e.error?.error?.mensaje ?? 'No pudimos enviar tu reporte.');
+          this.error.set(mensajeDe(e, 'No pudimos enviar tu reporte.'));
         },
       });
   }
@@ -260,7 +261,7 @@ export class ReportCenterPage implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.enviandoMensaje.set(false);
-        this.errorChat.set(e.error?.error?.mensaje ?? 'No pudimos enviar tu mensaje.');
+        this.errorChat.set(mensajeDe(e, 'No pudimos enviar tu mensaje.'));
       },
     });
   }

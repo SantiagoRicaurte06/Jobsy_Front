@@ -102,7 +102,7 @@
 <div class="contenedor cuerpo_empleos">
   <div class="barra_resultados_empleos">
     <p class="conteo_empleos" aria-live="polite">
-      @if (!cargando()) { {{ textoTotal() }}@if (semana()) { <span class="orden_empleos"> · la que más paga primero</span> } }
+      @if (!cargando()) { {{ textoTotal() }} }
     </p>
 
     @if (fichas().length) {
@@ -123,6 +123,11 @@
 
   @if (cargando()) {
     <jobsy-loading-spinner label="Buscando ofertas…" />
+  } @else if (errorBusqueda()) {
+    <div class="tarjeta" role="alert">
+      <p class="error">{{ errorBusqueda() }}</p>
+      <button type="button" class="boton_simple boton_chico" (click)="recargar()">Reintentar</button>
+    </div>
   } @else if (jobs().length === 0) {
     <jobsy-empty-state
       icon="search"

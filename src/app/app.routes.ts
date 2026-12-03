@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, perfilCompletoGuard, roleGuard } from './core/guards';
+import { authGuard, cambiosPendientesGuard, guestGuard, pasoRegistroGuard, perfilCompletoGuard, roleGuard } from './core/guards';
 
 /**
  * Rutas de Jobsy, agrupadas por layout.
@@ -99,6 +99,13 @@ export const routes: Routes = [
         title: 'Mi carrito — Jobsy',
       },
       {
+        // Portal del PSE simulado (MID#32): aprobar o rechazar un pago de prueba.
+        path: 'tienda/banco-demo',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/tienda/banco-demo/banco-demo').then((m) => m.BancoDemoPage),
+        title: 'Banco de pruebas — Jobsy',
+      },
+      {
         path: 'tienda/checkout',
         canActivate: [authGuard],
         loadComponent: () =>
@@ -114,13 +121,6 @@ export const routes: Routes = [
             path: 'tarjeta',
             loadComponent: () =>
               import('./pages/tienda/pago/tarjeta/tarjeta').then((m) => m.CardPage),
-          },
-          {
-            path: 'billetera',
-            loadComponent: () =>
-              import('./pages/tienda/pago/billetera/billetera').then(
-                (m) => m.DigitalWalletPage,
-              ),
           },
           {
             path: 'saldo',
@@ -270,12 +270,14 @@ export const routes: Routes = [
         path: 'paso-2',
         loadComponent: () =>
           import('./pages/registro/paso-trabajo/paso-trabajo').then((m) => m.StepWorkPage),
+        canActivate: [pasoRegistroGuard(2)],
         title: 'Paso 2: modalidad de trabajo — Jobsy',
       },
       {
         path: 'paso-3',
         loadComponent: () =>
           import('./pages/registro/paso-ubicacion/paso-ubicacion').then((m) => m.StepLocationPage),
+        canActivate: [pasoRegistroGuard(3)],
         title: 'Paso 3: ubicación y foto — Jobsy',
       },
       {
@@ -337,6 +339,7 @@ export const routes: Routes = [
         path: 'perfil/editar',
         loadComponent: () =>
           import('./pages/perfil/editar-perfil/editar-perfil').then((m) => m.EditProfilePage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Editar perfil — Jobsy',
       },
       {
@@ -349,6 +352,7 @@ export const routes: Routes = [
       {
         path: 'hoja-de-vida',
         loadComponent: () => import('./pages/hoja-vida/hoja-vida/hoja-vida').then((m) => m.ResumePage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Hoja de vida — Jobsy',
       },
 
@@ -377,6 +381,7 @@ export const routes: Routes = [
         canActivate: [roleGuard(['empleado'])],
         loadComponent: () =>
           import('./pages/perfil/disponibilidad/disponibilidad').then((m) => m.AvailabilityPage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Mi disponibilidad — Jobsy',
       },
       {
@@ -417,6 +422,7 @@ export const routes: Routes = [
         path: 'configuracion',
         loadComponent: () =>
           import('./pages/configuracion/configuracion/configuracion').then((m) => m.SettingsPage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Configuración — Jobsy',
       },
     ],

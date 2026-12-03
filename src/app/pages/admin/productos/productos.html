@@ -71,7 +71,7 @@
                 <td class="precio">{{ p.precio | cop }}</td>
 
                 <td>
-                  <span [class.admin-productos__low]="p.stock <= 5">{{ p.stock }} u.</span>
+                  <span [class.admin-productos__low]="nivelStock(p.stock) !== 'ok'">{{ p.stock }} u.</span>
                   <button type="button" class="admin-productos__mini" (click)="reponer(p)"
                     title="Sumar 20 unidades">+20</button>
                 </td>
@@ -142,11 +142,14 @@
           [ngModel]="form().precio" (ngModelChange)="set('precio', +$event)" name="f-precio" />
       </div>
 
-      <div class="grupo_campo">
-        <label class="etiqueta" for="f-stock">Stock</label>
-        <input id="f-stock" type="number" min="0" class="campo"
-          [ngModel]="form().stock" (ngModelChange)="set('stock', +$event)" name="f-stock" />
-      </div>
+      <!-- Stock solo al crear: despues se ajusta en Inventario (Jobsy_Front#103). -->
+      @if (!editando()) {
+        <div class="grupo_campo">
+          <label class="etiqueta" for="f-stock">Stock inicial</label>
+          <input id="f-stock" type="number" min="0" class="campo"
+            [ngModel]="form().stock" (ngModelChange)="set('stock', +$event)" name="f-stock" />
+        </div>
+      }
     </div>
 
     <div class="grupo_campo">

@@ -60,7 +60,7 @@
             <div class="info_oferta">
               <h2>{{ o.titulo }}</h2>
               <p class="texto_mini texto_gris">{{ o.direccion }}, {{ o.ciudad }}</p>
-              <p class="tarifa_mis_ofertas">{{ o.precioHora | cop }} <span>/ hora</span></p>
+              <p class="tarifa_mis_ofertas">{{ o.precioHora | cop }} <span>/ {{ o.modalidad | unidad }}</span></p>
               <p class="texto_mini texto_gris">Publicada el {{ o.fechaPublicacion | date: 'longDate' }}</p>
             </div>
 

@@ -12,7 +12,14 @@ export class EmployeeService {
   private api = inject(ApiService);
   private path = environment.endpoints.usuarios;
 
-  list(busqueda = '', page = 1, pageSize = 6): Observable<Paginated<Employee>> {
+  /** Catalogo de oficios (especialidades) para los filtros. */
+  oficios(): Observable<string[]> {
+    if (environment.useMocks) return mockResponse(['Cocina', 'Limpieza profunda', 'Planchado']);
+    return this.api.get<string[]>(`${environment.endpoints.usuarios}/especialidades`);
+  }
+
+  /** filtros se aplican en el MID antes de paginar: oficio, dias (lun,mar) y horas por dia. */
+  list(busqueda = '', page = 1, pageSize = 6, filtros: { oficio?: string | null; dias?: string | null; horas?: number | null } = {}): Observable<Paginated<Employee>> {
     if (environment.useMocks) {
       const q = busqueda.toLowerCase();
       const items = q
@@ -20,7 +27,9 @@ export class EmployeeService {
         : [...MOCK_EMPLOYEES];
       return mockResponse(paginate(items, page, pageSize));
     }
-    return this.api.get<Paginated<Employee>>(`${this.path}/empleados`, { busqueda, page, pageSize });
+    return this.api.get<Paginated<Employee>>(`${this.path}/empleados`, {
+      busqueda, page, pageSize, oficio: filtros.oficio ?? null, dias: filtros.dias ?? null, horas: filtros.horas ?? null,
+    } as never);
   }
 
   getById(id: string): Observable<Employee | undefined> {

@@ -53,9 +53,9 @@ export interface RegisterRequest {
   documento?: string;
   ciudad?: string;
   barrio?: string;
-  distanciaKm?: number;
   modalidades?: WorkModality[];
   experiencia?: string;
+  aniosExperiencia?: number;
   especialidades?: string[];
   /** Documentos que acepto con las casillas del registro (quedan en la bitacora). */
   aceptaciones: { documento: string; version: string }[];
