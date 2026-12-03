@@ -53,14 +53,13 @@ export class UploadPhotoPage {
   subir(): void {
     const file = this.archivo();
     if (!file) return;
-    if (!this.autorizaImagen()) {
-      this.error.set('Marca la autorización de uso de imagen para guardar la foto.');
-      return;
-    }
-
     this.subiendo.set(true);
-    // La aceptacion queda en la bitacora antes de subir; si falla, no se sube.
-    this.legal.aceptar(aceptaciones('uso_imagen')).pipe(switchMap(() => this.profileService.uploadPhoto(file))).subscribe({
+    // La casilla es opcional (Front#79 AC-07); si se marca, la aceptacion
+    // queda en la bitacora antes de subir y, si falla, no se sube.
+    const subir$ = this.autorizaImagen()
+      ? this.legal.aceptar(aceptaciones('uso_imagen')).pipe(switchMap(() => this.profileService.uploadPhoto(file)))
+      : this.profileService.uploadPhoto(file);
+    subir$.subscribe({
       next: () => this.router.navigate(['/app/perfil']),
       // Sin esto el boton se quedaba en "subiendo" si el servidor rechazaba la foto.
       error: (err: HttpErrorResponse) => {
