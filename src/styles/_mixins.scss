@@ -371,3 +371,9 @@
   white-space: nowrap;
   border: 0;
 }
+
+// Fila desplazable en horizontal: el borde derecho se desvanece para indicar que hay más.
+@mixin indicador-desplazamiento {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  padding-inline-end: 2rem;
+}

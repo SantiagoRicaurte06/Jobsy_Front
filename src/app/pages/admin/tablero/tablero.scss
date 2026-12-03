@@ -39,6 +39,7 @@
 
   &__actions {
     display: flex;
+    flex-wrap: wrap;
     gap: v.$space-2;
   }
 
@@ -237,6 +238,7 @@
   &__orders {
     li {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: v.$space-3;
       padding-block: v.$space-3;
@@ -254,7 +256,7 @@
   }
 
   &__order-info {
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
 
     strong {
@@ -265,7 +267,12 @@
   }
 
   &__order-right {
-    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: v.$space-1 v.$space-2;
+    margin-left: auto;
     text-align: right;
 
     strong { display: block; font-size: v.$font-size-xs; }

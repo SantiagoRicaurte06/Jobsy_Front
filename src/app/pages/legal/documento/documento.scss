@@ -9,7 +9,7 @@
   padding-bottom: v.$space-9;
 
   @include m.until(v.$bp-lg) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: v.$space-5;
   }
 }
@@ -37,6 +37,7 @@
     border-radius: v.$radius-sm;
     font-size: v.$font-size-sm;
     line-height: 1.4;
+    overflow-wrap: anywhere;
     color: v.$color-text-muted;
     text-decoration: none;
     transition: background v.$transition-fast, color v.$transition-fast;

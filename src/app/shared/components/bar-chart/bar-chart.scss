@@ -13,15 +13,16 @@
 .area_grafico {
   display: flex;
   align-items: flex-end;
-  gap: v.$space-2;
+  gap: clamp(2px, 1vw, #{v.$space-2});
   height: 200px;
-  padding: v.$space-4;
+  padding: clamp(#{v.$space-2}, 3vw, #{v.$space-4});
   background: v.$color-surface-muted-light;
   border-radius: v.$radius-md;
 }
 
 .columna_grafico {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
