@@ -79,10 +79,10 @@ export class StepLocationPage {
     });
 
     // La cuenta ya existe (se creo al elegir el rol): aqui solo se completa el perfil.
-    const { nacionalidad, genero, fechaNacimiento, documento, modalidades, experiencia,
+    const { nacionalidad, genero, fechaNacimiento, documento, modalidades, experiencia, aniosExperiencia,
       especialidades, ciudad, barrio, distanciaKm } = this.registration.draft();
     const datos = { nacionalidad, genero, fechaNacimiento, documento, ciudad, barrio, distanciaKm,
-      ...(this.rol() === 'empleado' ? { modalidades, experiencia, especialidades } : {}) };
+      ...(this.rol() === 'empleado' ? { modalidades, experiencia, especialidades, ...(aniosExperiencia != null ? { aniosExperiencia } : {}) } : {}) };
     const foto = environment.useMocks ? null : this.foto;
     this.cargando.set(true);
 

@@ -24,6 +24,7 @@ export class StepWorkPage {
   readonly modalidades = signal<WorkModality[]>(this.registration.draft().modalidades);
   readonly especialidades = signal<string[]>(this.registration.draft().especialidades);
   readonly experiencia = signal(this.registration.draft().experiencia);
+  readonly aniosExperiencia = signal<number | null>(this.registration.draft().aniosExperiencia ?? null);
   readonly error = signal('');
 
   readonly opcionesModalidad: { value: WorkModality; icon: string; label: string; text: string }[] = [
@@ -58,6 +59,11 @@ export class StepWorkPage {
       this.error.set('Elige al menos una modalidad de trabajo.');
       return;
     }
+    const anios = this.aniosExperiencia();
+    if (anios == null || anios < 0 || anios > 60 || !Number.isInteger(anios)) {
+      this.error.set('Indica tus años de experiencia (de 0 a 60).');
+      return;
+    }
     const invalido = R.texto('La experiencia', this.experiencia(), 0, 1000);
     if (invalido) {
       this.error.set(invalido);
@@ -68,6 +74,7 @@ export class StepWorkPage {
       modalidades: this.modalidades(),
       especialidades: this.especialidades(),
       experiencia: this.experiencia(),
+      aniosExperiencia: anios,
     });
     this.router.navigate(['/registro/paso-3'])
   }

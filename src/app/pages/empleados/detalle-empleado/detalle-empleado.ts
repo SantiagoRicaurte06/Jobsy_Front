@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { EmployeeService, AuthService } from '../../../core/services';
-import { Employee, EmployeeReview } from '../../../core/models';
+import { Employee, EmployeeReview, MODALIDAD_TEXTO } from '../../../core/models';
 import { ScheduleSlot } from '../../../core/services';
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -21,6 +21,7 @@ import { CopPipe } from '../../../shared/pipes';
   styleUrl: './detalle-empleado.scss',
 })
 export class EmployeeDetailPage implements OnInit {
+  readonly modalidadTexto = MODALIDAD_TEXTO;
   private employeeService = inject(EmployeeService);
   private auth = inject(AuthService);
   private router = inject(Router);

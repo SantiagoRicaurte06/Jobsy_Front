@@ -43,6 +43,14 @@
           <p class="texto_detalle_empleado">{{ e.descripcion }}</p>
         </section>
 
+        @if (e.modalidades?.length) {
+          <section>
+            <h2>Modalidades</h2>
+            <p class="texto_detalle_empleado">
+              @for (m of e.modalidades; track m; let ultimo = $last) { {{ modalidadTexto[m] }}@if (!ultimo) {, } }
+            </p>
+          </section>
+        }
         @if (e.experiencia) {
           <section class="seccion_detalle_empleado">
             <h2>Experiencia</h2>

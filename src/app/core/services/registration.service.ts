@@ -17,6 +17,8 @@ export interface RegistrationDraft {
   // Paso 2 — trabajo
   modalidades: WorkModality[];
   experiencia: string;
+  /** Años de experiencia (0-60), aparte del texto libre. */
+  aniosExperiencia: number | null;
   especialidades: string[];
   // Paso 3 — ubicacion
   ciudad: string;
@@ -38,7 +40,7 @@ export interface UsuarioRegistrado extends RegistrationDraft {
 const EMPTY: RegistrationDraft = {
   nombre: '', apellido: '', email: '', password: '', rol: null,
   nacionalidad: '', genero: '', fechaNacimiento: '', documento: '',
-  modalidades: [], experiencia: '', especialidades: [],
+  modalidades: [], experiencia: '', aniosExperiencia: null, especialidades: [],
   ciudad: '', barrio: '', distanciaKm: 5, fotoUrl: '',
 };
 

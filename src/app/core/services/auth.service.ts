@@ -101,6 +101,7 @@ export class AuthService {
       nacionalidad: draft.nacionalidad, genero: draft.genero, fechaNacimiento: draft.fechaNacimiento,
       documento: draft.documento, ciudad: draft.ciudad, barrio: draft.barrio,
       distanciaKm: draft.distanciaKm, experiencia: draft.experiencia,
+      aniosExperiencia: draft.aniosExperiencia ?? undefined,
       modalidades: draft.modalidades, especialidades: draft.especialidades,
     };
     for (const [clave, valor] of Object.entries(opcionales)) {

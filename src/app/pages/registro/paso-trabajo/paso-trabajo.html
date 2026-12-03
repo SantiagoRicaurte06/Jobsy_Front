@@ -52,6 +52,13 @@
     <!--EXPERIENCIA-->
 
     <div class="grupo_campo">
+      <label class="etiqueta" for="anios">Años de experiencia</label>
+      <input id="anios" type="number" class="campo" min="0" max="60" step="1" inputmode="numeric" required
+        [ngModel]="aniosExperiencia()" (ngModelChange)="aniosExperiencia.set($event === '' || $event == null ? null : +$event)" name="anios" />
+      <p class="ayuda">Cuenta solo el trabajo en hogares. Si estás empezando, escribe 0.</p>
+    </div>
+
+    <div class="grupo_campo">
       <label class="etiqueta" for="experiencia">Cuéntanos tu experiencia</label>
       <textarea id="experiencia" class="area_texto" maxlength="1000"
       placeholder="Ej: 6 años de experiencia en hogares de Yopal, con énfasis en limpieza profunda y cocina"

@@ -1,4 +1,5 @@
 /** Usuarios_Api — perfil de empleado */
+import { WorkModality } from './job.model';
 export interface Employee {
   id: string;
   /** Id de la cuenta en Core; `id` es el del perfil de empleado. */
@@ -15,6 +16,9 @@ export interface Employee {
   disponible: boolean;
   /** Lo que cobra por hora. Ausente si todavia no tiene perfil. */
   tarifaHora?: number;
+  /** Todas las modalidades en que trabaja y sus años de experiencia. */
+  modalidades?: WorkModality[];
+  aniosExperiencia?: number;
 }
 
 /** Resena que un usuario deja en el perfil de un empleado. */
