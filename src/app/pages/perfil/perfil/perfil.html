@@ -93,12 +93,12 @@
         <ul class="perfil__docs">
           @for (d of documentos(); track d.id) {
             <li>
-              <a [href]="d.archivoUrl" target="_blank" rel="noopener">{{ nombreTipo(d.tipo) }}</a>
+              <button type="button" class="perfil__doc-ver" (click)="verDocumento(d)">{{ nombreTipo(d.tipo) }}</button>
               <span [class]="d.estado === 'verificado' ? 'pildora_exito' : d.estado === 'rechazado' ? 'pildora_error' : 'pildora_aviso'">
-                {{ d.estado }}
+                {{ estadoDocumento(d.estado) }}
               </span>
-              @if (d.notas) {
-                <small>{{ d.notas }}</small>
+              @if (d.estado === 'rechazado' && d.notas) {
+                <small>Motivo: {{ d.notas }}. Puedes subir uno nuevo.</small>
               }
             </li>
           } @empty {

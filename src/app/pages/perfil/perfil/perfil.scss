@@ -145,6 +145,16 @@
   }
 
   // ---- Documentos ----
+  &__doc-ver {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: v.$color-primary;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   &__docs {
     display: flex;
     flex-direction: column;

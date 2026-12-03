@@ -49,6 +49,7 @@ export class AdminLayoutComponent {
       title: 'Soporte',
       items: [
         { path: '/admin/reportes', label: 'Reportes', icon: 'flag', badge: this.reportService.reportesAbiertos() || null },
+        { path: '/admin/documentos', label: 'Documentos', icon: 'file-text', badge: null },
         { path: '/admin/auditoria', label: 'Auditoría', icon: 'shield', badge: null },
       ],
     },

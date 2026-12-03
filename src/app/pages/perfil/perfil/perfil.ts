@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EmployeeService, ProfileService } from '../../../core/services';
+import { DocumentosService, EmployeeService, ProfileService } from '../../../core/services';
 import { Employee, User, UserDocument, UserDocumentType } from '../../../core/models';
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -20,6 +20,7 @@ import { mensajeDe } from '../../../core/utils/errores';
 })
 export class ProfilePage implements OnInit {
   private profileService = inject(ProfileService);
+  private documentosService = inject(DocumentosService);
   private employeeService = inject(EmployeeService);
 
   readonly user = signal<User | undefined>(undefined);
@@ -57,10 +58,23 @@ export class ProfilePage implements OnInit {
         this.cargando.set(false);
       },
     });
+    this.cargarDocumentos();
+  }
+
+  cargarDocumentos(): void {
     this.profileService.documents().subscribe({
       next: (d) => this.documentos.set(d),
       error: (e) => this.errorDocumentos.set(mensajeDe(e, 'No pudimos cargar tus documentos.')),
     });
+  }
+
+  /** Los documentos solo se sirven con sesion (MID#36): se abren como blob. */
+  verDocumento(d: UserDocument): void {
+    this.documentosService.abrir(d.archivoUrl);
+  }
+
+  estadoDocumento(e: UserDocument['estado']): string {
+    return e === 'verificado' ? 'Aprobado' : e === 'rechazado' ? 'Rechazado' : 'En revisión';
   }
 
   nombreTipo(tipo: UserDocumentType): string {
@@ -84,7 +98,10 @@ export class ProfilePage implements OnInit {
     this.subiendo.set(true);
     this.profileService.uploadDocument(this.archivo, this.tipoElegido()).subscribe({
       next: (d) => {
-        this.documentos.update((lista) => [d, ...lista]);
+        // Una segunda carga del mismo tipo retira la pendiente o rechazada
+        // anterior (MID#37): se recarga la lista en lugar de sumar.
+        void d;
+        this.cargarDocumentos();
         this.archivo = null;
         this.subiendo.set(false);
       },
