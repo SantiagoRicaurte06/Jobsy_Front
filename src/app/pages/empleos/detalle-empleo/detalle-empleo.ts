@@ -8,6 +8,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { FranjaSemanaComponent } from '../../../shared/components/franja-semana/franja-semana';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-job-detail',
@@ -30,6 +31,8 @@ export class JobDetailPage implements OnInit {
 
   readonly job = signal<Job | undefined>(undefined);
   readonly cargando = signal(true);
+  /** Sin esto, un fallo del servidor dejaba el spinner para siempre (Front#88). */
+  readonly errorCarga = signal('');
 
   // La vista pintaba el valor crudo del enum: "jornada_completa" con guion
   // bajo, y "mediano" en masculino junto a "vivienda".
@@ -58,9 +61,17 @@ export class JobDetailPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.jobService.getById(this.id()).subscribe((job) => {
-      this.job.set(job);
-      this.cargando.set(false);
+    this.cargando.set(true);
+    this.errorCarga.set('');
+    this.jobService.getById(this.id()).subscribe({
+      next: (job) => {
+        this.job.set(job);
+        this.cargando.set(false);
+      },
+      error: (e) => {
+        this.errorCarga.set(mensajeDe(e, 'No pudimos cargar la oferta.'));
+        this.cargando.set(false);
+      },
     });
   }
 }

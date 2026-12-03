@@ -3,6 +3,13 @@
 }@else {
   <div class="plan_cuenta">
   <jobsy-aviso-demo contexto="plan" />
+  @if (errorCarga()) {
+    <div class="tarjeta" role="alert">
+      <p class="error">{{ errorCarga() }}</p>
+      <button type="button" class="boton_simple boton_chico" (click)="ngOnInit()">Reintentar</button>
+    </div>
+  }
+
   <!--Plan actual-->
   @if (current(); as sub) {
     <section class="actual_plan_cuenta tarjeta">

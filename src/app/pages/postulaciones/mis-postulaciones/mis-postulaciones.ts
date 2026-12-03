@@ -47,6 +47,8 @@ export class MyApplicationsPage implements OnInit {
 
   readonly rows = signal<ApplicationRow[]>([]);
   readonly cargando = signal(true);
+  /** Sin esto, un fallo del servidor dejaba el spinner para siempre (Front#88). */
+  readonly errorCarga = signal('');
   readonly filtro = signal<ApplicationStatus | 'todas'>('todas');
 
   readonly filtros: { value: ApplicationStatus | 'todas'; label: string }[] = [
@@ -83,7 +85,12 @@ export class MyApplicationsPage implements OnInit {
   }
 
   cargar(): void {
-    this.applicationService.myApplications().subscribe((apps) => {
+    this.applicationService.myApplications().subscribe({ error: (e) => {
+      // Un refresco fallido no borra lo que ya se veia; solo la primera carga muestra el error.
+      if (this.cargando()) this.errorCarga.set(mensajeDe(e, 'No pudimos cargar tus postulaciones.'));
+      this.cargando.set(false);
+    }, next: (apps) => {
+      this.errorCarga.set('');
       // Cruzamos cada postulacion con su oferta para mostrar titulo y precio.
       // Las ofertas ya leidas se reutilizan: no hace falta pedirlas en cada refresco.
       const ofertas = new Map(this.rows().filter((r) => r.job).map((r) => [r.application.jobId, r.job]));
@@ -96,7 +103,7 @@ export class MyApplicationsPage implements OnInit {
           this.rows.update((rows) => rows.map((r) => (r.application.jobId === app.jobId ? { ...r, job } : r)));
         });
       });
-    });
+    } });
   }
 
   label(estado: ApplicationStatus): string {

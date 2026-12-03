@@ -1,6 +1,11 @@
 <div class="contenedor detalle_empleo">
   @if (cargando()) {
     <jobsy-loading-spinner label="Cargando la oferta…" />
+  } @else if (errorCarga()) {
+    <div class="tarjeta" role="alert">
+      <p class="error">{{ errorCarga() }}</p>
+      <button type="button" class="boton_simple boton_chico" (click)="ngOnInit()">Reintentar</button>
+    </div>
   } @else if (!job()) {
     <jobsy-empty-state
       icon="frown"

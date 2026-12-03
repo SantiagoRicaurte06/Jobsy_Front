@@ -20,3 +20,13 @@ El MID responde `{ "error": { "codigo", "mensaje", "campos"? } }`. Nunca leer `e
 ## Cargas
 - Toda suscripción de carga tiene manejador de error: se apaga el spinner y se muestra el mensaje con **Reintentar**.
 - Un fallo del servidor **no** se presenta como «sin resultados» (buscadores) ni vacía lo que ya se veía (notificaciones).
+
+## Pantallas con el MID apagado (verificado el 2026-12-03)
+Guion `docs/auditoria-2026-12/entorno-pruebas/verificacion/12-pantallas-sin-mid.mjs`: inicia sesión de empleado, empleador y admin con el MID arriba (`sesiones.json`), lo apaga y recorre 30 pantallas; cada una debe dejar de cargar y mostrar el fallo (`role="alert"`, «No hay conexión…» o estado vacío).
+
+Encontradas y corregidas:
+- **Se quedaban cargando para siempre:** detalle de oferta, tienda, mis postulaciones y plan (también el botón «Cambiar» quedaba en «cambiando»).
+- **Mostraban ceros como si fueran datos:** inicio del panel, mis estadísticas y tablero admin.
+- **El error de carga del catálogo admin no se mostraba en ninguna pantalla:** ahora lo muestra el layout de administración, con «Reintentar», para Productos, Inventario y Categorías.
+
+Regla: toda carga inicial tiene `error:` y una señal `errorCarga` que la plantilla muestra con «Reintentar»; un refresco automático que falla no borra lo que ya se veía. Prueba: `pages/sin-servidor.spec.ts`.
