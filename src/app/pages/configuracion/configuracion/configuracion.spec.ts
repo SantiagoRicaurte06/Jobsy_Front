@@ -23,4 +23,11 @@ describe('SettingsPage', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('no ofrece una verificacion en dos pasos que el login no aplica (#89)', () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[name="dobleFactor"]')).toBeNull();
+    expect(el.textContent).not.toContain('Verificación en dos pasos');
+  });
 });

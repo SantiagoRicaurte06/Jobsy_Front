@@ -183,16 +183,7 @@
       Cambiar contraseña
     </button>
 
-    <ul class="configuracion__switches configuracion__switches--top">
-      <li>
-        <div>
-          <strong id="cfg-dobleFactor">Verificación en dos pasos</strong>
-          <span id="cfg-dobleFactor-ayuda">Pide un código adicional al iniciar sesión.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="dobleFactor" aria-labelledby="cfg-dobleFactor" aria-describedby="cfg-dobleFactor-ayuda"
-          [ngModel]="valores().dobleFactor" (ngModelChange)="set('dobleFactor', $event)" />
-      </li>
-    </ul>
+    <!-- La verificación en dos pasos se retiró hasta que exista el flujo real (Jobsy_Front#89). -->
   </section>
 
   <!-- ---- Zona peligrosa ---- -->
