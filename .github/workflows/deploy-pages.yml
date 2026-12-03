@@ -35,6 +35,10 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      # Sin pruebas en verde no se despliega (Front#105).
+      - name: Pruebas
+        run: npx ng test --watch=false
+
       # El sitio no cuelga del dominio raiz, sino de /Jobsy_Front/.
       # Sin este base-href los assets y las rutas apuntarian a / y darian 404.
       - name: Compilar en modo produccion

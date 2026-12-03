@@ -76,7 +76,7 @@ export class HiringsPage implements OnInit {
           mensaje: 'Cuando un servicio se marque como completado lo verás aquí.' };
       default:
         return empleado
-          ? { titulo: 'Aún no tienes trabajos', mensaje: 'Cuando un empleador te contrate, el servicio aparecerá aquí.' }
+          ? { titulo: 'Aún no tienes trabajos', mensaje: 'Cuando alguien te contrate, o contrates a alguien, el servicio aparecerá aquí.' }
           : { titulo: 'Aún no has contratado a nadie', mensaje: 'Cuando contrates a alguien, el servicio aparecerá aquí.' };
     }
   });

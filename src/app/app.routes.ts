@@ -68,15 +68,15 @@ export const routes: Routes = [
       },
       {
         path: 'agendar',
-        // Agendar y contratar son del empleador: el middleware rechaza al resto.
-        canActivate: [authGuard, roleGuard(['empleador'])],
+        // Contratar es una capacidad, no un rol (MID#60): empleador y empleado.
+        canActivate: [authGuard, roleGuard(['empleador', 'empleado'])],
         loadComponent: () =>
           import('./pages/empleados/agendar/agendar').then((m) => m.SchedulePage),
         title: 'Agendar horario — Jobsy',
       },
       {
         path: 'contratacion/:id',
-        canActivate: [authGuard, roleGuard(['empleador'])],
+        canActivate: [authGuard, roleGuard(['empleador', 'empleado'])],
         loadComponent: () => import('./pages/empleados/contratacion/contratacion').then((m) => m.HiringPage),
         title: 'Contratación — Jobsy',
       },

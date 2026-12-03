@@ -132,8 +132,8 @@ export class ReportService {
     return this.admin.replyToReport(reportId, texto);
   }
 
-  setStatus(reportId: string, estado: ReportStatus): Observable<Report> {
-    return this.admin.setReportStatus(reportId, estado);
+  setStatus(reportId: string, estado: ReportStatus, motivo?: string): Observable<Report> {
+    return this.admin.setReportStatus(reportId, estado, motivo);
   }
 
   /** Aplica el estado en la lista ya cargada. */
@@ -141,8 +141,8 @@ export class ReportService {
     this._reports.update((list) => list.map((r) => (r.id === reportId ? { ...r, estado } : r)));
   }
 
-  deleteReport(reportId: string): Observable<void> {
-    return this.admin.removeReport(reportId);
+  deleteReport(reportId: string, motivo: string): Observable<void> {
+    return this.admin.removeReport(reportId, motivo);
   }
 
   quitarLocal(reportId: string): void {

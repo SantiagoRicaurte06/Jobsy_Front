@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
-import { Product, Category, Order, Report, ReportMessage, ReportStatus } from '../models';
+import { Product, Category, Order, Report, ReportMessage, ReportStatus, CambioReporte } from '../models';
 import { MOCK_PRODUCTS, mockResponse } from '../../mocks';
 
 /** KPIs del dashboard de administracion. */
@@ -189,12 +189,17 @@ export class AdminService {
     return this.api.post<ReportMessage>(`${this.soporte}/admin/reportes/${id}/mensajes`, { texto });
   }
 
-  setReportStatus(id: string, estado: ReportStatus): Observable<Report> {
-    return this.api.put<Report>(`${this.soporte}/admin/reportes/${id}/estado`, { estado });
+  /** Algunos cambios exigen motivo (MID#64); sin el, el MID responde 400 con campo `motivo`. */
+  setReportStatus(id: string, estado: ReportStatus, motivo?: string): Observable<Report> {
+    return this.api.put<Report>(`${this.soporte}/admin/reportes/${id}/estado`, motivo ? { estado, motivo } : { estado });
+  }
+
+  reportHistory(id: string): Observable<CambioReporte[]> {
+    return this.api.get<CambioReporte[]>(`${this.soporte}/admin/reportes/${id}/historial`);
   }
 
   /** Oculta el reporte. El hilo se conserva: es el rastro de la atencion. */
-  removeReport(id: string): Observable<void> {
-    return this.api.delete<void>(`${this.soporte}/admin/reportes/${id}`);
+  removeReport(id: string, motivo: string): Observable<void> {
+    return this.api.delete<void>(`${this.soporte}/admin/reportes/${id}?motivo=${encodeURIComponent(motivo)}`);
   }
 }

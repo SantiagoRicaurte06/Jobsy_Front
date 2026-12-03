@@ -21,6 +21,8 @@ export interface Report {
   descripcion: string;
   estado: ReportStatus;
   reportanteId: string;
+  /** Agente responsable (MID#64); no viene si nadie lo tomo. */
+  asignadoId?: string;
   fecha: string;
   /** Mensajes del hilo, sin contar la descripcion (que abre la conversacion). */
   totalMensajes?: number;
@@ -32,4 +34,14 @@ export interface Report {
   reportante?: string;
   /** Conversacion del reporte, cargada al abrirlo. No incluye la descripcion. */
   mensajes?: ReportMessage[];
+}
+
+/** Cambio de estado del reporte, con quien y por que (MID#64). */
+export interface CambioReporte {
+  de: string;
+  a: string;
+  quien: 'soporte' | 'usuario';
+  actorId?: string;
+  motivo?: string;
+  fecha: string;
 }
