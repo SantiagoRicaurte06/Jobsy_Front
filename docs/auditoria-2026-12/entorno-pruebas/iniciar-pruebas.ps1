@@ -101,10 +101,6 @@ if ($existe -ne '1') {
   [IO.File]::WriteAllText($archivo, ($sql -join "`n"), $utf8)
   & "$pg\psql.exe" -h localhost -p $puertoPg -U postgres -d jobsy_api -q -1 -v ON_ERROR_STOP=1 -f $archivo
   if ($LASTEXITCODE -ne 0) { throw 'fallo la carga inicial de la base de pruebas' }
-  # shortcut: provisional mientras deploy/initdb no cargue todos los estados del catalogo
-  # (SantiagoRicaurte06/Jobsy_API#31); retirar cuando se corrija.
-  & "$pg\psql.exe" -h localhost -p $puertoPg -U postgres -d jobsy_api -q -1 -v ON_ERROR_STOP=1 -f (Join-Path $PSScriptRoot 'estados-faltantes.sql')
-  if ($LASTEXITCODE -ne 0) { throw 'fallo el paso provisional del catalogo' }
 }
 
 # ---- Servicios ----

@@ -27,9 +27,6 @@ cd $env:USERPROFILE\jobsy-pruebas\src\MID_JOBSY; go run ./cmd/sembrar-credencial
 ```
 Usuarios sembrados: `laura@jobsy.co` (empleado), `carlos@jobsy.co` (empleador), `vale@jobsy.co` (empleado), contraseña `Jobsy2026`.
 
-## Paso provisional
-`estados-faltantes.sql` completa el catálogo de estados que `deploy/initdb` no carga ([Jobsy_API#31](https://github.com/SantiagoRicaurte06/Jobsy_API/issues/31)). Sin él, rechazar postulaciones, reembolsar o cerrar ofertas dan 502. **Retirarlo del lanzador cuando se cierre esa issue.**
-
 ## Guiones de verificación
 En `verificacion/` (Node 24, sin dependencias). Ejecutar en orden desde una carpeta de trabajo (escriben `usuarios.json` y `capturas/` en el directorio actual), con `JOBSY_PG_BIN` definido:
 
