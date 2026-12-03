@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdminStore } from '../../../core/services';
 import { Product, ProductStatus } from '../../../core/models';
+import { nivelStock } from '../../../core/utils/stock';
 import { CopPipe } from '../../../shared/pipes';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
@@ -34,6 +35,7 @@ const VACIO: ProductForm = {
   styleUrl: './productos.scss',
 })
 export class AdminProductsPage {
+  readonly nivelStock = nivelStock;
   private store = inject(AdminStore);
 
   readonly products = this.store.products;
@@ -120,7 +122,9 @@ export class AdminProductsPage {
     const id = this.editando();
 
     if (id) {
-      this.store.updateProduct(id, { ...f, imagenUrl: f.imagenUrl || undefined });
+      // Sin stock: el formulario lo cargo al abrirse y pisaria las ventas de entretanto.
+      const { stock: _stock, ...datos } = f;
+      this.store.updateProduct(id, { ...datos, imagenUrl: f.imagenUrl || undefined });
       this.avisar(`"${f.nombre}" actualizado.`);
     } else {
       this.store.addProduct({

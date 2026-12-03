@@ -1,4 +1,5 @@
 import { descargarCsv } from '../../../core/utils/csv';
+import { nivelStock } from '../../../core/utils/stock';
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -62,7 +63,7 @@ export class AdminDashboardPage implements OnInit {
       fecha: o.fecha as string | undefined,
     })),
     ...this.porReponer()
-      .filter((p) => p.stock <= 10)
+      .filter((p) => nivelStock(p.stock) !== 'ok')
       .map((p) => ({ icon: 'triangle-alert', text: `Stock bajo en ${p.nombre} - quedan ${p.stock} unidades`, fecha: undefined })),
     ...(this.reportesAbiertos() > 0
       ? [{ icon: 'bell', text: `${this.reportesAbiertos()} reporte(s) de soporte por atender`, fecha: undefined }]

@@ -2,6 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/services';
 import { Product } from '../../../core/models';
+import { nivelStock } from '../../../core/utils/stock';
 import { CopPipe } from '../../../shared/pipes';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -41,10 +42,7 @@ export class AdminInventoryPage {
   readonly visibles = computed(() => {
     const f = this.filtro();
     return this.products().filter((p) => {
-      if (f === 'critico') return p.stock <= 2;
-      if (f === 'bajo') return p.stock > 2 && p.stock <= 10;
-      if (f === 'ok') return p.stock > 10;
-      return true;
+      return f === 'todos' || nivelStock(p.stock) === f;
     });
   });
 
@@ -64,15 +62,18 @@ export class AdminInventoryPage {
     const p = this.ajustando();
     if (!p) return;
 
+    // Se aplica como diferencia sobre lo que se veia al abrir: si entretanto
+    // hubo ventas, no se pisan (antes se fijaba el valor absoluto).
     const valor = Math.max(0, this.nuevoStock());
-    this.store.updateProduct(p.id, { stock: valor });
+    if (valor !== p.stock) this.store.adjustStock(p.id, valor - p.stock);
     this.avisar(`"${p.nombre}" queda en ${valor} unidades.`);
     this.ajustando.set(null);
   }
 
   nivel(stock: number): { clase: string; texto: string } {
-    if (stock <= 2) return { clase: 'pildora_error', texto: 'Critico' };
-    if (stock <= 10) return { clase: 'pildora_aviso', texto: 'Bajo' };
+    const n = nivelStock(stock);
+    if (n === 'critico') return { clase: 'pildora_error', texto: 'Critico' };
+    if (n === 'bajo') return { clase: 'pildora_aviso', texto: 'Bajo' };
     return { clase: 'pildora_exito', texto: 'Normal' };
   }
 
