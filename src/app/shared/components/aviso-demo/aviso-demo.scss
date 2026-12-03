@@ -1,0 +1,16 @@
+@use 'variables' as v;
+
+.aviso-demo {
+  display: flex;
+  gap: v.$space-3;
+  align-items: flex-start;
+  margin: 0 0 v.$space-5;
+  padding: v.$space-3;
+  border-radius: v.$radius-md;
+  background: v.$color-warning-pale;
+  color: v.$color-warning;
+  font-size: v.$font-size-xs;
+  line-height: 1.6;
+
+  p { margin: v.$space-1 0 0; }
+}

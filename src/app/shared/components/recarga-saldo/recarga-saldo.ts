@@ -6,6 +6,7 @@ import { IconComponent } from '../icon/icon';
 import { CamposTarjetaComponent } from '../campos-tarjeta/campos-tarjeta';
 import { mensajeDe } from '../../../core/utils/errores';
 import { soloDigitos, validarTarjeta } from '../../../core/validation/tarjeta';
+import { AvisoDemoComponent } from '../aviso-demo/aviso-demo';
 
 const MIN = 10000;
 const MAX = 2000000;
@@ -24,7 +25,7 @@ export const BANCOS_PSE = [
 @Component({
   selector: 'jobsy-recarga-saldo',
   standalone: true,
-  imports: [IconComponent, FormsModule, CamposTarjetaComponent],
+  imports: [AvisoDemoComponent, IconComponent, FormsModule, CamposTarjetaComponent],
   templateUrl: './recarga-saldo.html',
   styleUrl: './recarga-saldo.scss',
 })

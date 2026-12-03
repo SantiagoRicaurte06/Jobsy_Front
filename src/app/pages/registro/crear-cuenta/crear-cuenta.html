@@ -25,11 +25,14 @@
     <div class="grupo_campo">
       <label class="etiqueta" for="email">Correo electrónico</label>
       <input [attr.aria-invalid]="!!errores()['email']" [attr.aria-describedby]="errores()['email'] ? 'e-email' : null" id="email" type="email" class="campo" placeholder="tucorreo@ejemplo.com"
-        autocomplete="email" maxlength="150"
+        autocomplete="email" maxlength="150" [readonly]="conGoogle"
         [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" />
       @if (errores()['email']; as e) { <p class="error" id="e-email">{{ e }}</p> }
     </div>
 
+    @if (conGoogle) {
+      <p class="nota_google" role="note">Tu correo está verificado por Google: entrarás con tu cuenta de Google, sin contraseña.</p>
+    } @else {
     <div class="grupo_campo">
       <label class="etiqueta" for="password">Contraseña</label>
       <input [attr.aria-invalid]="!!errores()['password']" [attr.aria-describedby]="errores()['password'] ? 'e-password requisitos_password' : 'requisitos_password'" id="password" maxlength="72" type="password" class="campo" placeholder="Mínimo 8 caracteres"
@@ -50,6 +53,7 @@
         [ngModel]="confirm()" (ngModelChange)="confirm.set($event)" name="confirm" />
       @if (errores()['confirm']; as e) { <p class="error" id="e-confirm">{{ e }}</p> }
     </div>
+    }
 
     <label class="casilla terminos_crear_cuenta">
       <input id="aceptaTerminos" type="checkbox" [ngModel]="aceptaTerminos()" (ngModelChange)="aceptaTerminos.set($event)" name="aceptaTerminos" />

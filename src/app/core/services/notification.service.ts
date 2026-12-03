@@ -42,6 +42,16 @@ export class NotificationService {
       .subscribe({ error: () => {} });
   }
 
+  /** Marca toda la bandeja de una vez (MID#61); si falla, vuelve a como estaba. */
+  markAllRead(): void {
+    const antes = this._items();
+    this._items.update((list) => list.map((n) => ({ ...n, leida: true })));
+    this.api
+      .post<{ marcadas: number }>(`${this.path}/notificaciones/leidas`, {})
+      .pipe(tap({ error: () => this._items.set(antes) }))
+      .subscribe({ error: () => {} });
+  }
+
   clear(): void {
     this._items.set([]);
   }

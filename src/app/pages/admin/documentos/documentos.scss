@@ -1,0 +1,12 @@
+@use 'variables' as v;
+
+.docs-admin {
+  &__head { display: flex; flex-wrap: wrap; gap: v.$space-3; justify-content: space-between; align-items: center; margin-bottom: v.$space-5; }
+  &__filtros { display: flex; gap: v.$space-2; }
+  &__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: v.$space-3; }
+  &__item { display: flex; flex-wrap: wrap; gap: v.$space-3; justify-content: space-between; padding: v.$space-4; }
+  &__item p { margin: v.$space-1 0; }
+  &__motivo { display: block; color: v.$color-text-muted; }
+  &__acciones { display: flex; flex-wrap: wrap; gap: v.$space-2; align-items: flex-start; }
+  &__rechazo { flex-basis: 100%; display: grid; gap: v.$space-2; }
+}

@@ -1,10 +1,10 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { StorageService, StorageKeys } from './storage.service';
 import { environment } from '../../../environments/environment';
-import { User, LoginRequest, LoginResponse, RegisterRequest, UserRole } from '../models';
+import { EstadoDobleFactor, User, LoginRequest, LoginResponse, RegisterRequest, RespuestaLogin, RespuestaLoginGoogle, UserRole } from '../models';
 import { RegistrationDraft, UsuarioRegistrado } from './registration.service';
 import { MOCK_USERS, mockResponse } from '../../mocks';
 import { aceptaciones } from '../../pages/legal/textos';
@@ -36,14 +36,46 @@ export class AuthService {
   /** Area a la que se dirige cada usuario tras iniciar sesion, segun su rol. */
   readonly homeUrl = computed(() => (this.isAdmin() ? '/admin/dashboard' : '/app/inicio'));
 
-  login(credentials: LoginRequest): Observable<LoginResponse> {
+  /** Con la verificacion en dos pasos activa responde `desafio` y no abre sesion. */
+  login(credentials: LoginRequest): Observable<RespuestaLogin> {
     if (environment.useMocks) {
       const user = MOCK_USERS.find((u) => u.email === credentials.usuario) ?? MOCK_USERS[1];
       const res: LoginResponse = { token: 'mock-token', user };
-      return mockResponse(res).pipe(tap((r) => this.persist(r)));
+      return mockResponse<RespuestaLogin>(res).pipe(tap((r) => this.persistSiHay(r)));
     }
     return this.api
-      .post<LoginResponse>(`${environment.endpoints.usuarios}/login`, credentials)
+      .post<RespuestaLogin>(`${environment.endpoints.usuarios}/login`, credentials)
+      .pipe(tap((r) => this.persistSiHay(r)));
+  }
+
+  /** Segunda fase: el codigo del correo o uno de recuperacion. */
+  loginCodigo(desafio: string, codigo: string): Observable<LoginResponse> {
+    return this.api
+      .post<LoginResponse>(`${environment.endpoints.usuarios}/login/codigo`, { desafio, codigo })
+      .pipe(tap((r) => this.persist(r)));
+  }
+
+  // ---- Verificacion en dos pasos (Front#110) ----
+
+  estadoDobleFactor(): Observable<EstadoDobleFactor> {
+    return this.api.get<EstadoDobleFactor>(`${environment.endpoints.usuarios}/doble-factor`);
+  }
+
+  /** Envia el codigo de activacion al correo. */
+  activarDobleFactor(): Observable<{ desafio: string }> {
+    return this.api.post<{ desafio: string }>(`${environment.endpoints.usuarios}/doble-factor/activar`, {});
+  }
+
+  /** Activa con el codigo; el servidor revoca las demas sesiones y entrega una nueva. */
+  confirmarDobleFactor(desafio: string, codigo: string): Observable<LoginResponse & { codigosRecuperacion: string[] }> {
+    return this.api
+      .post<LoginResponse & { codigosRecuperacion: string[] }>(`${environment.endpoints.usuarios}/doble-factor/confirmar`, { desafio, codigo })
+      .pipe(tap((r) => this.persist(r)));
+  }
+
+  desactivarDobleFactor(password: string): Observable<LoginResponse> {
+    return this.api
+      .post<LoginResponse>(`${environment.endpoints.usuarios}/doble-factor/desactivar`, { password })
       .pipe(tap((r) => this.persist(r)));
   }
 
@@ -53,15 +85,23 @@ export class AuthService {
     return this.api.get<{ clientId: string }>(`${environment.endpoints.usuarios}/login/google`);
   }
 
-  /** Entra con el ID token que entrega Google Identity Services; el servidor lo valida con Google. */
-  loginWithGoogle(credencial: string): Observable<LoginResponse> {
+  /**
+   * Entra con el ID token que entrega Google Identity Services; el servidor lo
+   * valida con Google. Si el correo no tiene cuenta devuelve `registroGoogle`
+   * y no hay sesion: el ingreso lleva al asistente de registro (Front#74).
+   */
+  loginWithGoogle(credencial: string): Observable<RespuestaLoginGoogle> {
     if (environment.useMocks) {
       const res: LoginResponse = { token: 'mock-token-google', user: MOCK_USERS[1] };
-      return mockResponse(res).pipe(tap((r) => this.persist(r)));
+      return mockResponse<RespuestaLoginGoogle>(res).pipe(tap((r) => this.persistSiHay(r)));
     }
     return this.api
-      .post<LoginResponse>(`${environment.endpoints.usuarios}/login/google`, { credencial })
-      .pipe(tap((r) => this.persist(r)));
+      .post<RespuestaLoginGoogle>(`${environment.endpoints.usuarios}/login/google`, { credencial })
+      .pipe(tap((r) => this.persistSiHay(r)));
+  }
+
+  private persistSiHay(r: RespuestaLogin): void {
+    if (r.token && r.user) this.persist({ token: r.token, user: r.user });
   }
 
   /**
@@ -97,6 +137,12 @@ export class AuthService {
       password: draft.password, rol,
       aceptaciones: aceptaciones('terminos_usuarios', 'tratamiento_datos'),
     };
+    // Alta con Google: el MID toma el correo del token, no pide contrasena y
+    // responde ya con la sesion ({token, user}).
+    if (draft.googleToken) {
+      payload.credencialGoogle = draft.googleToken;
+      payload.password = '';
+    }
     const opcionales: Partial<RegisterRequest> = {
       nacionalidad: draft.nacionalidad, genero: draft.genero, fechaNacimiento: draft.fechaNacimiento,
       documento: draft.documento, ciudad: draft.ciudad, barrio: draft.barrio,
@@ -107,6 +153,12 @@ export class AuthService {
     for (const [clave, valor] of Object.entries(opcionales)) {
       const vacio = valor === '' || valor == null || (Array.isArray(valor) && !valor.length);
       if (!vacio) (payload as unknown as Record<string, unknown>)[clave] = valor;
+    }
+    if (draft.googleToken) {
+      return this.api.post<LoginResponse>(`${environment.endpoints.usuarios}/registro`, payload).pipe(
+        tap((r) => this.persist(r)),
+        map((r) => r.user),
+      );
     }
     return this.api.post<User>(`${environment.endpoints.usuarios}/registro`, payload);
   }

@@ -145,6 +145,16 @@
   }
 
   // ---- Documentos ----
+  &__doc-ver {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: v.$color-primary;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   &__docs {
     display: flex;
     flex-direction: column;
@@ -194,26 +204,4 @@
     span { font-size: v.$font-size-xs; color: v.$color-text-muted; }
   }
 
-  // ---- Enlaces ----
-  &__links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: v.$space-3;
-
-    @include m.until(v.$bp-md) { grid-template-columns: 1fr; }
-
-    a {
-      display: flex;
-      align-items: center;
-      gap: v.$space-3;
-      padding: v.$space-4;
-      color: v.$color-text;
-
-      &:hover { border-color: v.$color-primary-light; text-decoration: none; }
-
-      > span { font-size: v.$font-size-xl; }
-      strong { display: block; font-size: v.$font-size-sm; }
-      div span { font-size: v.$font-size-xs; color: v.$color-text-muted; }
-    }
-  }
 }

@@ -4,7 +4,7 @@ import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
 import { Paginated } from '../models';
 import { mockResponse } from '../../mocks';
-import { AceptacionLegal } from '../../pages/legal/textos';
+import { AceptacionLegal, VERSIONES } from '../../pages/legal/textos';
 
 /** Una fila de la bitacora de auditoria (soporte.auditoria). */
 export interface EventoAuditoria {
@@ -45,6 +45,12 @@ export class LegalService {
   aceptar(aceptaciones: AceptacionLegal[]): Observable<void> {
     if (environment.useMocks) return mockResponse(undefined as void);
     return this.api.post<void>('/legal/aceptaciones', { aceptaciones });
+  }
+
+  /** Ultima version aceptada de cada documento: {documento: version} (Front#79). */
+  misAceptaciones(): Observable<Partial<Record<string, string>>> {
+    if (environment.useMocks) return mockResponse({ ...VERSIONES });
+    return this.api.get<Partial<Record<string, string>>>('/legal/aceptaciones');
   }
 
   /** Bitacora filtrada, de lo mas reciente a lo mas antiguo. Solo admin. */

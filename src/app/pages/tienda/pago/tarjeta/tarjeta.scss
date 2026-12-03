@@ -13,15 +13,6 @@
     color: v.$color-text-muted;
   }
 
-  &__demo {
-    padding: v.$space-3;
-    margin-bottom: v.$space-5;
-    background: v.$color-warning-pale;
-    border-radius: v.$radius-md;
-    font-size: v.$font-size-xs;
-    color: v.$color-warning;
-    line-height: 1.6;
-  }
 
   &__row {
     display: grid;

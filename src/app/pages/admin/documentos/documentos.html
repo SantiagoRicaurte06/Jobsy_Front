@@ -1,0 +1,51 @@
+<section class="docs-admin">
+  <header class="docs-admin__head">
+    <h1>Documentos de verificación</h1>
+    <div class="docs-admin__filtros" role="group" aria-label="Estado">
+      @for (e of ['pendiente', 'verificado', 'rechazado']; track e) {
+        <button type="button" class="boton_simple boton_chico" [attr.aria-pressed]="estado() === e"
+          [class.is-activo]="estado() === e" (click)="filtrar($any(e))">{{ e }}</button>
+      }
+    </div>
+  </header>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+  @if (cargando()) {
+    <p class="texto_gris" role="status">Cargando...</p>
+  } @else {
+    <ul class="docs-admin__lista">
+      @for (d of items(); track d.id) {
+        <li class="tarjeta docs-admin__item">
+          <div>
+            <strong>{{ nombreTipo(d.tipo) }}</strong>
+            <p class="texto_gris">{{ d.nombre || ('Usuario ' + d.usuarioId) }} @if (d.email) { · {{ d.email }} }</p>
+            @if (d.fecha) { <small>Subido el {{ d.fecha | date: 'medium' }}</small> }
+            @if (d.notas) { <small class="docs-admin__motivo">Motivo: {{ d.notas }}</small> }
+          </div>
+          <div class="docs-admin__acciones">
+            <button type="button" class="boton_simple boton_chico" (click)="ver(d)">Ver archivo</button>
+            @if (d.estado === 'pendiente') {
+              <button type="button" class="boton_principal boton_chico" [disabled]="enviando()" (click)="aprobar(d)">Aprobar</button>
+              <button type="button" class="boton_borde boton_chico" [disabled]="enviando()"
+                (click)="rechazando.set(d.id); motivo.set('')">Rechazar</button>
+            }
+          </div>
+          @if (rechazando() === d.id) {
+            <form class="docs-admin__rechazo" (ngSubmit)="confirmarRechazo(d)">
+              <label class="etiqueta" [for]="'motivo-' + d.id">Motivo del rechazo (lo verá el titular)</label>
+              <textarea class="campo" [id]="'motivo-' + d.id" name="motivo" maxlength="500" rows="2"
+                [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"></textarea>
+              <div class="docs-admin__acciones">
+                <button type="submit" class="boton_principal boton_chico" [disabled]="enviando()">Confirmar rechazo</button>
+                <button type="button" class="boton_simple boton_chico" (click)="rechazando.set(null)">Cancelar</button>
+              </div>
+            </form>
+          }
+        </li>
+      } @empty {
+        <li class="texto_gris">No hay documentos {{ estado() === 'pendiente' ? 'pendientes' : estado() + 's' }}.</li>
+      }
+    </ul>
+  }
+</section>

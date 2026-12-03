@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { AuthService } from '../services/auth.service';
 import { environment } from '../../../environments/environment';
+import { esRefresco } from '../utils/refresco';
 
 const CLAVE_DISPOSITIVO = 'jobsy.dispositivo';
 
@@ -31,6 +32,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const dispositivo = idDispositivo();
   if (dispositivo) headers['X-Dispositivo'] = dispositivo;
   if (token) headers['Authorization'] = `Bearer ${token}`;
+  // Consultas automaticas: fuera de la bitacora del MID (MID#39).
+  if (req.method === 'GET' && esRefresco()) headers['X-Jobsy-Refresco'] = '1';
 
   return next(req.clone({ setHeaders: headers }));
 };

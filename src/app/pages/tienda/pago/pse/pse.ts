@@ -6,11 +6,12 @@ import * as R from '../../../../core/validation/reglas';
 import { CopPipe } from '../../../../shared/pipes';
 import { AceptarCondicionesComponent } from '../../../../shared/components/aceptar-condiciones/aceptar-condiciones';
 import { enfocarPrimerError } from '../../../../core/utils/errores';
+import { AvisoDemoComponent } from '../../../../shared/components/aviso-demo/aviso-demo';
 
 @Component({
   selector: 'jobsy-pse',
   standalone: true,
-  imports: [FormsModule, CopPipe, AceptarCondicionesComponent],
+  imports: [AvisoDemoComponent, FormsModule, CopPipe, AceptarCondicionesComponent],
   templateUrl: './pse.html',
   styleUrl: './pse.scss',
 })

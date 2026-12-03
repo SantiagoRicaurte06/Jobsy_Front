@@ -3,23 +3,30 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EmployeeService, ProfileService } from '../../../core/services';
+import { DocumentosService, EmployeeService, LegalService, ProfileService } from '../../../core/services';
 import { Employee, User, UserDocument, UserDocumentType } from '../../../core/models';
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
 import { mensajeDe } from '../../../core/utils/errores';
+import { switchMap } from 'rxjs/operators';
+import { aceptaciones } from '../../legal/textos';
+import { CasillaLegalComponent } from '../../../shared/components/casilla-legal/casilla-legal';
 
 @Component({
   selector: 'jobsy-profile',
   standalone: true,
-  imports: [IconComponent, RouterLink, RatingStarsComponent, LoadingSpinnerComponent, DatePipe, FormsModule],
+  imports: [CasillaLegalComponent, IconComponent, RouterLink, RatingStarsComponent, LoadingSpinnerComponent, DatePipe, FormsModule],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
 export class ProfilePage implements OnInit {
   private profileService = inject(ProfileService);
+  private legal = inject(LegalService);
+  /** Autorizacion para revisar el documento y publicar el perfil (Front#79). */
+  readonly autorizaPerfil = signal(false);
+  private documentosService = inject(DocumentosService);
   private employeeService = inject(EmployeeService);
 
   readonly user = signal<User | undefined>(undefined);
@@ -33,7 +40,6 @@ export class ProfilePage implements OnInit {
   readonly tiposDocumento: { value: UserDocumentType; label: string }[] = [
     { value: 'antecedentes', label: 'Certificado de antecedentes' },
     { value: 'foto', label: 'Foto del documento de identidad' },
-    { value: 'hoja_vida', label: 'Hoja de vida (PDF)' },
   ];
   readonly tipoElegido = signal<UserDocumentType>('antecedentes');
   readonly subiendo = signal(false);
@@ -57,10 +63,23 @@ export class ProfilePage implements OnInit {
         this.cargando.set(false);
       },
     });
+    this.cargarDocumentos();
+  }
+
+  cargarDocumentos(): void {
     this.profileService.documents().subscribe({
       next: (d) => this.documentos.set(d),
       error: (e) => this.errorDocumentos.set(mensajeDe(e, 'No pudimos cargar tus documentos.')),
     });
+  }
+
+  /** Los documentos solo se sirven con sesion (MID#36): se abren como blob. */
+  verDocumento(d: UserDocument): void {
+    this.documentosService.abrir(d.archivoUrl);
+  }
+
+  estadoDocumento(e: UserDocument['estado']): string {
+    return e === 'verificado' ? 'Aprobado' : e === 'rechazado' ? 'Rechazado' : 'En revisión';
   }
 
   nombreTipo(tipo: UserDocumentType): string {
@@ -81,10 +100,20 @@ export class ProfilePage implements OnInit {
       this.errorDocumento.set('Elige un archivo.');
       return;
     }
+    if (!this.autorizaPerfil()) {
+      this.errorDocumento.set('Marca la autorización para que revisemos el documento.');
+      return;
+    }
+    const archivo = this.archivo;
     this.subiendo.set(true);
-    this.profileService.uploadDocument(this.archivo, this.tipoElegido()).subscribe({
+    this.legal.aceptar(aceptaciones('autorizacion_perfil')).pipe(
+      switchMap(() => this.profileService.uploadDocument(archivo, this.tipoElegido())),
+    ).subscribe({
       next: (d) => {
-        this.documentos.update((lista) => [d, ...lista]);
+        // Una segunda carga del mismo tipo retira la pendiente o rechazada
+        // anterior (MID#37): se recarga la lista en lugar de sumar.
+        void d;
+        this.cargarDocumentos();
         this.archivo = null;
         this.subiendo.set(false);
       },

@@ -1,20 +1,26 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ProfileService } from '../../../core/services';
+import { LegalService, ProfileService } from '../../../core/services';
 import { HttpErrorResponse } from '@angular/common/http';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
 import { mensajeDe } from '../../../core/utils/errores';
+import { switchMap } from 'rxjs/operators';
+import { aceptaciones } from '../../legal/textos';
+import { CasillaLegalComponent } from '../../../shared/components/casilla-legal/casilla-legal';
 
 @Component({
   selector: 'jobsy-upload-photo',
   standalone: true,
-  imports: [IconComponent, RouterLink],
+  imports: [IconComponent, RouterLink, CasillaLegalComponent],
   templateUrl: './subir-foto.html',
   styleUrl: './subir-foto.scss',
 })
 export class UploadPhotoPage {
   private profileService = inject(ProfileService);
+  private legal = inject(LegalService);
+  /** Autorizacion de uso de imagen (Front#79). */
+  readonly autorizaImagen = signal(false);
   private router = inject(Router);
 
   readonly preview = signal('');
@@ -47,9 +53,14 @@ export class UploadPhotoPage {
   subir(): void {
     const file = this.archivo();
     if (!file) return;
+    if (!this.autorizaImagen()) {
+      this.error.set('Marca la autorización de uso de imagen para guardar la foto.');
+      return;
+    }
 
     this.subiendo.set(true);
-    this.profileService.uploadPhoto(file).subscribe({
+    // La aceptacion queda en la bitacora antes de subir; si falla, no se sube.
+    this.legal.aceptar(aceptaciones('uso_imagen')).pipe(switchMap(() => this.profileService.uploadPhoto(file))).subscribe({
       next: () => this.router.navigate(['/app/perfil']),
       // Sin esto el boton se quedaba en "subiendo" si el servidor rechazaba la foto.
       error: (err: HttpErrorResponse) => {

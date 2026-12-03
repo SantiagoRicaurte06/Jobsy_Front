@@ -8,7 +8,7 @@
     @for (f of filtros; track f.value) {
       <button type="button"
         class="filtro_mis_postulaciones"
-        [class.is-active]="filtro() === f.value"
+        [class.is-active]="filtro() === f.value" [attr.aria-pressed]="filtro() === f.value"
         (click)="cambiarFiltro(f.value)">
         {{ f.label }}
       </button>

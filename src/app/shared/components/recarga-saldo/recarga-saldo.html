@@ -1,5 +1,6 @@
 <form class="recarga tarjeta" (submit)="recargar($event)">
   <h3>Recargar saldo</h3>
+  <jobsy-aviso-demo contexto="recarga" />
 
   <div class="recarga__montos" role="group" aria-label="Monto a recargar">
     @for (m of montos; track m) {

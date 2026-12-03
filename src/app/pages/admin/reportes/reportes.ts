@@ -9,6 +9,7 @@ import { ModalComponent } from '../../../shared/components/modal/modal';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { mensajeDe } from '../../../core/utils/errores';
+import { comoRefresco } from '../../../core/utils/refresco';
 
 const ETIQUETA: Record<ReportStatus, string> = {
   abierto: 'Abierto',
@@ -54,8 +55,8 @@ export class AdminReportsPage implements OnInit {
       if (id) this.reportService.cargarHilo(id, true);
       if (todo) this.reportService.cargar(true, true);
     };
-    const temporizador = setInterval(() => refrescar(++vuelta % 3 === 0), 5000);
-    const alVolver = () => refrescar(true);
+    const temporizador = setInterval(() => comoRefresco(() => refrescar(++vuelta % 3 === 0)), 5000);
+    const alVolver = () => comoRefresco(() => refrescar(true));
     document.addEventListener('visibilitychange', alVolver);
     this.destroyRef.onDestroy(() => {
       clearInterval(temporizador);

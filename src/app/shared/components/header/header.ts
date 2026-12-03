@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService, CartService, Notification, NotificationService } from '../../../core/services';
 import { LogoComponent } from '../logo/logo';
 import { IconComponent } from '../icon/icon';
+import { comoRefresco } from '../../../core/utils/refresco';
 
 /** Cabecera del sitio publico. Cambia segun haya sesion iniciada o no. */
 @Component({
@@ -48,7 +49,7 @@ export class HeaderComponent {
         return;
       }
       this.avisos.refresh();
-      const intervalo = setInterval(() => this.avisos.refresh(), 60_000);
+      const intervalo = setInterval(() => comoRefresco(() => this.avisos.refresh()), 60_000);
       onCleanup(() => clearInterval(intervalo));
     });
   }

@@ -6,6 +6,7 @@ import { AuthService } from '../../../core/services';
 import { HeaderComponent } from '../../components/header/header';
 import { FooterComponent } from '../../components/footer/footer';
 import { IconComponent } from '../../components/icon/icon';
+import { ReaceptarLegalComponent } from '../../components/reaceptar-legal/reaceptar-legal';
 
 interface ItemMenu {
   path: string;
@@ -22,7 +23,7 @@ interface ItemMenu {
 @Component({
   selector: 'jobsy-app-layout',
   standalone: true,
-  imports: [IconComponent, RouterOutlet, RouterLink, RouterLinkActive, HeaderComponent, FooterComponent],
+  imports: [ReaceptarLegalComponent, IconComponent, RouterOutlet, RouterLink, RouterLinkActive, HeaderComponent, FooterComponent],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.scss',
 })
@@ -56,6 +57,7 @@ export class AppLayoutComponent {
           ? [
               { path: '/app/mis-postulaciones', label: 'Mis postulaciones', icon: 'clipboard-list' },
               { path: '/app/contrataciones', label: 'Mis trabajos', icon: 'calendar' },
+              { path: '/app/estadisticas', label: 'Mis estadísticas', icon: 'chart-column' },
               { path: '/app/hoja-de-vida', label: 'Hoja de vida', icon: 'file-text' },
               { path: '/app/disponibilidad', label: 'Mi disponibilidad', icon: 'clock' },
             ]

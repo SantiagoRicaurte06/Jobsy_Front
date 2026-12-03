@@ -1,0 +1,44 @@
+<div class="doble-factor">
+  <h3>Verificación en dos pasos</h3>
+  @if (activo() === null) {
+    <p class="configuracion__hint" role="status">Consultando...</p>
+  } @else if (codigos().length) {
+    <p class="pildora_exito">Activada</p>
+    <p class="configuracion__hint">
+      Guarda estos códigos de recuperación en un lugar seguro. Cada uno sirve una sola vez si no
+      tienes acceso a tu correo, y no volveremos a mostrarlos.
+    </p>
+    <ul class="doble-factor__codigos">
+      @for (c of codigos(); track c) { <li><code>{{ c }}</code></li> }
+    </ul>
+    <button type="button" class="boton_simple boton_chico" (click)="codigos.set([])">Ya los guardé</button>
+  } @else if (activo()) {
+    <p class="configuracion__hint">
+      Activa: al iniciar sesión te pedimos un código que llega a tu correo. Te quedan {{ restantes() }} códigos de recuperación.
+    </p>
+    @if (desactivando()) {
+      <form (ngSubmit)="desactivar()">
+        <label class="etiqueta" for="pass2fa">Contraseña</label>
+        <input id="pass2fa" name="pass2fa" type="password" class="campo" autocomplete="current-password"
+          [ngModel]="password()" (ngModelChange)="password.set($event)" />
+        <button type="submit" class="boton_secundario boton_chico" [disabled]="ocupado()">Desactivar</button>
+        <button type="button" class="boton_simple boton_chico" (click)="desactivando.set(false)">Cancelar</button>
+      </form>
+    } @else {
+      <button type="button" class="boton_simple boton_chico" (click)="desactivando.set(true)">Desactivar</button>
+    }
+  } @else if (desafio()) {
+    <form (ngSubmit)="confirmar()">
+      <label class="etiqueta" for="codigo2fa">Código enviado a tu correo</label>
+      <input id="codigo2fa" name="codigo2fa" class="campo" autocomplete="one-time-code" maxlength="6"
+        [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+      <button type="submit" class="boton_secundario boton_chico" [disabled]="ocupado()">Confirmar y activar</button>
+    </form>
+  } @else {
+    <p class="configuracion__hint">
+      Además de tu contraseña, al iniciar sesión te pediremos un código que llega a tu correo.
+    </p>
+    <button type="button" class="boton_secundario boton_chico" [disabled]="ocupado()" (click)="empezar()">Activar</button>
+  }
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+</div>

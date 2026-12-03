@@ -11,6 +11,9 @@
       <div>
         <h1>Hoja de vida</h1>
       </div>
+      @if (pideAutorizacion()) {
+        <jobsy-casilla-legal documento="autorizacion_perfil" [(marcada)]="autorizaPerfil" />
+      }
       <div>
         <button type="button" class="boton_simple boton_chico" [disabled]="!hayContenido() || hayCambios()" (click)="descargarPdf()"
           [title]="!hayContenido() ? 'Completa tu hoja de vida para descargarla' : hayCambios() ? 'Guarda los cambios antes de descargar' : ''">

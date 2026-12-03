@@ -6,6 +6,12 @@ import { ApplicationService, AuthService, EmployeeService, HiringService, Hiring
 import { Application, Employee, Job } from '../../../core/models';
 import { BarChartComponent, BarDatum } from '../../../shared/components/bar-chart/bar-chart';
 
+/** Misma fecha de mes y ano: antes contaba el mismo mes de otro ano (Front#101). */
+export function esDelMes(fecha: string, hoy: Date): boolean {
+  const f = new Date(fecha);
+  return f.getFullYear() === hoy.getFullYear() && f.getMonth() === hoy.getMonth();
+}
+
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 /**
@@ -45,8 +51,7 @@ export class VisualReportPage implements OnInit {
 
   readonly kpis = computed(() => {
     const posts = this.postulacionesUsuario();
-    const mes = new Date().getMonth();
-    const esteMes = posts.filter((p) => new Date(p.fechaPostulacion).getMonth() === mes).length;
+    const esteMes = posts.filter((p) => esDelMes(p.fechaPostulacion, new Date())).length;
     const respondidas = posts.filter((p) => p.estado === 'aceptada' || p.estado === 'rechazada').length;
     const completadas = this.contrataciones().filter((c) => c.estado === 'completada').length;
     const e = this.empleado();

@@ -35,3 +35,21 @@ describe('Contrataciones: estado vacío por filtro', () => {
     });
   }
 });
+
+/** Front#92: el filtro activo se anuncia a lectores de pantalla. */
+describe('HiringsPage: filtros accesibles', () => {
+  it('marca con aria-pressed solo el filtro activo', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [HiringsPage],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const f = TestBed.createComponent(HiringsPage);
+    f.detectChanges();
+    const botones = () => [...(f.nativeElement as HTMLElement).querySelectorAll('.filtros_contrataciones button')];
+    expect(botones().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    (botones()[2] as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(botones().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
+  });
+});

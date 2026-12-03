@@ -140,19 +140,6 @@ export const routes: Routes = [
         title: 'Sobre Nosotros — Jobsy',
       },
       {
-        path: 'empresa/blog',
-        loadComponent: () => import('./pages/empresa/blog/blog').then((m) => m.BlogPage),
-        title: 'Blog — Jobsy',
-      },
-      {
-        path: 'empresa/trabaja-con-nosotros',
-        loadComponent: () =>
-          import('./pages/empresa/trabaja-con-nosotros/trabaja-con-nosotros').then(
-            (m) => m.CareersPage,
-          ),
-        title: 'Trabaja con Nosotros — Jobsy',
-      },
-      {
         path: 'empresa/prensa',
         loadComponent: () => import('./pages/empresa/prensa/prensa').then((m) => m.PressPage),
         title: 'Prensa — Jobsy',
@@ -351,6 +338,8 @@ export const routes: Routes = [
 
       {
         path: 'hoja-de-vida',
+        // Solo empleados (Front#99); el MID responde 403 a los demas.
+        canActivate: [roleGuard(['empleado'])],
         loadComponent: () => import('./pages/hoja-vida/hoja-vida/hoja-vida').then((m) => m.ResumePage),
         canDeactivate: [cambiosPendientesGuard],
         title: 'Hoja de vida — Jobsy',
@@ -363,11 +352,15 @@ export const routes: Routes = [
           import('./pages/reportes/centro-reportes/centro-reportes').then((m) => m.ReportCenterPage),
         title: 'Centro de reportes — Jobsy',
       },
+      // Estadisticas del trabajador, fuera de Soporte (Front#101). Solo
+      // empleados: los indicadores son de postulaciones.
+      { path: 'reportes/visual', redirectTo: 'estadisticas', pathMatch: 'full' },
       {
-        path: 'reportes/visual',
+        path: 'estadisticas',
+        canActivate: [roleGuard(['empleado'])],
         loadComponent: () =>
           import('./pages/reportes/reporte-visual/reporte-visual').then((m) => m.VisualReportPage),
-        title: 'Reporte visual — Jobsy',
+        title: 'Mis estadísticas — Jobsy',
       },
 
       {
@@ -397,12 +390,9 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/cuenta/cuenta/cuenta').then((m) => m.AccountPage),
         title: 'Mi cuenta — Jobsy',
         children: [
-          { path: '', redirectTo: 'informacion', pathMatch: 'full' },
-          {
-            path: 'informacion',
-            loadComponent: () =>
-              import('./pages/cuenta/informacion/informacion').then((m) => m.AccountInfoPage),
-          },
+          // Informacion repetia el Perfil (Front#99): la cuenta abre en Plan.
+          { path: '', redirectTo: 'plan', pathMatch: 'full' },
+          { path: 'informacion', redirectTo: 'plan', pathMatch: 'full' },
           {
             path: 'plan',
             loadComponent: () =>
@@ -473,6 +463,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/reportes/reportes').then((m) => m.AdminReportsPage),
         title: 'Reportes — Admin Jobsy',
+      },
+      {
+        path: 'documentos',
+        loadComponent: () =>
+          import('./pages/admin/documentos/documentos').then((m) => m.AdminDocumentosPage),
+        title: 'Documentos — Admin Jobsy',
       },
       {
         path: 'auditoria',

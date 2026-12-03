@@ -34,6 +34,8 @@
       <li><jobsy-icon name="check" /> Preferiblemente cuadrada (1:1)</li>
     </ul>
 
+    <jobsy-casilla-legal documento="uso_imagen" [(marcada)]="autorizaImagen" />
+
     <footer class="subir-foto__actions">
       @if (preview()) {
         <button type="button" class="boton_simple" (click)="quitar()">Quitar</button>

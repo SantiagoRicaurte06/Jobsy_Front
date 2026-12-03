@@ -44,8 +44,13 @@
       </nav>
 
       <div class="herramientas_marco_admin">
-        <input #q type="search" class="buscador_marco_admin" maxlength="100" placeholder="Buscar productos por nombre o SKU" aria-label="Buscar productos"
-          (keydown.enter)="buscar(q.value)" />
+        @if (enTienda()) {
+          <!-- Solo en las vistas de tienda: siempre lleva a Productos (Front#104, opcion A). -->
+          <div role="search">
+            <input #q type="search" class="buscador_marco_admin" maxlength="100" placeholder="Buscar productos por nombre o SKU" aria-label="Buscar productos"
+              (keydown.enter)="buscar(q.value)" />
+          </div>
+        }
         <div class="avisos_marco_admin">
           <button type="button" class="boton_icono_marco_admin" aria-label="Pendientes"
             [attr.aria-expanded]="avisosAbiertos()" (click)="avisosAbiertos.set(!avisosAbiertos())">

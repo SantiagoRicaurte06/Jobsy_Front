@@ -11,7 +11,6 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class AccountPage {
   readonly tabs = [
-    { path: 'informacion', label: 'Información' },
     { path: 'plan', label: 'Plan' },
     { path: 'metodos-pago', label: 'Métodos de pago' },
   ];

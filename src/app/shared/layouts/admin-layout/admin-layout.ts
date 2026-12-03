@@ -49,6 +49,7 @@ export class AdminLayoutComponent {
       title: 'Soporte',
       items: [
         { path: '/admin/reportes', label: 'Reportes', icon: 'flag', badge: this.reportService.reportesAbiertos() || null },
+        { path: '/admin/documentos', label: 'Documentos', icon: 'file-text', badge: null },
         { path: '/admin/auditoria', label: 'Auditoría', icon: 'shield', badge: null },
       ],
     },
@@ -84,6 +85,9 @@ export class AdminLayoutComponent {
         : []),
     ];
   });
+
+  /** El buscador de productos solo tiene sentido en las vistas de tienda. */
+  readonly enTienda = computed(() => /^\/admin\/(productos|inventario|categorias)(\/|\?|$)/.test(this.url()));
 
   buscar(termino: string): void {
     this.router.navigate(['/admin/productos'], { queryParams: { q: termino.trim() || null } });

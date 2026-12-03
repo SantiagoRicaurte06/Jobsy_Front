@@ -26,11 +26,9 @@ describe('SettingsPage', () => {
     expect(component).toBeTruthy();
   });
 
-  it('no ofrece una verificacion en dos pasos que el login no aplica (#89)', () => {
+  it('ofrece la verificación en dos pasos real (#110)', () => {
     fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('[name="dobleFactor"]')).toBeNull();
-    expect(el.textContent).not.toContain('Verificación en dos pasos');
+    expect((fixture.nativeElement as HTMLElement).querySelector('jobsy-doble-factor')).toBeTruthy();
   });
 
   it('solo muestra las preferencias de privacidad que tienen efecto (MID#49)', () => {
