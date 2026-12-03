@@ -31,6 +31,8 @@ export interface Hiring {
   fecha: string;
   /** De que lado esta quien consulta, para decidir que acciones ofrecer. */
   soyEmpleador: boolean;
+  /** Quien pregunta ya dejo su resena de este servicio (lo dice el MID). */
+  yaResenada?: boolean;
   agenda?: ScheduleSlot[];
   /** Titulo de la oferta y nombre de la otra parte. */
   titulo?: string;

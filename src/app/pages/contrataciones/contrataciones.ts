@@ -83,9 +83,8 @@ export class HiringsPage implements OnInit {
     return { dias, inicio: h.horaInicio || null, fin: sumarHoras(h.horaInicio, h.duracionHoras) };
   }
 
-  /** Resena en curso (una a la vez) y las contrataciones ya resenadas en esta visita. */
+  /** Resena en curso (una a la vez). Cuales ya se resenaron lo dice el servidor (yaResenada). */
   readonly resena = signal<{ id: string; calificacion: number; comentario: string } | null>(null);
-  readonly resenadas = signal<string[]>([]);
 
   ngOnInit(): void {
     this.cargar();
@@ -155,7 +154,7 @@ export class HiringsPage implements OnInit {
       next: (act) => {
         this.lista.update((l) => l.map((x) => (x.id === h.id ? { ...x, ...act, titulo: x.titulo, contraparte: x.contraparte } : x)));
         this.ocupado.set(null);
-        this.aviso.set('Servicio finalizado. Ahora puedes dejar una reseña.');
+        this.aviso.set('Servicio finalizado. Ahora pueden dejar su reseña.');
         this.resena.set({ id: h.id, calificacion: 5, comentario: '' });
       },
       error: (err: HttpErrorResponse) => {
@@ -185,7 +184,7 @@ export class HiringsPage implements OnInit {
       .addReview({ sobreUsuarioId: h.contraparteId, postulacionId: h.postulacionId, calificacion: r.calificacion, comentario: r.comentario.trim() })
       .subscribe({
         next: () => {
-          this.resenadas.update((l) => [...l, h.id]);
+          this.lista.update((l) => l.map((x) => (x.id === h.id ? { ...x, yaResenada: true } : x)));
           this.resena.set(null);
           this.ocupado.set(null);
           this.aviso.set(`Gracias. Tu reseña para ${h.contraparte ?? 'esta persona'} quedó publicada.`);

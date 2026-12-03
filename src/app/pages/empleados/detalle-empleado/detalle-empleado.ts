@@ -43,12 +43,6 @@ export class EmployeeDetailPage implements OnInit {
   readonly disponibilidad = signal<ScheduleSlot[]>([]);
   readonly diasDisponibles = computed(() => this.disponibilidad().map((f) => f.dia));
 
-  // ---- Formulario "deja tu resena" ----
-  readonly nuevaCalificacion = signal(0);
-  readonly nuevoComentario = signal('');
-  readonly enviandoResena = signal(false);
-  readonly errorResena = signal('');
-
   // ---- Guardar perfil ----
   readonly guardado = signal(false);
   readonly guardando = signal(false);
@@ -103,53 +97,5 @@ export class EmployeeDetailPage implements OnInit {
         this.errorGuardado.set(mensajeDe(e, 'No pudimos guardar el perfil. Intenta de nuevo.'));
       },
     });
-  }
-
-  setCalificacion(n: number): void {
-    this.nuevaCalificacion.set(n);
-  }
-
-  /**
-   * Publica la resena.
-   *
-   * El servidor solo la acepta de alguien que haya trabajado con esta
-   * persona; si no, lo dice. Antes se guardaba en localStorage y la veia
-   * unicamente quien la escribio.
-   */
-  enviarResena(event: Event): void {
-    event.preventDefault();
-
-    const usuario = this.auth.user();
-    if (!usuario || this.nuevaCalificacion() === 0) return;
-
-    const comentario = this.nuevoComentario().trim();
-    if (!comentario) {
-      this.errorResena.set('Escribe un comentario.');
-      return;
-    }
-
-    this.enviandoResena.set(true);
-    this.errorResena.set('');
-
-    this.employeeService
-      .addReview({
-        sobreUsuarioId: this.id(),
-        calificacion: this.nuevaCalificacion(),
-        comentario,
-      })
-      .subscribe({
-        next: (creada) => {
-          this.resenas.update((list) => [creada, ...list]);
-          this.nuevaCalificacion.set(0);
-          this.nuevoComentario.set('');
-          this.enviandoResena.set(false);
-        },
-        error: (e: HttpErrorResponse) => {
-          this.enviandoResena.set(false);
-          this.errorResena.set(
-            mensajeDe(e, 'Solo puedes valorar a alguien con quien hayas trabajado.'),
-          );
-        },
-      });
   }
 }
