@@ -28,8 +28,9 @@ sql(`update core.usuarios set id_roles_usuarios = 1 where id_usuarios = ${admin.
 const fila = sql(`select id_modalidad_trabajo, anios_experiencia, (select count(*) from information_schema.columns where table_schema='empleo' and table_name='perfiles_empleado' and column_name='distancia_max_km'), (select nombre from catalogo.niveles_experiencia n where n.id_nivel_experiencia = p.id_nivel_experiencia) from empleo.perfiles_empleado p where id_usuarios = ${empleado.id}`);
 const [idMod, anios, dist, nivel] = fila.split('|');
 const nombreMod = sql(`select nombre from catalogo.modalidades_trabajo where id_modalidad_trabajo = ${idMod}`);
-registrar('MID#58', 'Se eligen 2 modalidades y la base guarda solo una', true,
-  `Enviadas: por_horas, fin_de_semana. Guardada: 1 columna id_modalidad_trabajo=${idMod} (${nombreMod}). No hay tabla N:M.`);
+const todas = sql(`select modalidades from empleo.perfiles_empleado where id_usuarios = ${empleado.id}`);
+registrar('MID#58', 'Se eligen 2 modalidades y la base guarda solo una', todas !== 'por_horas,fin_de_semana',
+  `Enviadas: por_horas, fin_de_semana. Columna modalidades="${todas}"; id_modalidad_trabajo=${idMod} (${nombreMod}, la primera).`);
 registrar('MID#58', 'Años de experiencia deducidos del primer número del texto', anios === '2',
   `Texto "Trabajé en 2 casas durante más de cinco años" → anios_experiencia=${anios}, nivel=${nivel}`);
 registrar('Front#93', 'La distancia máxima sigue en la base aunque nada la use', dist !== '0', `columna distancia_max_km presente=${dist !== '0'} (se envió distanciaKm=30 y el registro respondió bien)`);
