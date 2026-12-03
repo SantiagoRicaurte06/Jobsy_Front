@@ -32,7 +32,8 @@ export class ResumePage implements OnInit {
   readonly experiencias = signal<Experiencia[]>([]);
   readonly educacion = signal<Estudio[]>([]);
   readonly habilidades = signal<string[]>([]);
-  readonly certificaciones = signal<string[]>([]);
+  /** Mismo tope que el servidor (MID validarHojaVida). */
+  readonly maxExperiencias = 20;
   readonly nuevaHabilidad = signal('');
 
   ngOnInit(): void {
@@ -41,7 +42,6 @@ export class ResumePage implements OnInit {
       this.experiencias.set(r.experiencias);
       this.educacion.set(r.educacion);
       this.habilidades.set(r.habilidades);
-      this.certificaciones.set(r.certificaciones);
       this.cargando.set(false);
     });
   }
@@ -130,7 +130,7 @@ export class ResumePage implements OnInit {
         experiencias: this.experiencias(),
         educacion: this.educacion(),
         habilidades: this.habilidades(),
-        certificaciones: this.certificaciones(),
+        // Las certificaciones no se editan aqui: no se envian para no tocarlas.
       })
       .subscribe({
         next: () => {
