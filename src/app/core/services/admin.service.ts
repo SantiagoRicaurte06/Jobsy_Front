@@ -125,6 +125,12 @@ export class AdminService {
     return this.api.post<RefundResult>(`${this.path}/admin/pedidos/${id}/reembolsar`, { motivo });
   }
 
+  /** Mueve un pedido por el ciclo de envio; el servidor valida la transicion. */
+  setOrderStatus(id: string, estado: 'procesando' | 'enviado' | 'entregado'): Observable<Order> {
+    if (environment.useMocks) return mockResponse({ id, estado } as Order);
+    return this.api.put<Order>(`${this.path}/admin/pedidos/${id}/estado`, { estado });
+  }
+
   // ---- Catalogo ----
 
   /** Incluye los productos en borrador, que la tienda publica no muestra. */

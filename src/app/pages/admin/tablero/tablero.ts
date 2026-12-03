@@ -106,7 +106,32 @@ export class AdminDashboardPage implements OnInit {
 
   /** Solo se reembolsa lo que ya se cobro. */
   reembolsable(o: Order): boolean {
-    return o.estado === 'pagado' || o.estado === 'enviado' || o.estado === 'entregado';
+    return ['pagado', 'procesando', 'enviado', 'entregado'].includes(o.estado);
+  }
+
+  /** Siguiente paso del ciclo de envio (MID#54), o null si ya no avanza. */
+  siguiente(o: Order): { estado: 'procesando' | 'enviado' | 'entregado'; texto: string } | null {
+    if (o.estado === 'pagado') return { estado: 'procesando', texto: 'Preparar' };
+    if (o.estado === 'procesando') return { estado: 'enviado', texto: 'Marcar enviado' };
+    if (o.estado === 'enviado') return { estado: 'entregado', texto: 'Marcar entregado' };
+    return null;
+  }
+
+  avanzar(o: Order): void {
+    const s = this.siguiente(o);
+    if (!s) return;
+    this.reembolsando.set(o.id);
+    this.adminService.setOrderStatus(o.id, s.estado).subscribe({
+      next: () => {
+        this.recentOrders.update((lista) => lista.map((x) => (x.id === o.id ? { ...x, estado: s.estado } : x)));
+        this.avisoReembolso.set(`Pedido ${o.numero}: ${s.estado}. Se avisó al comprador.`);
+        this.reembolsando.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.avisoReembolso.set(err?.error?.error?.mensaje ?? 'No se pudo cambiar el estado del pedido.');
+        this.reembolsando.set(null);
+      },
+    });
   }
 
   reembolsar(o: Order): void {
