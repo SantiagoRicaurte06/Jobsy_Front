@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
-import { AuthService } from '../../../core/services';
+import { AuthService, LegalService } from '../../../core/services';
 import { HojaVidaAtsComponent } from '../../../shared/components/hoja-vida-ats/hoja-vida-ats';
 import { seguirCambios } from '../../../core/utils/cambios';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +10,10 @@ import * as R from '../../../core/validation/reglas';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { camposDe, enfocarPrimerError, mensajeDe } from '../../../core/utils/errores';
+import { Observable, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+import { aceptaciones, VERSIONES } from '../../legal/textos';
+import { CasillaLegalComponent } from '../../../shared/components/casilla-legal/casilla-legal';
 
 /** Los sub-objetos de Resume son anonimos, asi que los tipamos aqui. */
 type Experiencia = Resume['experiencias'][number];
@@ -18,12 +22,16 @@ type Estudio = Resume['educacion'][number];
 @Component({
   selector: 'jobsy-resume',
   standalone: true,
-  imports: [IconComponent, FormsModule, LoadingSpinnerComponent, HojaVidaAtsComponent],
+  imports: [CasillaLegalComponent, IconComponent, FormsModule, LoadingSpinnerComponent, HojaVidaAtsComponent],
   templateUrl: './hoja-vida.html',
   styleUrl: './hoja-vida.scss',
 })
 export class ResumePage implements OnInit {
   private resumeService = inject(ResumeService);
+  private legal = inject(LegalService);
+  /** Autorizacion de perfil (Front#79): se pide solo si no esta aceptada la version vigente. */
+  readonly pideAutorizacion = signal(false);
+  readonly autorizaPerfil = signal(false);
 
   readonly cargando = signal(true);
   readonly errorCarga = signal('');
@@ -70,6 +78,10 @@ export class ResumePage implements OnInit {
   ngOnInit(): void {
     this.cargando.set(true);
     this.errorCarga.set('');
+    this.legal.misAceptaciones().subscribe({
+      next: (v) => this.pideAutorizacion.set(v['autorizacion_perfil'] !== VERSIONES.autorizacion_perfil),
+      error: () => this.pideAutorizacion.set(true),
+    });
     this.resumeService.get().subscribe({
       next: (r) => {
         this.resumenProfesional.set(r.resumenProfesional);
@@ -182,19 +194,25 @@ export class ResumePage implements OnInit {
       this.error.set(n === 1 ? 'Revisa el campo marcado.' : `Revisa los ${n} campos marcados.`);
       return;
     }
+    if (this.pideAutorizacion() && !this.autorizaPerfil()) {
+      this.error.set('Marca la autorización para publicar tu hoja de vida.');
+      return;
+    }
     this.error.set('');
     this.guardando.set(true);
 
-    this.resumeService
+    const autorizar: Observable<unknown> = this.pideAutorizacion() ? this.legal.aceptar(aceptaciones('autorizacion_perfil')) : of(null);
+    autorizar.pipe(switchMap(() => this.resumeService
       .update({
         resumenProfesional: this.resumenProfesional(),
         experiencias: this.experiencias(),
         educacion: this.educacion(),
         habilidades: this.habilidades(),
         // Las certificaciones no se editan aqui: no se envian para no tocarlas.
-      })
+      })))
       .subscribe({
         next: (r) => {
+          this.pideAutorizacion.set(false);
           this.resumenProfesional.set(r.resumenProfesional);
           this.experiencias.set(r.experiencias);
           this.educacion.set(r.educacion);

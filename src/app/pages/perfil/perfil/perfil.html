@@ -118,6 +118,8 @@
           <label class="etiqueta" for="archivoDocumento">Archivo (PDF, JPG o PNG, máx. 10 MB)</label>
           <input id="archivoDocumento" class="campo" type="file" accept="application/pdf,image/jpeg,image/png" (change)="elegirArchivo($event)" />
 
+          <jobsy-casilla-legal documento="autorizacion_perfil" [(marcada)]="autorizaPerfil" />
+
           @if (errorDocumento()) {
             <p class="error" role="alert">{{ errorDocumento() }}</p>
           }
