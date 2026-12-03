@@ -30,4 +30,14 @@ describe('SettingsPage', () => {
     expect(el.querySelector('[name="dobleFactor"]')).toBeNull();
     expect(el.textContent).not.toContain('Verificación en dos pasos');
   });
+
+  it('solo muestra las preferencias de privacidad que tienen efecto (MID#49)', () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    for (const sin of ['hvVisible', 'mostrarCorreo', 'mostrarTelefono', 'mostrarUbicacion']) {
+      expect(el.querySelector(`[name="${sin}"]`)).toBeNull();
+    }
+    expect(el.querySelector('[name="perfilPublico"]')).not.toBeNull();
+    expect(el.querySelector('[name="aparecerBusquedas"]')).not.toBeNull();
+  });
 });

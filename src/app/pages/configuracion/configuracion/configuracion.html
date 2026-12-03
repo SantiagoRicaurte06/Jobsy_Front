@@ -86,7 +86,7 @@
       <li>
         <div>
           <strong id="cfg-perfilPublico">Perfil público</strong>
-          <span id="cfg-perfilPublico-ayuda">Cualquiera puede abrir tu perfil.</span>
+          <span id="cfg-perfilPublico-ayuda">Si lo desactivas, solo te ven quienes tienen una postulación o contratación contigo.</span>
         </div>
         <input type="checkbox" role="switch" class="configuracion__switch" name="perfilPublico" aria-labelledby="cfg-perfilPublico" aria-describedby="cfg-perfilPublico-ayuda"
           [ngModel]="valores().perfilPublico" (ngModelChange)="set('perfilPublico', $event)" />
@@ -101,41 +101,7 @@
           [ngModel]="valores().aparecerBusquedas" (ngModelChange)="set('aparecerBusquedas', $event)" />
       </li>
 
-      <li>
-        <div>
-          <strong id="cfg-hvVisible">Hoja de vida visible</strong>
-          <span id="cfg-hvVisible-ayuda">Los empleadores pueden ver tu hoja de vida.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="hvVisible" aria-labelledby="cfg-hvVisible" aria-describedby="cfg-hvVisible-ayuda"
-          [ngModel]="valores().hvVisible" (ngModelChange)="set('hvVisible', $event)" />
-      </li>
-
-      <li>
-        <div>
-          <strong id="cfg-mostrarCorreo">Mostrar correo</strong>
-          <span id="cfg-mostrarCorreo-ayuda">Tu correo aparece en tu perfil.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="mostrarCorreo" aria-labelledby="cfg-mostrarCorreo" aria-describedby="cfg-mostrarCorreo-ayuda"
-          [ngModel]="valores().mostrarCorreo" (ngModelChange)="set('mostrarCorreo', $event)" />
-      </li>
-
-      <li>
-        <div>
-          <strong id="cfg-mostrarTelefono">Mostrar teléfono</strong>
-          <span id="cfg-mostrarTelefono-ayuda">Solo visible tras confirmar una contratación.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="mostrarTelefono" aria-labelledby="cfg-mostrarTelefono" aria-describedby="cfg-mostrarTelefono-ayuda"
-          [ngModel]="valores().mostrarTelefono" (ngModelChange)="set('mostrarTelefono', $event)" />
-      </li>
-
-      <li>
-        <div>
-          <strong id="cfg-mostrarUbicacion">Mostrar ubicación</strong>
-          <span id="cfg-mostrarUbicacion-ayuda">Tu ciudad y barrio aparecen en tu perfil.</span>
-        </div>
-        <input type="checkbox" role="switch" class="configuracion__switch" name="mostrarUbicacion" aria-labelledby="cfg-mostrarUbicacion" aria-describedby="cfg-mostrarUbicacion-ayuda"
-          [ngModel]="valores().mostrarUbicacion" (ngModelChange)="set('mostrarUbicacion', $event)" />
-      </li>
+      <!-- Hoja de vida visible y mostrar correo, teléfono y ubicación se retiraron: no controlaban nada (MID#49). -->
     </ul>
   </section>
 
