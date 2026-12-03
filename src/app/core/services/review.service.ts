@@ -25,6 +25,12 @@ export class ReviewService {
     return this.api.get<ProductReview[]>(`${this.path}/productos/${productId}/resenas`);
   }
 
+  /** Si el usuario puede reseñar (compró el producto y no lo reseñó) y, si no, por qué. */
+  canReview(productId: string): Observable<{ puede: boolean; motivo?: string }> {
+    if (environment.useMocks) return mockResponse({ puede: true });
+    return this.api.get<{ puede: boolean; motivo?: string }>(`${this.path}/productos/${productId}/resenas/puedo`);
+  }
+
   addReview(productId: string, data: { calificacion: number; titulo: string; comentario: string; fotos: File[] }): Observable<ProductReview> {
     const form = new FormData();
     form.append('calificacion', String(data.calificacion));

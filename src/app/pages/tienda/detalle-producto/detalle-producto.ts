@@ -124,10 +124,22 @@ export class ProductDetailPage implements OnInit {
       this.router.navigate(['/auth/login'], { queryParams: { redirect: this.router.url } });
       return;
     }
-    this.mostrarFormulario.update((v) => !v);
     this.mensajeError.set(null);
     this.mensajeExito.set(null);
+    this.noPuedeResenar.set(null);
+    if (this.mostrarFormulario()) {
+      this.mostrarFormulario.set(false);
+      return;
+    }
+    // Solo reseña quien compró y aún no reseñó: se pregunta antes de abrir el formulario.
+    this.reviewService.canReview(this.id()).subscribe({
+      next: (r) => (r.puede ? this.mostrarFormulario.set(true) : this.noPuedeResenar.set(r.motivo ?? 'No puedes reseñar este producto.')),
+      error: () => this.mostrarFormulario.set(true),
+    });
   }
+
+  /** Por qué el usuario no puede reseñar (sin compra o reseña ya publicada). */
+  readonly noPuedeResenar = signal<string | null>(null);
 
   setCalificacion(estrellas: number): void {
     this.nuevaCalificacion = estrellas;

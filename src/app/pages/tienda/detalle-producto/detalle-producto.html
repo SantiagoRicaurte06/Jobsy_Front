@@ -123,6 +123,13 @@
         </div>
       }
 
+      @if (noPuedeResenar()) {
+        <div class="detalle-producto__alert detalle-producto__alert--error" role="status">
+          <span><jobsy-icon name="triangle-alert" /></span>
+          <p>{{ noPuedeResenar() }}</p>
+        </div>
+      }
+
       <!-- Formulario para dejar reseña -->
       @if (mostrarFormulario()) {
         <div class="detalle-producto__form-card tarjeta">
