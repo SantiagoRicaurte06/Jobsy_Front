@@ -4,6 +4,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
 import { SettingsPage } from './configuracion';
+import { SettingsService } from '../../../core/services';
+import { of } from 'rxjs';
 
 describe('SettingsPage', () => {
   let component: SettingsPage;
@@ -39,5 +41,17 @@ describe('SettingsPage', () => {
     }
     expect(el.querySelector('[name="perfilPublico"]')).not.toBeNull();
     expect(el.querySelector('[name="aparecerBusquedas"]')).not.toBeNull();
+  });
+
+  it('no deja confirmar la baja si hay bloqueos y los explica (MID#62)', () => {
+    const settings = TestBed.inject(SettingsService);
+    vi.spyOn(settings, 'resumenBaja').mockReturnValue(of({ contratacionesActivas: 1, pedidosEnCurso: 0, ofertasAbiertas: 0,
+      postulacionesAbiertas: 0, saldo: 0, suscripcionActiva: false, puedeDarseDeBaja: false,
+      bloqueos: ['Tienes 1 contratacion(es) activa(s): finalizalas o cancelalas primero.'] }));
+    component.pedirBaja();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain('contratacion(es) activa(s)');
+    expect((el.querySelector('.configuracion__delete') as HTMLButtonElement).disabled).toBe(true);
   });
 });

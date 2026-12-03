@@ -158,10 +158,31 @@
     <p class="configuracion__hint">
       Tu perfil dejará de aparecer y no podrás volver a entrar. Las contrataciones,
       pedidos y reseñas en los que participaste se conservan, porque forman parte del
-      historial de las otras personas.
+      historial de las otras personas. Para que borremos tus datos personales, escribe
+      al correo de la Política de tratamiento de datos.
     </p>
 
     @if (confirmandoBaja()) {
+      @if (resumenBaja(); as r) {
+        @if (r.bloqueos.length) {
+          <div role="alert">
+            <p class="error">Todavía no puedes eliminar tu cuenta:</p>
+            <ul>@for (b of r.bloqueos; track b) { <li class="error">{{ b }}</li> }</ul>
+          </div>
+        } @else {
+          <p class="configuracion__hint">Al eliminarla:</p>
+          <ul class="configuracion__hint">
+            @if (r.ofertasAbiertas) { <li>Se cerrarán tus {{ r.ofertasAbiertas }} oferta(s) publicada(s).</li> }
+            @if (r.postulacionesAbiertas) { <li>Se retirarán tus {{ r.postulacionesAbiertas }} postulación(es) en curso.</li> }
+            @if (r.suscripcionActiva) { <li>Se cancelará la renovación de tu plan.</li> }
+            @if (r.saldo > 0) { <li>Te devolveremos tu saldo de {{ r.saldo | cop }}: abriremos un caso con soporte.</li> }
+            <li>Se vaciará tu carrito y se cerrarán tus sesiones en todos los equipos.</li>
+          </ul>
+        }
+      } @else if (!errorBaja()) {
+        <p class="configuracion__hint">Revisando tu cuenta…</p>
+      }
+
       <div class="grupo_campo">
         <label class="etiqueta" for="passBaja">Escribe tu contraseña para confirmar</label>
         <input id="passBaja" maxlength="72" type="password" class="campo" autocomplete="current-password"
@@ -172,7 +193,7 @@
         <p class="error" role="alert">{{ errorBaja() }}</p>
       }
 
-      <button type="button" class="configuracion__delete" (click)="confirmarBaja()">
+      <button type="button" class="configuracion__delete" (click)="confirmarBaja()" [disabled]="!resumenBaja()?.puedeDarseDeBaja">
         Sí, eliminar mi cuenta
       </button>
       <button type="button" class="boton_secundario boton_chico" (click)="cancelarBaja()">

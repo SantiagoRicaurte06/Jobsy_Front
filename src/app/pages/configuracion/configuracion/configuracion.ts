@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { switchMap } from 'rxjs';
 import { SettingsService, UserSettings, AuthService } from '../../../core/services';
+import { CopPipe } from '../../../shared/pipes';
+import { ResumenBaja } from '../../../core/services/settings.service';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { mensajeDe } from '../../../core/utils/errores';
 
@@ -35,7 +37,7 @@ const POR_DEFECTO: UserSettings = {
 @Component({
   selector: 'jobsy-settings',
   standalone: true,
-  imports: [IconComponent, FormsModule],
+  imports: [IconComponent, FormsModule, CopPipe],
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.scss',
 })
@@ -131,10 +133,18 @@ export class SettingsPage implements OnInit {
 
   // ---- Baja de la cuenta ----
 
+  /** Lo que pasara con la baja; se pide antes de dejar confirmar (MID#62). */
+  readonly resumenBaja = signal<ResumenBaja | null>(null);
+
   pedirBaja(): void {
     this.confirmandoBaja.set(true);
     this.passwordBaja.set('');
     this.errorBaja.set('');
+    this.resumenBaja.set(null);
+    this.settings.resumenBaja().subscribe({
+      next: (r) => this.resumenBaja.set(r),
+      error: (e: HttpErrorResponse) => this.errorBaja.set(mensajeDe(e, 'No pudimos revisar tu cuenta. Intenta de nuevo.')),
+    });
   }
 
   cancelarBaja(): void {
