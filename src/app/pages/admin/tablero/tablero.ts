@@ -107,7 +107,7 @@ export class AdminDashboardPage implements OnInit {
 
   /** Solo se reembolsa lo que ya se cobro. */
   reembolsable(o: Order): boolean {
-    return ['pagado', 'procesando', 'enviado', 'entregado'].includes(o.estado);
+    return ['pagado', 'procesando', 'enviado', 'entregado', 'devolucion_solicitada'].includes(o.estado);
   }
 
   /** Siguiente paso del ciclo de envio (MID#54), o null si ya no avanza. */
@@ -116,6 +116,31 @@ export class AdminDashboardPage implements OnInit {
     if (o.estado === 'procesando') return { estado: 'enviado', texto: 'Marcar enviado' };
     if (o.estado === 'enviado') return { estado: 'entregado', texto: 'Marcar entregado' };
     return null;
+  }
+
+  /** Devolucion pedida por el comprador: aprobar (reembolsa) o rechazar, con motivo (MID#55). */
+  readonly porResolver = signal<{ pedido: Order; aprobar: boolean } | null>(null);
+
+  resolverDevolucion(motivo: string): void {
+    const r = this.porResolver();
+    this.porResolver.set(null);
+    if (!r) return;
+    if (motivo.trim().length < 3) {
+      this.avisoReembolso.set('Escribe el motivo de la decisión.');
+      return;
+    }
+    this.reembolsando.set(r.pedido.id);
+    this.adminService.resolveReturn(r.pedido.id, r.aprobar, motivo).subscribe({
+      next: (res) => {
+        this.recentOrders.update((l) => l.map((x) => (x.id === r.pedido.id ? { ...x, estado: res.estado as Order['estado'] } : x)));
+        this.avisoReembolso.set(res.mensaje);
+        this.reembolsando.set(null);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.avisoReembolso.set(mensajeDe(e, 'No se pudo resolver la devolución.'));
+        this.reembolsando.set(null);
+      },
+    });
   }
 
   avanzar(o: Order): void {

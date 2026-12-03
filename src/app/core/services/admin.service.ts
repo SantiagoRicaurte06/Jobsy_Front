@@ -118,6 +118,11 @@ export class AdminService {
    * Devuelve el dinero de un pedido cobrado (pagado, enviado o entregado) y
    * repone su stock. El servidor rechaza los que no estan cobrados.
    */
+  /** Aprueba (reembolsa) o rechaza la devolucion solicitada de un pedido. */
+  resolveReturn(id: string, aprobar: boolean, motivo: string): Observable<RefundResult> {
+    return this.api.post<RefundResult>(`${this.path}/admin/pedidos/${id}/devolucion`, { aprobar, motivo });
+  }
+
   refundOrder(id: string, motivo: string): Observable<RefundResult> {
     if (environment.useMocks) {
       return mockResponse({ pedidoId: id, monto: 0, estado: 'reembolsado', mensaje: 'Reembolso simulado.', stockRepuesto: true });

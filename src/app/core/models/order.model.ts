@@ -18,7 +18,9 @@ export type OrderStatus =
   | 'enviado'
   | 'entregado'
   | 'cancelado'
-  | 'reembolsado';
+  | 'reembolsado'
+  /** Retracto pedido por el comprador; lo resuelve la tienda (MID#55). */
+  | 'devolucion_solicitada';
 
 export interface OrderItem {
   productId: string;
