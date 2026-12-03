@@ -30,26 +30,6 @@
   </div>
 </section>
 
-<!-- ============ MENCIONES ============ -->
-<section class="contenedor seccion">
-  <div class="encabezado_seccion">
-    <h2>Jobsy en los medios</h2>
-  </div>
-
-  <div class="lista_menciones">
-    @for (m of menciones; track m.titulo) {
-      <div class="tarjeta fila_mencion">
-        <div>
-          <span class="pildora_naranja">{{ m.medio }}</span>
-          <h3 class="titulo_mencion">{{ m.titulo }}</h3>
-          <span class="texto_chico texto_gris">{{ m.fecha }}</span>
-        </div>
-        <jobsy-icon name="arrow-right" />
-      </div>
-    }
-  </div>
-</section>
-
 <!-- ============ CONTACTO DE PRENSA ============ -->
 <section class="llamada_institucional">
   <div class="interior_llamada_institucional">

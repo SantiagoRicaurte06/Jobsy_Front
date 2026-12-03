@@ -26,7 +26,6 @@ export const VERSIONES = {
   condiciones_compra: '1.0',
   autorizacion_perfil: '1.0',
   referencias_consentidas: '1.0',
-  boletin: '1.0',
   uso_imagen: '1.0',
 } as const;
 
@@ -98,7 +97,7 @@ const TERMINOS_SITIO: DocumentoLegal = {
     sec('propiedad', '5. Propiedad intelectual',
       p('La marca Jobsy, el diseño, los textos y el software del sitio son de Jobsy o de sus licenciantes. No puedes usarlos sin autorización escrita, salvo enlazar a la página principal.')),
     sec('datos', '6. Datos personales y cookies',
-      p('Si nos escribes, te suscribes al boletín o aceptas cookies opcionales, tratamos tus datos según la Política de Tratamiento de Datos Personales y la Política de Cookies.')),
+      p('Si nos escribes o aceptas cookies opcionales, tratamos tus datos según la Política de Tratamiento de Datos Personales y la Política de Cookies.')),
     sec('responsabilidad', '7. Responsabilidad',
       p('Jobsy procura que el sitio esté disponible y seguro, pero puede haber interrupciones por mantenimiento o fallas de terceros. Nada en estos términos limita la responsabilidad de Jobsy por dolo o culpa grave, ni los derechos que te da la Ley 1480 de 2011 como consumidor.')),
     sec('cambios', '8. Cambios',
@@ -218,7 +217,7 @@ const POLITICA_DATOS: DocumentoLegal = {
       p(`${E.razonSocial}, NIT ${E.nit}, ${E.direccion}, Yopal, Casanare. Correo para datos personales: ${E.correoDatos}. Teléfono: ${E.telefono}. Área que atiende: Soporte y protección de datos.`)),
     sec('datos', '2. Datos que tratamos y para qué',
       tabla(['Titulares', 'Datos', 'Finalidades'], [
-        ['Visitantes', 'Dirección IP, tipo de navegador y dispositivo, páginas vistas, almacenamiento local según la Política de Cookies; correo si se suscribe al boletín', 'Funcionamiento y seguridad del sitio; envío del boletín si lo autoriza'],
+        ['Visitantes', 'Dirección IP, tipo de navegador y dispositivo, páginas vistas, almacenamiento local según la Política de Cookies', 'Funcionamiento y seguridad del sitio'],
         ['Todos los usuarios registrados', 'Nombre, correo, teléfono, ciudad, fecha de nacimiento, género, nacionalidad, foto; credenciales (contraseña guardada solo como hash), sesiones, dispositivo, IP, intentos de ingreso; registro de actividad (fecha, hora, IP, navegador, identificador de dispositivo y operación realizada); aceptaciones de documentos legales; preferencias de privacidad y notificaciones', 'Crear y administrar la cuenta; autenticación y prevención de fraude y accesos indebidos; prueba de consentimientos y de las operaciones ante reclamos o procesos judiciales; atención de solicitudes; notificaciones del servicio'],
         ['Empleados', 'Tipo y número de documento, fecha y lugar de expedición, copia del documento, referencias; perfil (experiencia, tarifa, modalidad, zona, calificación); hoja de vida (estudios, experiencia, certificaciones, PDF)', 'Verificar identidad y referencias; mostrar el perfil a empleadores según sus preferencias; gestionar postulaciones y contrataciones'],
         ['Empleadores', 'Documento, dirección exacta y características del inmueble (tipo, tamaño, habitaciones, baños, mascotas, vigilancia), ofertas, tarifas y horarios', 'Publicar ofertas; verificar que el empleador existe; compartir la dirección solo con el empleado contratado'],

@@ -140,19 +140,6 @@ export const routes: Routes = [
         title: 'Sobre Nosotros — Jobsy',
       },
       {
-        path: 'empresa/blog',
-        loadComponent: () => import('./pages/empresa/blog/blog').then((m) => m.BlogPage),
-        title: 'Blog — Jobsy',
-      },
-      {
-        path: 'empresa/trabaja-con-nosotros',
-        loadComponent: () =>
-          import('./pages/empresa/trabaja-con-nosotros/trabaja-con-nosotros').then(
-            (m) => m.CareersPage,
-          ),
-        title: 'Trabaja con Nosotros — Jobsy',
-      },
-      {
         path: 'empresa/prensa',
         loadComponent: () => import('./pages/empresa/prensa/prensa').then((m) => m.PressPage),
         title: 'Prensa — Jobsy',

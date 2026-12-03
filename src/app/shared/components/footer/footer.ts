@@ -28,8 +28,6 @@ export class FooterComponent {
       title: 'Empresa',
       links: [
         { label: 'Sobre nosotros', path: '/empresa/sobre-nosotros' },
-        { label: 'Blog', path: '/empresa/blog' },
-        { label: 'Trabaja con nosotros', path: '/empresa/trabaja-con-nosotros' },
         { label: 'Prensa', path: '/empresa/prensa' },
       ],
     },
