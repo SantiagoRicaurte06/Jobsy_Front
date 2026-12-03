@@ -351,6 +351,8 @@ export const routes: Routes = [
 
       {
         path: 'hoja-de-vida',
+        // Solo empleados (Front#99); el MID responde 403 a los demas.
+        canActivate: [roleGuard(['empleado'])],
         loadComponent: () => import('./pages/hoja-vida/hoja-vida/hoja-vida').then((m) => m.ResumePage),
         canDeactivate: [cambiosPendientesGuard],
         title: 'Hoja de vida — Jobsy',
@@ -397,12 +399,9 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/cuenta/cuenta/cuenta').then((m) => m.AccountPage),
         title: 'Mi cuenta — Jobsy',
         children: [
-          { path: '', redirectTo: 'informacion', pathMatch: 'full' },
-          {
-            path: 'informacion',
-            loadComponent: () =>
-              import('./pages/cuenta/informacion/informacion').then((m) => m.AccountInfoPage),
-          },
+          // Informacion repetia el Perfil (Front#99): la cuenta abre en Plan.
+          { path: '', redirectTo: 'plan', pathMatch: 'full' },
+          { path: 'informacion', redirectTo: 'plan', pathMatch: 'full' },
           {
             path: 'plan',
             loadComponent: () =>

@@ -34,7 +34,6 @@ export class ProfilePage implements OnInit {
   readonly tiposDocumento: { value: UserDocumentType; label: string }[] = [
     { value: 'antecedentes', label: 'Certificado de antecedentes' },
     { value: 'foto', label: 'Foto del documento de identidad' },
-    { value: 'hoja_vida', label: 'Hoja de vida (PDF)' },
   ];
   readonly tipoElegido = signal<UserDocumentType>('antecedentes');
   readonly subiendo = signal(false);

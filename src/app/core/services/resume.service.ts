@@ -32,11 +32,4 @@ export class ResumeService {
     if (environment.useMocks) return mockResponse({ ...MOCK_RESUME, ...data });
     return this.api.put<Resume>(`${this.path}/hoja-de-vida`, data);
   }
-
-  uploadFile(file: File): Observable<{ url: string }> {
-    if (environment.useMocks) return mockResponse({ url: URL.createObjectURL(file) }, 800);
-    const form = new FormData();
-    form.append('cv', file);
-    return this.api.post<{ url: string }>(`${this.path}/hoja-de-vida/archivo`, form);
-  }
 }

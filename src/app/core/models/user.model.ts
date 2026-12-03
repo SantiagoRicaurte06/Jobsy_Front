@@ -41,7 +41,8 @@ export interface RespuestaLoginGoogle extends Partial<LoginResponse> {
 }
 
 /** Documento que el usuario sube para verificar su identidad. */
-export type UserDocumentType = 'antecedentes' | 'foto' | 'hoja_vida';
+/** La hoja de vida ya no se sube como documento (Front#99): la genera el sistema. */
+export type UserDocumentType = 'antecedentes' | 'foto';
 
 export interface UserDocument {
   id: string;

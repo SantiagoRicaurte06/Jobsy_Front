@@ -24,3 +24,18 @@ describe('ProfilePage', () => {
     expect(component).toBeTruthy();
   });
 });
+
+describe('ProfilePage (Front#99)', () => {
+  it('no ofrece subir la hoja de vida ni repite accesos del menú', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ProfilePage],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const f = TestBed.createComponent(ProfilePage);
+    expect(f.componentInstance.tiposDocumento.map((t) => t.value)).toEqual(['antecedentes', 'foto']);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('a[href="/app/configuracion"]')).toBeNull();
+    expect(el.querySelector('a[href="/app/hoja-de-vida"]')).toBeNull();
+  });
+});
