@@ -39,6 +39,7 @@
     }
 
     @if (suficiente()) {
+      <jobsy-aceptar-condiciones />
       <button type="button" class="boton_principal boton_ancho" [disabled]="procesando()" (click)="pagar()">
         {{ procesando() ? 'Procesando...' : 'Pagar ' + (cart.total() | cop) + ' con saldo' }}
       </button>

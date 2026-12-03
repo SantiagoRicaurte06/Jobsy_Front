@@ -113,13 +113,7 @@
           </div>
         }
 
-        <label class="casilla">
-          <input type="checkbox" [ngModel]="entrega.aceptaCondiciones()"
-            (ngModelChange)="entrega.aceptaCondiciones.set($event)" name="aceptaCondiciones" />
-          <span>Leí y acepto las <a routerLink="/legal/condiciones-compra" target="_blank">Condiciones de compra</a>,
-          incluido el derecho de retracto.</span>
-        </label>
-
+        <!-- La casilla de Condiciones de compra va en cada método, junto al botón de pagar (Jobsy_Front#90). -->
         <nav class="pago__methods" aria-label="Método de pago">
           @for (method of methods; track method.path) {
             <a [routerLink]="method.path" routerLinkActive="is-active" class="pago__method">

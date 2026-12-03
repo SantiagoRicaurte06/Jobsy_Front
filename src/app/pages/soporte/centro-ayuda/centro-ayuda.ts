@@ -118,7 +118,7 @@ export class HelpCenterPage {
     {
       id: 'pagos', tema: 'tienda',
       pregunta: '¿Qué métodos de pago aceptan en la tienda?',
-      respuesta: 'PSE, tarjeta de crédito o débito, Nequi, Daviplata o saldo Jobsy. Eliges el método en el último paso de la compra.',
+      respuesta: 'PSE, tarjeta de crédito o débito o saldo Jobsy. El saldo se recarga con tarjeta o PSE. Eliges el método en el último paso de la compra.',
     },
     {
       id: 'envio', tema: 'tienda',

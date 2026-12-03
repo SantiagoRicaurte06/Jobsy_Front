@@ -64,7 +64,7 @@ export class WalletService {
     return this.api.get<PaymentRecord[]>(`${this.path}/pagos/mios`);
   }
 
-  /** Metodos que la plataforma acepta (tarjeta, PSE, Nequi...). */
+  /** Metodos que la plataforma acepta (tarjeta, PSE y saldo). */
   options(): Observable<PaymentOption[]> {
     return this.api.get<PaymentOption[]>(`${this.path}/metodos-pago`);
   }
@@ -82,10 +82,10 @@ export class WalletService {
     return this.api.post<SavedPaymentMethod>(`${this.path}/metodos-guardados`, data);
   }
 
-  /** Recarga el saldo Jobsy cobrando con tarjeta. Solo viajan titular y ultimos 4 digitos. */
-  recargar(monto: number, titular: string, ultimos4: string, claveIdempotencia?: string): Observable<{ estado: string; mensaje?: string }> {
-    return this.api.post<{ estado: string; mensaje?: string }>(`${this.path}/saldo/recargar`, {
-      monto, metodoPago: 'tarjeta', titular, ultimos4,
+  /** Recarga con tarjeta (solo titular y ultimos 4) o PSE (banco; devuelve la URL del banco). */
+  recargar(monto: number, datos: { metodoPago: string; titular?: string; ultimos4?: string; banco?: string }, claveIdempotencia?: string): Observable<{ estado: string; mensaje?: string; urlRedireccion?: string }> {
+    return this.api.post<{ estado: string; mensaje?: string; urlRedireccion?: string }>(`${this.path}/saldo/recargar`, {
+      monto, ...datos,
     }, claveIdempotencia ? { 'Idempotency-Key': claveIdempotencia } : undefined);
   }
 

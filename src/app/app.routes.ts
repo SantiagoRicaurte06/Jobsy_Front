@@ -99,6 +99,13 @@ export const routes: Routes = [
         title: 'Mi carrito — Jobsy',
       },
       {
+        // Portal del PSE simulado (MID#32): aprobar o rechazar un pago de prueba.
+        path: 'tienda/banco-demo',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/tienda/banco-demo/banco-demo').then((m) => m.BancoDemoPage),
+        title: 'Banco de pruebas — Jobsy',
+      },
+      {
         path: 'tienda/checkout',
         canActivate: [authGuard],
         loadComponent: () =>
@@ -114,13 +121,6 @@ export const routes: Routes = [
             path: 'tarjeta',
             loadComponent: () =>
               import('./pages/tienda/pago/tarjeta/tarjeta').then((m) => m.CardPage),
-          },
-          {
-            path: 'billetera',
-            loadComponent: () =>
-              import('./pages/tienda/pago/billetera/billetera').then(
-                (m) => m.DigitalWalletPage,
-              ),
           },
           {
             path: 'saldo',

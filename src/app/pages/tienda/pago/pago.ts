@@ -28,7 +28,6 @@ export class CheckoutPage implements OnInit {
   readonly methods = [
     { path: 'pse', icon: 'landmark', label: 'PSE' },
     { path: 'tarjeta', icon: 'credit-card', label: 'Tarjeta' },
-    { path: 'billetera', icon: 'smartphone', label: 'Billetera' },
     { path: 'saldo', icon: 'banknote', label: 'Saldo Jobsy' },
   ];
 

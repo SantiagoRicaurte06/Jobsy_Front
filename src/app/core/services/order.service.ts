@@ -25,7 +25,7 @@ export interface PaymentDetails {
   entrega?: DeliveryInfo;
 }
 
-/** Tienda_APi — pedidos y pasarela de pago (PSE, tarjeta, billetera, saldo). */
+/** Tienda_APi — pedidos y pasarela de pago (PSE, tarjeta, saldo). */
 @Injectable({ providedIn: 'root' })
 export class OrderService {
   private api = inject(ApiService);

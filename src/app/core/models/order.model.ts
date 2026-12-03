@@ -8,6 +8,7 @@
  * billetera fallaba siempre con "Ese metodo de pago no esta disponible". Las
  * billeteras son nequi y daviplata, cada una por su nombre.
  */
+/** nequi y daviplata se retiraron (Jobsy_Front#91); quedan solo para mostrar pedidos historicos. */
 export type PaymentMethod = 'pse' | 'tarjeta' | 'nequi' | 'daviplata' | 'saldo_jobsy';
 
 export type OrderStatus =

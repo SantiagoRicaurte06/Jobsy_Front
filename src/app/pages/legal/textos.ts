@@ -188,7 +188,7 @@ const CONDICIONES_COMPRA: DocumentoLegal = {
     sec('proceso', '3. Proceso de compra',
       p('Antes de pagar ves un resumen con los productos, cantidades, precio total, costo de envío, medio de pago y tiempo de entrega. Al confirmar te enviamos al correo, a más tardar el día siguiente, un acuse con el detalle del pedido. La factura electrónica llega al correo registrado.')),
     sec('pago', '4. Medios de pago',
-      p('[PSE, tarjeta débito o crédito y billetera digital], procesados por [NOMBRE DE LA PASARELA]. Jobsy no guarda el número completo de tu tarjeta; solo los últimos 4 dígitos y la referencia de la transacción.')),
+      p('[PSE y tarjeta débito o crédito, además del saldo Jobsy], procesados por [NOMBRE DE LA PASARELA]. Jobsy no guarda el número completo de tu tarjeta; solo los últimos 4 dígitos y la referencia de la transacción.')),
     sec('entregas', '5. Entregas',
       p('Entregamos en [Yopal y municipios de Casanare] en máximo [N] días hábiles. Si no podemos cumplir el plazo te avisamos; si no se entrega en 30 días calendario puedes cancelar y te devolvemos el dinero.')),
     sec('retracto', '6. Derecho de retracto',
