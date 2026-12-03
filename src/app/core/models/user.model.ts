@@ -27,6 +27,19 @@ export interface LoginResponse {
   user: User;
 }
 
+/** Login con Google de un correo sin cuenta: datos para seguir el registro (MID#31). */
+export interface RegistroGoogle {
+  token: string;
+  email: string;
+  nombre: string;
+  apellido: string;
+}
+
+/** Respuesta de POST /login/google: sesion, o el registro pendiente. */
+export interface RespuestaLoginGoogle extends Partial<LoginResponse> {
+  registroGoogle?: RegistroGoogle;
+}
+
 /** Documento que el usuario sube para verificar su identidad. */
 export type UserDocumentType = 'antecedentes' | 'foto' | 'hoja_vida';
 
@@ -45,6 +58,8 @@ export interface RegisterRequest {
   email: string;
   password: string;
   rol: UserRole;
+  /** Token de alta con Google (MID#31): sustituye a la contrasena. */
+  credencialGoogle?: string;
   // Opcionales: el resto del asistente de registro. El middleware los guarda
   // en el usuario, su documento y (si es empleado) su perfil de empleo.
   nacionalidad?: string;

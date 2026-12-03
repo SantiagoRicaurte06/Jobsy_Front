@@ -2,6 +2,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { AuthService, RegistrationService } from '../../../core/services';
 import { UserRole } from '../../../core/models';
@@ -53,23 +54,32 @@ export class SelectRolePage {
     if (!this.selected() || this.cargando()) return;
     this.registration.patch({ rol: this.selected() });
     const draft = this.registration.draft();
-    if (!draft.email || !draft.password) {
+    if (!draft.email || (!draft.password && !draft.googleToken)) {
       // Se recargo la pagina y el borrador de crear-cuenta se perdio.
       this.router.navigate(['/registro/crear-cuenta']);
       return;
     }
     this.cargando.set(true);
     this.error.set('');
-    this.auth
-      .register(draft)
-      .pipe(switchMap(() => this.auth.login({ usuario: draft.email, password: draft.password })))
+    // Con Google el registro ya devuelve la sesion; con contrasena se entra despues.
+    const alta$: Observable<unknown> = draft.googleToken
+      ? this.auth.register(draft)
+      : this.auth.register(draft).pipe(switchMap(() => this.auth.login({ usuario: draft.email, password: draft.password })));
+    alta$
       .subscribe({
         next: () => {
           // La contrasena ya no hace falta en memoria.
-          this.registration.patch({ password: '' });
+          this.registration.patch({ password: '', googleToken: '' });
           this.router.navigate(['/registro/checklist']);
         },
         error: (err: HttpErrorResponse) => {
+          if (draft.googleToken && JSON.stringify(err.error ?? '').includes('credencialGoogle')) {
+            // El token de alta vence a los 30 min: se vuelve a pedir a Google.
+            this.registration.patch({ googleToken: '' });
+            this.error.set('Tu verificación con Google venció. Vuelve a entrar con Google para terminar el registro.');
+            this.cargando.set(false);
+            return;
+          }
           this.error.set(mensajeDe(err, 'No pudimos crear tu cuenta. Intenta de nuevo.'));
           this.cargando.set(false);
         },

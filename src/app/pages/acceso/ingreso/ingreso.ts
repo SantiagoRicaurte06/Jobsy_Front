@@ -2,7 +2,7 @@ import { Component, ElementRef, NgZone, OnInit, inject, signal, viewChild } from
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AuthService } from '../../../core/services';
+import { AuthService, RegistrationService } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { mensajeDe } from '../../../core/utils/errores';
 
@@ -15,6 +15,7 @@ import { mensajeDe } from '../../../core/utils/errores';
 })
 export class LoginPage implements OnInit {
   private auth = inject(AuthService);
+  private registration = inject(RegistrationService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -99,7 +100,17 @@ export class LoginPage implements OnInit {
     this.cargando.set(true);
     this.error.set('');
     this.auth.loginWithGoogle(credencial).subscribe({
-      next: () => this.redirect(),
+      next: (r) => {
+        if (r.registroGoogle) {
+          // Correo sin cuenta: se sigue el registro con la identidad de Google.
+          const g = r.registroGoogle;
+          this.registration.reset();
+          this.registration.patch({ googleToken: g.token, email: g.email, nombre: g.nombre, apellido: g.apellido });
+          this.router.navigate(['/registro/crear-cuenta']);
+          return;
+        }
+        this.redirect();
+      },
       error: (e: HttpErrorResponse) => {
         this.cargando.set(false);
         this.error.set(mensajeDe(e, 'No pudimos entrar con Google.'));

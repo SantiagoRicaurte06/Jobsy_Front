@@ -1,10 +1,10 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { StorageService, StorageKeys } from './storage.service';
 import { environment } from '../../../environments/environment';
-import { User, LoginRequest, LoginResponse, RegisterRequest, UserRole } from '../models';
+import { User, LoginRequest, LoginResponse, RegisterRequest, RespuestaLoginGoogle, UserRole } from '../models';
 import { RegistrationDraft, UsuarioRegistrado } from './registration.service';
 import { MOCK_USERS, mockResponse } from '../../mocks';
 import { aceptaciones } from '../../pages/legal/textos';
@@ -53,15 +53,23 @@ export class AuthService {
     return this.api.get<{ clientId: string }>(`${environment.endpoints.usuarios}/login/google`);
   }
 
-  /** Entra con el ID token que entrega Google Identity Services; el servidor lo valida con Google. */
-  loginWithGoogle(credencial: string): Observable<LoginResponse> {
+  /**
+   * Entra con el ID token que entrega Google Identity Services; el servidor lo
+   * valida con Google. Si el correo no tiene cuenta devuelve `registroGoogle`
+   * y no hay sesion: el ingreso lleva al asistente de registro (Front#74).
+   */
+  loginWithGoogle(credencial: string): Observable<RespuestaLoginGoogle> {
     if (environment.useMocks) {
       const res: LoginResponse = { token: 'mock-token-google', user: MOCK_USERS[1] };
-      return mockResponse(res).pipe(tap((r) => this.persist(r)));
+      return mockResponse<RespuestaLoginGoogle>(res).pipe(tap((r) => this.persistSiHay(r)));
     }
     return this.api
-      .post<LoginResponse>(`${environment.endpoints.usuarios}/login/google`, { credencial })
-      .pipe(tap((r) => this.persist(r)));
+      .post<RespuestaLoginGoogle>(`${environment.endpoints.usuarios}/login/google`, { credencial })
+      .pipe(tap((r) => this.persistSiHay(r)));
+  }
+
+  private persistSiHay(r: RespuestaLoginGoogle): void {
+    if (r.token && r.user) this.persist({ token: r.token, user: r.user });
   }
 
   /**
@@ -97,6 +105,12 @@ export class AuthService {
       password: draft.password, rol,
       aceptaciones: aceptaciones('terminos_usuarios', 'tratamiento_datos'),
     };
+    // Alta con Google: el MID toma el correo del token, no pide contrasena y
+    // responde ya con la sesion ({token, user}).
+    if (draft.googleToken) {
+      payload.credencialGoogle = draft.googleToken;
+      payload.password = '';
+    }
     const opcionales: Partial<RegisterRequest> = {
       nacionalidad: draft.nacionalidad, genero: draft.genero, fechaNacimiento: draft.fechaNacimiento,
       documento: draft.documento, ciudad: draft.ciudad, barrio: draft.barrio,
@@ -107,6 +121,12 @@ export class AuthService {
     for (const [clave, valor] of Object.entries(opcionales)) {
       const vacio = valor === '' || valor == null || (Array.isArray(valor) && !valor.length);
       if (!vacio) (payload as unknown as Record<string, unknown>)[clave] = valor;
+    }
+    if (draft.googleToken) {
+      return this.api.post<LoginResponse>(`${environment.endpoints.usuarios}/registro`, payload).pipe(
+        tap((r) => this.persist(r)),
+        map((r) => r.user),
+      );
     }
     return this.api.post<User>(`${environment.endpoints.usuarios}/registro`, payload);
   }

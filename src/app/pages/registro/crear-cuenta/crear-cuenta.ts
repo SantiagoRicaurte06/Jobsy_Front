@@ -18,9 +18,11 @@ export class CreateAccountPage {
   private registration = inject(RegistrationService);
   private router = inject(Router);
 
-  readonly nombre = signal('');
-  readonly apellido = signal('')
-  readonly email = signal('')
+  /** Alta con Google (Front#74): correo fijo y sin contrasena. */
+  readonly conGoogle = !!this.registration.draft().googleToken;
+  readonly nombre = signal(this.registration.draft().nombre);
+  readonly apellido = signal(this.registration.draft().apellido);
+  readonly email = signal(this.registration.draft().email);
   readonly password = signal('')
   readonly confirm = signal('')
   readonly requisitos = computed(() => R.requisitosPassword(this.password()));
@@ -38,8 +40,8 @@ export class CreateAccountPage {
       nombre: this.nombre() ? R.nombrePersona('El nombre', this.nombre()) : 'Escribe tu nombre.',
       apellido: this.apellido() ? R.nombrePersona('El apellido', this.apellido()) : 'Escribe tu apellido.',
       email: this.email() ? R.correo(this.email()) : 'Escribe tu correo electrónico.',
-      password: this.password() ? R.password(this.password()) : 'Crea una contraseña.',
-      confirm: this.password() !== this.confirm() ? 'Las contraseñas no coinciden.' : null,
+      password: this.conGoogle ? null : this.password() ? R.password(this.password()) : 'Crea una contraseña.',
+      confirm: !this.conGoogle && this.password() !== this.confirm() ? 'Las contraseñas no coinciden.' : null,
       // Son dos autorizaciones distintas: cada una con su casilla (Ley 1581).
       aceptaciones: !this.aceptaTerminos() || !this.aceptaDatos()
         ? 'Debes aceptar los términos y condiciones y autorizar el tratamiento de tus datos.' : null,
@@ -57,7 +59,7 @@ export class CreateAccountPage {
       nombre: this.nombre(),
       apellido: this.apellido(),
       email: this.email(),
-      password: this.password(),
+      password: this.conGoogle ? '' : this.password(),
     });
     this.router.navigate(['/registro/rol']);
   }    

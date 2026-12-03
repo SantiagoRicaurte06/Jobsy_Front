@@ -46,3 +46,8 @@
 
   a { font-weight: v.$font-weight-semibold; }
 }
+.nota_google {
+  margin: 0 0 v.$space-4;
+  font-size: v.$font-size-sm;
+  color: v.$color-text-muted;
+}

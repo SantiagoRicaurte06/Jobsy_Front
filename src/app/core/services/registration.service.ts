@@ -8,6 +8,11 @@ export interface RegistrationDraft {
   apellido: string;
   email: string;
   password: string;
+  /**
+   * Token de alta con Google (MID#31, Front#74): con el, el correo viene
+   * verificado por Google y la cuenta se crea sin contrasena. Vence en 30 min.
+   */
+  googleToken: string;
   rol: UserRole | null;
   // Paso 1 — datos personales
   nacionalidad: string;
@@ -37,7 +42,7 @@ export interface UsuarioRegistrado extends RegistrationDraft {
 }
 
 const EMPTY: RegistrationDraft = {
-  nombre: '', apellido: '', email: '', password: '', rol: null,
+  nombre: '', apellido: '', email: '', password: '', googleToken: '', rol: null,
   nacionalidad: '', genero: '', fechaNacimiento: '', documento: '',
   modalidades: [], experiencia: '', aniosExperiencia: null, especialidades: [],
   ciudad: '', barrio: '', fotoUrl: '',
@@ -52,7 +57,7 @@ export const CLAVE_BORRADOR = 'jobsy.registro';
  * y la foto (es un archivo).
  */
 const GUARDABLES: (keyof RegistrationDraft)[] = [
-  'nombre', 'apellido', 'email', 'rol', 'nacionalidad', 'genero', 'fechaNacimiento',
+  'nombre', 'apellido', 'email', 'googleToken', 'rol', 'nacionalidad', 'genero', 'fechaNacimiento',
   'modalidades', 'experiencia', 'aniosExperiencia', 'especialidades', 'ciudad', 'barrio',
 ];
 
