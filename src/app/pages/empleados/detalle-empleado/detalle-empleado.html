@@ -131,7 +131,7 @@
           <strong>{{ e.totalServicios }}</strong> {{ e.totalServicios === 1 ? 'servicio terminado' : 'servicios terminados' }} en Jobsy
         </p>
 
-        @if (!rol() || rol() === 'empleador') {
+        @if (puedeContratar(e.id)) {
           <a [routerLink]="['/contratacion', e.id]" class="boton_principal boton_ancho boton_grande_detalle">Contratar</a>
           <a routerLink="/agendar" [queryParams]="{ empleado: e.id }" class="boton_simple boton_ancho">Ver su agenda y proponer horario</a>
         }

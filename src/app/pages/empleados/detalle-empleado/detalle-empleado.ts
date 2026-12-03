@@ -34,6 +34,11 @@ export class EmployeeDetailPage implements OnInit {
   /** Solo los usuarios con sesion pueden dejar una calificacion. */
   readonly isLoggedIn = this.auth.isLoggedIn;
   readonly rol = this.auth.role;
+  /** Sin sesion se ofrece (lleva al login); un empleado tambien contrata, salvo a si mismo (MID#60). */
+  puedeContratar(id: string): boolean {
+    const r = this.rol();
+    return !r || r === 'empleador' || (r === 'empleado' && this.auth.user()?.id !== id);
+  }
 
   readonly employee = signal<Employee | undefined>(undefined);
   readonly cargando = signal(true);
