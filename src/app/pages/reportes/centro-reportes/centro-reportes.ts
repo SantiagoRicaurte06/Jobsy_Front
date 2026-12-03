@@ -8,6 +8,7 @@ import { Report, ReportMessage, ReportStatus } from '../../../core/models';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
 import { mensajeDe } from '../../../core/utils/errores';
+import { comoRefresco } from '../../../core/utils/refresco';
 
 /** Cada cuanto se relee el hilo abierto; la lista se relee cada 3 vueltas. */
 const REFRESCO_MS = 5000;
@@ -155,8 +156,8 @@ export class ReportCenterPage implements OnInit {
       // pasa a "en proceso" al responder) viaja en ella.
       if (todo || id) this.reportService.cargar(false, true);
     };
-    const temporizador = setInterval(() => refrescar(++vuelta % 3 === 0), REFRESCO_MS);
-    const alVolver = () => refrescar(true);
+    const temporizador = setInterval(() => comoRefresco(() => refrescar(++vuelta % 3 === 0)), REFRESCO_MS);
+    const alVolver = () => comoRefresco(() => refrescar(true));
     document.addEventListener('visibilitychange', alVolver);
     this.destroyRef.onDestroy(() => {
       clearInterval(temporizador);
