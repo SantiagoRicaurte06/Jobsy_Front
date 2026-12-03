@@ -23,7 +23,6 @@ export interface RegistrationDraft {
   // Paso 3 — ubicacion
   ciudad: string;
   barrio: string;
-  distanciaKm: number;
   fotoUrl: string;
 }
 
@@ -41,7 +40,7 @@ const EMPTY: RegistrationDraft = {
   nombre: '', apellido: '', email: '', password: '', rol: null,
   nacionalidad: '', genero: '', fechaNacimiento: '', documento: '',
   modalidades: [], experiencia: '', aniosExperiencia: null, especialidades: [],
-  ciudad: '', barrio: '', distanciaKm: 5, fotoUrl: '',
+  ciudad: '', barrio: '', fotoUrl: '',
 };
 
 /**

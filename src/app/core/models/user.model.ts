@@ -53,7 +53,6 @@ export interface RegisterRequest {
   documento?: string;
   ciudad?: string;
   barrio?: string;
-  distanciaKm?: number;
   modalidades?: WorkModality[];
   experiencia?: string;
   aniosExperiencia?: number;

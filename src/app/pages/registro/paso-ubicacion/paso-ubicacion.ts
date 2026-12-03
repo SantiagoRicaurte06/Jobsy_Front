@@ -32,7 +32,6 @@ export class StepLocationPage {
 
   readonly ciudad = signal(this.registration.draft().ciudad || 'Yopal');
   readonly barrio = signal(this.registration.draft().barrio);
-  readonly distanciaKm = signal(this.registration.draft().distanciaKm);
   readonly fotoPreview = signal(this.registration.draft().fotoUrl);
   readonly cargando = signal(false);
   readonly error = signal('');
@@ -73,7 +72,6 @@ export class StepLocationPage {
     this.registration.patch({
       ciudad: this.ciudad(),
       barrio: this.barrio(),
-      distanciaKm: this.distanciaKm(),
       // Con backend real la url es la que devuelve la subida; un blob: local
       // no le sirve a nadie mas.
       fotoUrl: environment.useMocks ? this.fotoPreview() : '',
@@ -81,8 +79,8 @@ export class StepLocationPage {
 
     // La cuenta ya existe (se creo al elegir el rol): aqui solo se completa el perfil.
     const { nacionalidad, genero, fechaNacimiento, documento, modalidades, experiencia, aniosExperiencia,
-      especialidades, ciudad, barrio, distanciaKm } = this.registration.draft();
-    const datos = { nacionalidad, genero, fechaNacimiento, documento, ciudad, barrio, distanciaKm,
+      especialidades, ciudad, barrio } = this.registration.draft();
+    const datos = { nacionalidad, genero, fechaNacimiento, documento, ciudad, barrio,
       ...(this.rol() === 'empleado' ? { modalidades, experiencia, especialidades, ...(aniosExperiencia != null ? { aniosExperiencia } : {}) } : {}) };
     const foto = environment.useMocks ? null : this.foto;
     this.cargando.set(true);

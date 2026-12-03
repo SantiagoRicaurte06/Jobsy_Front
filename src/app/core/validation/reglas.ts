@@ -18,7 +18,6 @@ export const LIMITES = {
   horasMax: 12,
   edadMin: 18,
   edadMax: 80,
-  distanciaMax: 100,
 } as const;
 
 /** Dias que admite un horario, en el orden de la semana. */
