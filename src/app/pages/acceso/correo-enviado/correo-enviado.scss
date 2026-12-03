@@ -35,4 +35,16 @@
     font-size: v.$font-size-xs;
     color: v.$color-text-muted;
   }
+
+  &__reenviar {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: v.$color-primary;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:disabled { opacity: 0.6; cursor: default; }
+  }
 }

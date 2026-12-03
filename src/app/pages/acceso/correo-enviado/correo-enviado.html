@@ -1,16 +1,29 @@
 <div class="correo-enviado tarjeta">
   <span class="correo-enviado__icon" aria-hidden="true"><jobsy-icon name="mail" /></span>
 
-  <h1 class="correo-enviado__title">Correo enviado</h1>
+  <h1 class="correo-enviado__title">Revisa tu correo</h1>
 
   <p class="correo-enviado__text">
-    Enviamos un enlace de recuperación a <strong>{{ email }}</strong>.
-    Revisa tu bandeja de entrada y la carpeta de spam.
+    Si hay una cuenta con <strong>{{ email || 'ese correo' }}</strong>, te enviamos un enlace para
+    crear una nueva contraseña. Vence en 1 hora y sirve una sola vez. Revisa también la carpeta de spam.
   </p>
 
   <a routerLink="/auth/login" class="boton_principal boton_ancho">Volver a iniciar sesión</a>
 
-  <p class="correo-enviado__resend">
-    &iquest;No te llegó? <a routerLink="/auth/recuperar">Enviar de nuevo</a>
+  <p class="correo-enviado__resend" aria-live="polite">
+    @if (email) {
+      &iquest;No te llegó?
+      <button type="button" class="correo-enviado__reenviar" (click)="reenviar()" [disabled]="reenviando()">
+        {{ reenviando() ? 'Enviando...' : 'Enviar de nuevo' }}
+      </button>
+    } @else {
+      <a routerLink="/auth/recuperar">Pedir un enlace</a>
+    }
   </p>
+  @if (aviso()) {
+    <p class="correo-enviado__text" role="status">{{ aviso() }}</p>
+  }
+  @if (error()) {
+    <p class="error error_acceso" role="alert">{{ error() }}</p>
+  }
 </div>
