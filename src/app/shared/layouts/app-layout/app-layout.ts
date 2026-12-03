@@ -56,6 +56,7 @@ export class AppLayoutComponent {
           ? [
               { path: '/app/mis-postulaciones', label: 'Mis postulaciones', icon: 'clipboard-list' },
               { path: '/app/contrataciones', label: 'Mis trabajos', icon: 'calendar' },
+              { path: '/app/estadisticas', label: 'Mis estadísticas', icon: 'chart-column' },
               { path: '/app/hoja-de-vida', label: 'Hoja de vida', icon: 'file-text' },
               { path: '/app/disponibilidad', label: 'Mi disponibilidad', icon: 'clock' },
             ]

@@ -3,7 +3,6 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { ReportService } from '../../../core/services';
 import { Report, ReportMessage, ReportStatus } from '../../../core/models';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -29,7 +28,7 @@ interface Burbuja extends ReportMessage {
 @Component({
   selector: 'jobsy-report-center',
   standalone: true,
-  imports: [IconComponent, FormsModule, RouterLink],
+  imports: [IconComponent, FormsModule],
   templateUrl: './centro-reportes.html',
   styleUrl: './centro-reportes.scss',
 })

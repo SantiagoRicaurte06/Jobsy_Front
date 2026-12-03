@@ -352,11 +352,15 @@ export const routes: Routes = [
           import('./pages/reportes/centro-reportes/centro-reportes').then((m) => m.ReportCenterPage),
         title: 'Centro de reportes — Jobsy',
       },
+      // Estadisticas del trabajador, fuera de Soporte (Front#101). Solo
+      // empleados: los indicadores son de postulaciones.
+      { path: 'reportes/visual', redirectTo: 'estadisticas', pathMatch: 'full' },
       {
-        path: 'reportes/visual',
+        path: 'estadisticas',
+        canActivate: [roleGuard(['empleado'])],
         loadComponent: () =>
           import('./pages/reportes/reporte-visual/reporte-visual').then((m) => m.VisualReportPage),
-        title: 'Reporte visual — Jobsy',
+        title: 'Mis estadísticas — Jobsy',
       },
 
       {
