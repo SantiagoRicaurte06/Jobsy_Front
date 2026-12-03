@@ -4,6 +4,7 @@
 .admin-auditoria {
   &__head {
     display: flex;
+    flex-wrap: wrap; // a 360 px el botón baja de línea en vez de desbordar (Front#107)
     align-items: flex-start;
     justify-content: space-between;
     gap: v.$space-4;

@@ -22,6 +22,7 @@ interface Pendiente {
   accion: () => void;
 }
 import * as R from '../../../core/validation/reglas';
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 /** Datos del formulario de contratacion de una postulacion. */
 interface FormContrato {
@@ -41,7 +42,7 @@ interface FormContrato {
 @Component({
   selector: 'jobsy-my-offers',
   standalone: true,
-  imports: [RouterLink, FormsModule, DatePipe, CopPipe, UnidadPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
+  imports: [CampoFechaComponent, RouterLink, FormsModule, DatePipe, CopPipe, UnidadPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-ofertas.html',
   styleUrl: './mis-ofertas.scss',
 })

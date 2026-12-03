@@ -79,15 +79,11 @@
       <div class="publicar-oferta__row">
         <div class="grupo_campo">
           <label class="etiqueta" for="hora-inicio">Hora de inicio</label>
-          <input id="hora-inicio" type="time" class="campo" step="900" required
-            [class.is-invalid]="intentado() && errores().horario"
-            [ngModel]="horaInicio()" (ngModelChange)="horaInicio.set($event)" name="horaInicio" />
+          <jobsy-campo-fecha idCampo="hora-inicio" tipo="time" [requerido]="true" [invalido]="!!(intentado() && errores().horario)" [ngModel]="horaInicio()" (ngModelChange)="horaInicio.set($event)" name="horaInicio" />
         </div>
         <div class="grupo_campo">
           <label class="etiqueta" for="hora-fin">Hora de fin</label>
-          <input id="hora-fin" type="time" class="campo" step="900" required
-            [class.is-invalid]="intentado() && errores().horario"
-            [ngModel]="horaFin()" (ngModelChange)="horaFin.set($event)" name="horaFin" />
+          <jobsy-campo-fecha idCampo="hora-fin" tipo="time" [requerido]="true" [invalido]="!!(intentado() && errores().horario)" [ngModel]="horaFin()" (ngModelChange)="horaFin.set($event)" name="horaFin" />
         </div>
       </div>
       @if (intentado() && errores().horario) { <p class="error">{{ errores().horario }}</p> }

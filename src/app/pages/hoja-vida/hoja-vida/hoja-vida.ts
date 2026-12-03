@@ -14,6 +14,7 @@ import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { aceptaciones, VERSIONES } from '../../legal/textos';
 import { CasillaLegalComponent } from '../../../shared/components/casilla-legal/casilla-legal';
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 /** Los sub-objetos de Resume son anonimos, asi que los tipamos aqui. */
 type Experiencia = Resume['experiencias'][number];
@@ -22,7 +23,7 @@ type Estudio = Resume['educacion'][number];
 @Component({
   selector: 'jobsy-resume',
   standalone: true,
-  imports: [CasillaLegalComponent, IconComponent, FormsModule, LoadingSpinnerComponent, HojaVidaAtsComponent],
+  imports: [CampoFechaComponent, CasillaLegalComponent, IconComponent, FormsModule, LoadingSpinnerComponent, HojaVidaAtsComponent],
   templateUrl: './hoja-vida.html',
   styleUrl: './hoja-vida.scss',
 })

@@ -155,9 +155,9 @@ export class AdminService {
     return this.api.delete<void>(`${this.path}/admin/productos/${id}`);
   }
 
-  /** Suma o resta unidades. El servidor no deja bajar de cero. */
-  adjustStock(id: string, delta: number): Observable<Product> {
-    return this.api.post<Product>(`${this.path}/admin/productos/${id}/stock`, { delta });
+  /** Suma o resta unidades. El servidor no deja bajar de cero; el motivo queda en la bitacora (Front#103). */
+  adjustStock(id: string, delta: number, motivo: string): Observable<Product> {
+    return this.api.post<Product>(`${this.path}/admin/productos/${id}/stock`, { delta, motivo });
   }
 
   createCategory(nombre: string): Observable<Category> {

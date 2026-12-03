@@ -29,6 +29,8 @@ export class AdminDashboardPage implements OnInit {
   readonly recentOrders = signal<Order[]>([]);
   readonly cargando = signal(true);
   readonly recargando = signal(false);
+  /** Antes un fallo dejaba el tablero en ceros sin decirlo (Front#88). */
+  readonly errorCarga = signal('');
   /** Momento real de la última carga (antes era un texto fijo de marzo). */
   readonly cargadoEn = signal(new Date());
   /** Pedido que espera confirmación de reembolso. */
@@ -82,6 +84,7 @@ export class AdminDashboardPage implements OnInit {
   /** Carga (o recarga) todo el tablero desde el servidor. */
   cargar(): void {
     this.recargando.set(true);
+    this.errorCarga.set('');
     this.adminService.stats().subscribe({
       next: (s) => {
         this.stats.set(s);
@@ -89,20 +92,23 @@ export class AdminDashboardPage implements OnInit {
         this.cargando.set(false);
         this.recargando.set(false);
       },
-      error: () => {
+      error: (e) => {
+        this.errorCarga.set(mensajeDe(e, 'No pudimos cargar el tablero.'));
         this.cargando.set(false);
         this.recargando.set(false);
       },
     });
 
-    this.adminService.recentOrders(4).subscribe((o) => this.recentOrders.set(o));
+    this.adminService.recentOrders(4).subscribe({ next: (o) => this.recentOrders.set(o), error: () => {} });
 
     const mesActual = new Date().getMonth();
-    this.adminService.salesByMonth().subscribe((puntos) =>
-      this.ventas.set(
-        puntos.map((p, i) => ({ label: p.mes, value: Math.round(p.ventas / 1000), destacado: i === mesActual })),
-      ),
-    );
+    this.adminService.salesByMonth().subscribe({
+      next: (puntos) =>
+        this.ventas.set(
+          puntos.map((p, i) => ({ label: p.mes, value: Math.round(p.ventas / 1000), destacado: i === mesActual })),
+        ),
+      error: () => {},
+    });
   }
 
   /** Solo se reembolsa lo que ya se cobro. */

@@ -86,13 +86,13 @@
           <div class="fila_hoja_vida">
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-desde-' + i">Desde</label>
-              <input [attr.aria-invalid]="!!campos()['experiencias[' + i + '].desde']" [id]="'hoja-vida-desde-' + i" type="month" class="campo" min="1950-01" [max]="mesMax" [(ngModel)]="exp.desde" [name]="'desde' + i" />
+              <jobsy-campo-fecha [invalido]="!!campos()['experiencias[' + i + '].desde']" [idCampo]="'hoja-vida-desde-' + i" tipo="month" min="1950-01" [max]="mesMax" [(ngModel)]="exp.desde" [name]="'desde' + i" />
               @if (campos()['experiencias[' + i + '].desde']; as e) { <p class="error">{{ e }}</p> }
             </div>
 
             <div class="grupo_campo">
               <label class="etiqueta" [for]="'hoja-vida-hasta-' + i">Hasta</label>
-              <input [attr.aria-invalid]="!!campos()['experiencias[' + i + '].hasta']" [id]="'hoja-vida-hasta-' + i" type="month" class="campo" [min]="exp.desde || '1950-01'" [max]="mesMax" [(ngModel)]="exp.hasta" [name]="'hasta' + i" />
+              <jobsy-campo-fecha [invalido]="!!campos()['experiencias[' + i + '].hasta']" [idCampo]="'hoja-vida-hasta-' + i" tipo="month" [min]="exp.desde || '1950-01'" [max]="mesMax" [(ngModel)]="exp.hasta" [name]="'hasta' + i" />
               @if (campos()['experiencias[' + i + '].hasta']; as e) { <p class="error">{{ e }}</p> }
             </div>
           </div>

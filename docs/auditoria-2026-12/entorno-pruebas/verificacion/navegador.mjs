@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const FRONT = 'http://localhost:4300';
+export const FRONT = process.env.JOBSY_FRONT ?? 'http://localhost:4300';
 const CHROME = process.env.JOBSY_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 

@@ -33,8 +33,7 @@
 
     <div class="grupo_campo">
       <label class="etiqueta" for="fecha">Fecha de nacimiento</label>
-      <input [attr.aria-invalid]="!!errores()['fecha']" [attr.aria-describedby]="errores()['fecha'] ? 'e-fecha' : null" id="fecha" type="date" class="campo" [min]="fechaMin" [max]="fechaMax" required
-        [ngModel]="fechaNacimiento()" (ngModelChange)="fechaNacimiento.set($event)" name="fecha" />
+      <jobsy-campo-fecha [invalido]="!!errores()['fecha']" [describedby]="errores()['fecha'] ? 'e-fecha' : null" idCampo="fecha" tipo="date" [min]="fechaMin" [max]="fechaMax" [requerido]="true" [ngModel]="fechaNacimiento()" (ngModelChange)="fechaNacimiento.set($event)" name="fecha" />
       @if (errores()['fecha']; as e) { <p class="error" id="e-fecha">{{ e }}</p> }
     </div>
 

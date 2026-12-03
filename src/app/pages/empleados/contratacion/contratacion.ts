@@ -10,11 +10,12 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
 import { mensajeDe } from '../../../core/utils/errores';
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 @Component({
   selector: 'jobsy-hiring',
   standalone: true,
-  imports: [IconComponent, FormsModule, CopPipe, StepProgressComponent, LoadingSpinnerComponent],
+  imports: [CampoFechaComponent, IconComponent, FormsModule, CopPipe, StepProgressComponent, LoadingSpinnerComponent],
   templateUrl: './contratacion.html',
   styleUrl: './contratacion.scss',
 })

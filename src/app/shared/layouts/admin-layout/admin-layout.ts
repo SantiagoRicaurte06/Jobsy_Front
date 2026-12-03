@@ -17,7 +17,9 @@ import { IconComponent } from '../../components/icon/icon';
 export class AdminLayoutComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
-  private store = inject(AdminStore);
+  // Publico para la plantilla: su error de carga se muestra aqui, una vez para
+  // Productos, Inventario, Categorias y Tablero (Front#88).
+  readonly store = inject(AdminStore);
   private reportService = inject(ReportService);
 
   readonly user = this.auth.user;

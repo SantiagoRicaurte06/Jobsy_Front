@@ -159,10 +159,10 @@
                     @if (contrato()?.postulacionId === r.id) {
                       <form class="form_contrato" (ngSubmit)="contratar()">
                         <label class="etiqueta">Fecha de inicio
-                          <input class="campo" type="date" name="fecha" [min]="fechaMin" [max]="fechaMax" required [ngModel]="contrato()!.fechaInicio" (ngModelChange)="actualizarContrato('fechaInicio', $event)" />
+                          <jobsy-campo-fecha tipo="date" name="fecha" [min]="fechaMin" [max]="fechaMax" [requerido]="true" [ngModel]="contrato()!.fechaInicio" (ngModelChange)="actualizarContrato('fechaInicio', $event)" />
                         </label>
                         <label class="etiqueta">Hora
-                          <input class="campo" type="time" name="hora" step="900" required [ngModel]="contrato()!.horaInicio" (ngModelChange)="actualizarContrato('horaInicio', $event)" />
+                          <jobsy-campo-fecha tipo="time" name="hora" [requerido]="true" [ngModel]="contrato()!.horaInicio" (ngModelChange)="actualizarContrato('horaInicio', $event)" />
                         </label>
                         <label class="etiqueta">Horas
                           <input class="campo" type="number" [min]="limites.horasMin" [max]="limites.horasMax" name="horas" [ngModel]="contrato()!.duracionHoras" (ngModelChange)="actualizarContrato('duracionHoras', +$event)" />

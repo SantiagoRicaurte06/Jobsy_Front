@@ -1,7 +1,8 @@
 // Utilidades para verificar Jobsy contra el entorno de pruebas aislado (MID 19090, base 55433).
 import { execFileSync } from 'node:child_process';
 
-export const MID = 'http://localhost:19090/api';
+// JOBSY_MID permite usar el entorno local de desarrollo (9090) en lugar del aislado.
+export const MID = process.env.JOBSY_MID ?? 'http://localhost:19090/api';
 const PSQL = process.env.JOBSY_PG_BIN ? `${process.env.JOBSY_PG_BIN}/psql.exe` : 'psql';
 
 export async function api(metodo, ruta, { token, body, headers = {} } = {}) {

@@ -4,6 +4,7 @@ import { AuthService, JobService, ApplicationService, HiringService, Hiring } fr
 import { Job, Application, OwnJob } from '../../../core/models';
 import { JobCardComponent } from '../../../shared/components/job-card/job-card';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-home-logged',
@@ -22,6 +23,8 @@ export class HomeLoggedPage implements OnInit {
   readonly esEmpleador = computed(() => this.user()?.rol === 'empleador');
 
   readonly jobs = signal<Job[]>([]);
+  /** Con el servidor caido los contadores salian en 0 como si fueran datos (Front#88). */
+  readonly errorCarga = signal('');
   readonly applications = signal<Application[]>([]);
   readonly misOfertas = signal<OwnJob[]>([]);
   readonly contrataciones = signal<Hiring[]>([]);
@@ -36,12 +39,14 @@ export class HomeLoggedPage implements OnInit {
 
 
   ngOnInit(): void {
-    this.hiringService.mine().subscribe({ next: (h) => this.contrataciones.set(h), error: () => {} });
+    this.errorCarga.set('');
+    const fallo = (e: unknown) => this.errorCarga.set(mensajeDe(e, 'No pudimos cargar tu resumen.'));
+    this.hiringService.mine().subscribe({ next: (h) => this.contrataciones.set(h), error: fallo });
     if (this.esEmpleador()) {
-      this.jobService.mine().subscribe({ next: (o) => this.misOfertas.set(o), error: () => {} });
+      this.jobService.mine().subscribe({ next: (o) => this.misOfertas.set(o), error: fallo });
       return;
     }
-    this.jobService.featured(3).subscribe((j) => this.jobs.set(j));
-    this.applicationService.myApplications().subscribe((a) => this.applications.set(a));
+    this.jobService.featured(3).subscribe({ next: (j) => this.jobs.set(j), error: fallo });
+    this.applicationService.myApplications().subscribe({ next: (a) => this.applications.set(a), error: fallo });
   }
 }

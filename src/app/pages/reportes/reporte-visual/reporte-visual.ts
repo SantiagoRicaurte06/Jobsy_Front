@@ -5,6 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { ApplicationService, AuthService, EmployeeService, HiringService, Hiring, JobService } from '../../../core/services';
 import { Application, Employee, Job } from '../../../core/models';
 import { BarChartComponent, BarDatum } from '../../../shared/components/bar-chart/bar-chart';
+import { mensajeDe } from '../../../core/utils/errores';
 
 /** Misma fecha de mes y ano: antes contaba el mismo mes de otro ano (Front#101). */
 export function esDelMes(fecha: string, hoy: Date): boolean {
@@ -32,6 +33,8 @@ export class VisualReportPage implements OnInit {
   private employees = inject(EmployeeService);
   private jobs = inject(JobService);
 
+  /** Con el servidor caido los indicadores salian en 0 como si fueran datos (Front#88). */
+  readonly errorCarga = signal('');
   readonly periodo = signal(String(new Date().getFullYear()));
   private readonly postulacionesUsuario = signal<Application[]>([]);
   private readonly contrataciones = signal<Hiring[]>([]);
@@ -75,16 +78,18 @@ export class VisualReportPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.applications.myApplications().subscribe((posts) => {
+    this.errorCarga.set('');
+    const fallo = (e: unknown) => this.errorCarga.set(mensajeDe(e, 'No pudimos cargar tus estadísticas.'));
+    this.applications.myApplications().subscribe({ error: fallo, next: (posts) => {
       this.postulacionesUsuario.set(posts);
       const ids = [...new Set(posts.map((p) => p.jobId))].slice(0, 20);
       if (!ids.length) return;
       forkJoin(ids.map((id) => this.jobs.getById(id).pipe(catchError(() => of(undefined))))).subscribe((jobs) =>
         this.ofertas.set(jobs.filter((j): j is Job => !!j)),
       );
-    });
-    this.hirings.mine().subscribe((h) => this.contrataciones.set(h));
+    } });
+    this.hirings.mine().subscribe({ next: (h) => this.contrataciones.set(h), error: fallo });
     const u = this.auth.user();
-    if (u?.rol === 'empleado') this.employees.getById(u.id).subscribe((e) => this.empleado.set(e));
+    if (u?.rol === 'empleado') this.employees.getById(u.id).subscribe({ next: (e) => this.empleado.set(e), error: fallo });
   }
 }

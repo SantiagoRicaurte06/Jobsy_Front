@@ -17,6 +17,12 @@
       <a routerLink="/empleos" class="boton_principal">Buscar empleo</a>
     }
   </header>
+  @if (errorCarga()) {
+    <div class="tarjeta" role="alert">
+      <p class="error">{{ errorCarga() }}</p>
+      <button type="button" class="boton_simple boton_chico" (click)="ngOnInit()">Reintentar</button>
+    </div>
+  }
 
   <!-- Estado en una sola franja: cada cifra lleva a donde se atiende. Los accesos ya están en el menú lateral. -->
   <ul class="estado_inicio_privado">

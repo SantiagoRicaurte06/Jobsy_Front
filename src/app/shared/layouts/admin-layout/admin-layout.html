@@ -78,6 +78,12 @@
     </header>
 
     <main class="principal_marco_admin" #principal tabindex="-1" id="contenido">
+      @if (store.error(); as e) {
+        <div class="tarjeta" role="alert">
+          <p class="error">{{ e }}</p>
+          <button type="button" class="boton_simple boton_chico" (click)="store.limpiarError(); store.cargar()">Reintentar</button>
+        </div>
+      }
       <router-outlet />
     </main>
   </div>

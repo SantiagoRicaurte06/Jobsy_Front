@@ -6,6 +6,8 @@ import { EmployeeService, ScheduleSlot } from '../../../core/services';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { camposDe, mensajeDe } from '../../../core/utils/errores';
+import { FormsModule } from '@angular/forms';
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 const DIAS = [
   { value: 'lun', label: 'Lunes' }, { value: 'mar', label: 'Martes' }, { value: 'mie', label: 'Miercoles' },
@@ -17,7 +19,7 @@ const DIAS = [
 @Component({
   selector: 'jobsy-availability',
   standalone: true,
-  imports: [LoadingSpinnerComponent, IconComponent],
+  imports: [CampoFechaComponent, FormsModule, LoadingSpinnerComponent, IconComponent],
   templateUrl: './disponibilidad.html',
   styleUrl: './disponibilidad.scss',
 })

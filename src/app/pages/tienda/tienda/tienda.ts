@@ -9,6 +9,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { paginasDisponibles } from '../../../core/utils/paginacion';
 import { CopPipe } from '../../../shared/pipes';
+import { mensajeDe } from '../../../core/utils/errores';
 
 @Component({
   selector: 'jobsy-store',
@@ -32,6 +33,8 @@ export class StorePage implements OnInit {
   readonly products = signal<Product[]>([]);
   readonly categories = signal<Category[]>([]);
   readonly cargando = signal(true);
+  /** Sin esto, un fallo del servidor dejaba el spinner para siempre (Front#88). */
+  readonly errorCarga = signal('');
   readonly page = signal(1);
   readonly totalPages = signal(1);
   readonly total = signal(0);
@@ -65,14 +68,14 @@ export class StorePage implements OnInit {
     const q = this.route.snapshot.queryParamMap;
     this.categoriaActiva.set(q.get('categoria'));
     this.page.set(Math.max(1, Number(q.get('pagina')) || 1));
-    this.productService.categories().subscribe((c) => this.categories.set(c));
+    this.productService.categories().subscribe({ next: (c) => this.categories.set(c), error: () => {} });
     this.productService.list(undefined, 1, 50).subscribe((res) => {
       const conStock = res.items.filter((p) => p.stock > 0);
       const d =
         conStock.find((p) => p.estado === 'destacado') ??
         [...conStock].sort((a, b) => b.calificacion - a.calificacion)[0];
       this.destacado.set(d ?? null);
-    });
+    }, () => this.destacado.set(null));
     this.load();
   }
 
@@ -83,11 +86,19 @@ export class StorePage implements OnInit {
 
   load(): void {
     this.cargando.set(true);
-    this.productService.list(this.categoriaActiva() ?? undefined, this.page(), 9).subscribe((res) => {
-      this.products.set(res.items);
-      this.totalPages.set(paginasDisponibles(res));
-      this.total.set(res.total);
-      this.cargando.set(false);
+    this.errorCarga.set('');
+    this.productService.list(this.categoriaActiva() ?? undefined, this.page(), 9).subscribe({
+      next: (res) => {
+        this.products.set(res.items);
+        this.totalPages.set(paginasDisponibles(res));
+        this.total.set(res.total);
+        this.cargando.set(false);
+      },
+      error: (e) => {
+        this.products.set([]);
+        this.errorCarga.set(mensajeDe(e, 'No pudimos cargar los productos.'));
+        this.cargando.set(false);
+      },
     });
   }
 
