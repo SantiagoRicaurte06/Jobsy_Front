@@ -118,6 +118,7 @@ azul claro `#2B8FE0` (acciones secundarias), verde `#2E9E5B` (verificado).
 npm start          # servidor de desarrollo
 npm run build      # build de producción
 npx ng test --watch=false   # suite completa, la misma que corre el CI antes de desplegar
+npm run verificar:legal     # antes de publicar en producción: falla si quedan datos legales por llenar
 ```
 
 Pruebas de comportamiento (Front#105): los flujos críticos tienen un archivo `*-comportamiento.spec.ts` con caso feliz, validación y error del servidor (checkout por método, registro, buscador de empleos, contrataciones y reseñas, configuración). Utilidades comunes en `src/testing/utilidades.ts`: `sesionComo(rol)`, `configurar(imports)` y `errorMid(mensaje, campos)`.
