@@ -49,14 +49,12 @@
         <div class="fila_contratacion">
           <div class="grupo_campo">
             <label class="etiqueta" for="fecha">Fecha</label>
-            <input id="fecha" type="date" class="campo" [min]="fechaMin" [max]="fechaMax" required
-              [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" name="fecha" />
+            <jobsy-campo-fecha idCampo="fecha" tipo="date" [min]="fechaMin" [max]="fechaMax" [requerido]="true" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" name="fecha" />
           </div>
 
           <div class="grupo_campo">
             <label class="etiqueta" for="hora">Hora de inicio</label>
-            <input id="hora" type="time" class="campo" step="900" required
-              [ngModel]="horaInicio()" (ngModelChange)="horaInicio.set($event)" name="hora" />
+            <jobsy-campo-fecha idCampo="hora" tipo="time" [requerido]="true" [ngModel]="horaInicio()" (ngModelChange)="horaInicio.set($event)" name="hora" />
           </div>
         </div>
 

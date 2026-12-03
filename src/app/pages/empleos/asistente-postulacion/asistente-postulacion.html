@@ -50,14 +50,12 @@
             <div class="fila_asistente_postulacion">
               <div class="grupo_campo">
                 <label class="etiqueta" for="inicio">Hora de inicio</label>
-                <input id="inicio" type="time" class="campo" step="900" required
-                  [ngModel]="horaInicio()" (ngModelChange)="horaInicio.set($event)" name="inicio" />
+                <jobsy-campo-fecha idCampo="inicio" tipo="time" [requerido]="true" [ngModel]="horaInicio()" (ngModelChange)="horaInicio.set($event)" name="inicio" />
               </div>
 
               <div class="grupo_campo">
                 <label class="etiqueta" for="fin">Hora de fin</label>
-                <input id="fin" type="time" class="campo" step="900" required
-                  [ngModel]="horaFin()" (ngModelChange)="horaFin.set($event)" name="fin" />
+                <jobsy-campo-fecha idCampo="fin" tipo="time" [requerido]="true" [ngModel]="horaFin()" (ngModelChange)="horaFin.set($event)" name="fin" />
               </div>
             </div>
 

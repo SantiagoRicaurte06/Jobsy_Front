@@ -10,11 +10,12 @@ import {
 } from '../../../core/models';
 import * as R from '../../../core/validation/reglas';
 import { camposDe, enfocarPrimerError, mensajeDe } from '../../../core/utils/errores';
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 @Component({
   selector: 'jobsy-publish-offer',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CampoFechaComponent, FormsModule],
   templateUrl: './publicar-oferta.html',
   styleUrl: './publicar-oferta.scss',
 })

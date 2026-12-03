@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { EventoAuditoria, LegalService } from '../../../core/services';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { mensajeDe } from '../../../core/utils/errores';
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 /** Las fechas del filtro son dias en hora de Colombia. */
 const ZONA = '-05:00';
@@ -17,7 +18,7 @@ const ZONA = '-05:00';
 @Component({
   selector: 'jobsy-admin-audit',
   standalone: true,
-  imports: [FormsModule, DatePipe, IconComponent],
+  imports: [CampoFechaComponent, FormsModule, DatePipe, IconComponent],
   templateUrl: './auditoria.html',
   styleUrl: './auditoria.scss',
 })

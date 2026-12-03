@@ -8,11 +8,12 @@ import { StepProgressComponent } from '../../../shared/components/step-progress/
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 @Component({
   selector: 'jobsy-apply-wizard',
   standalone: true,
-  imports: [IconComponent, FormsModule, RouterLink, CopPipe, UnidadPipe, StepProgressComponent, LoadingSpinnerComponent],
+  imports: [CampoFechaComponent, IconComponent, FormsModule, RouterLink, CopPipe, UnidadPipe, StepProgressComponent, LoadingSpinnerComponent],
   templateUrl: './asistente-postulacion.html',
   styleUrl: './asistente-postulacion.scss',
 })

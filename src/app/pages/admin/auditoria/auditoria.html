@@ -27,10 +27,10 @@
       <input class="campo" type="text" name="ip" maxlength="45" [(ngModel)]="ip" />
     </label>
     <label>Desde
-      <input class="campo" type="date" name="desde" [(ngModel)]="desde" />
+      <jobsy-campo-fecha tipo="date" name="desde" [(ngModel)]="desde" />
     </label>
     <label>Hasta
-      <input class="campo" type="date" name="hasta" [(ngModel)]="hasta" />
+      <jobsy-campo-fecha tipo="date" name="hasta" [(ngModel)]="hasta" />
     </label>
     <div class="admin-auditoria__acciones">
       <button type="submit" class="boton_principal" [disabled]="cargando()">Buscar</button>

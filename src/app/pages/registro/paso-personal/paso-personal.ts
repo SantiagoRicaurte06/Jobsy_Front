@@ -6,11 +6,12 @@ import { RegistrationService } from "../../../core/services";
 import { enfocarPrimerError } from '../../../core/utils/errores';
 import * as R from "../../../core/validation/reglas";
 import { StepProgressComponent } from "../../../shared/components/step-progress/step-progress";
+import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
 @Component ({
   selector: 'jobsy-step-personal',
   standalone: true,
-  imports: [FormsModule, StepProgressComponent],
+  imports: [CampoFechaComponent, FormsModule, StepProgressComponent],
   templateUrl: './paso-personal.html',
   styleUrl: './paso-personal.scss',
 })
