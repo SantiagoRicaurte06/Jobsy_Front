@@ -16,70 +16,87 @@
     </nav>
   </header>
 
+  @if (datos.isLoading() && !datos.hasValue()) {
+    <jobsy-loading-spinner label="Calculando analíticas..." />
+  } @else if (datos.error()) {
+    <jobsy-empty-state icon="triangle-alert" title="No pudimos cargar las analíticas"
+      message="Revisa tu conexión e inténtalo de nuevo." />
+    <button type="button" class="boton_simple boton_chico" (click)="datos.reload()">Reintentar</button>
+  } @else {
   <!-- Metricas -->
   <div class="metricas_analiticas">
-    @for (m of metricas; track m.label) {
+    @for (m of metricas(); track m.clave) {
       <div class="metrica_analiticas tarjeta">
-        <span class="etiqueta_metrica_analiticas">{{ m.label }}</span>
-        <strong class="valor_metrica_analiticas">{{ m.value }}</strong>
-        <span class="delta_metrica_analiticas"><jobsy-icon name="chevron-up" /> {{ m.delta }}</span>
+        <span class="etiqueta_metrica_analiticas">{{ m.etiqueta }}</span>
+        <strong class="valor_metrica_analiticas">{{ valor(m) }}</strong>
+        <span class="delta_metrica_analiticas">
+          @if (m.variacion != null) { <jobsy-icon [name]="m.variacion >= 0 ? 'chevron-up' : 'chevron-down'" /> }
+          {{ variacion(m) }}
+        </span>
       </div>
     }
   </div>
 
+  @if (sinActividad()) {
+    <jobsy-empty-state icon="chart-column" title="Sin actividad en este periodo"
+      message="No hubo usuarios nuevos, ofertas ni contrataciones. Prueba con un periodo más largo." />
+  }
+
   <div class="rejilla_analiticas">
-    <!-- Graficos -->
     <section class="tarjeta panel_analiticas">
-      <h2>Usuarios nuevos por semana</h2>
-      <jobsy-bar-chart [data]="usuariosNuevos" unit="usuarios" serie="Usuarios nuevos" />
+      <h2>Usuarios nuevos {{ agrupacion() }}</h2>
+      <jobsy-bar-chart [data]="usuariosNuevos()" unit="usuarios" serie="Usuarios nuevos" />
     </section>
 
     <section class="tarjeta panel_analiticas">
-      <h2>Contrataciones por mes</h2>
-      <jobsy-bar-chart [data]="contrataciones" unit="contrataciones" serie="Contrataciones" />
+      <h2>Contrataciones {{ agrupacion() }}</h2>
+      <jobsy-bar-chart [data]="contrataciones()" unit="contrataciones" serie="Contrataciones" />
     </section>
 
-    <!-- Distribucion por ciudad -->
     <section class="tarjeta panel_analiticas">
       <h2>Usuarios por ciudad</h2>
-
-      <ul class="ciudades_analiticas">
-        @for (c of ciudades; track c.nombre) {
-          <li>
-            <div class="encabezado_ciudad_analiticas">
-              <span>{{ c.nombre }}</span>
-              <strong>{{ c.usuarios }}</strong>
-            </div>
-            <div class="medidor_analiticas">
-              <span [style.width.%]="c.porcentaje"></span>
-            </div>
-          </li>
-        }
-      </ul>
+      @if (ciudades().length) {
+        <ul class="ciudades_analiticas">
+          @for (c of ciudades(); track c.nombre) {
+            <li>
+              <div class="encabezado_ciudad_analiticas">
+                <span>{{ c.nombre }}</span>
+                <strong>{{ c.usuarios }}</strong>
+              </div>
+              <div class="medidor_analiticas">
+                <span [style.width.%]="c.porcentaje"></span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="texto_mini texto_gris">Aún no hay usuarios registrados.</p>
+      }
     </section>
 
-    <!-- Top empleados -->
     <section class="tarjeta panel_analiticas">
       <h2>Top empleados</h2>
-
-      <ul class="destacados_analiticas">
-        @for (e of topEmpleados; track e.nombre; let i = $index) {
-          <li>
-            <span class="puesto_analiticas">{{ i + 1 }}</span>
-            <span class="avatar_analiticas">{{ e.nombre.charAt(0) }}</span>
-
-            <div class="info_destacado_analiticas">
-              <strong>{{ e.nombre }}</strong>
-              <span class="texto_mini texto_gris">Empleado de hogar &middot; {{ e.zona }}</span>
-            </div>
-
-            <div class="derecha_destacado_analiticas">
-              <strong>&#9733; {{ e.calificacion.toFixed(1) }}</strong>
-              <span class="texto_mini texto_gris">{{ e.servicios }} servicios</span>
-            </div>
-          </li>
-        }
-      </ul>
+      @if (topEmpleados().length) {
+        <ul class="destacados_analiticas">
+          @for (e of topEmpleados(); track e.nombre; let i = $index) {
+            <li>
+              <span class="puesto_analiticas">{{ i + 1 }}</span>
+              <span class="avatar_analiticas">{{ e.nombre.charAt(0) }}</span>
+              <div class="info_destacado_analiticas">
+                <strong>{{ e.nombre }}</strong>
+                <span class="texto_mini texto_gris">Empleado de hogar @if (e.zona) { &middot; {{ e.zona }} }</span>
+              </div>
+              <div class="derecha_destacado_analiticas">
+                <strong>&#9733; {{ e.calificacion.toFixed(1) }}</strong>
+                <span class="texto_mini texto_gris">{{ e.servicios }} servicios</span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="texto_mini texto_gris">Todavía nadie ha completado un servicio.</p>
+      }
     </section>
   </div>
+  }
 </section>

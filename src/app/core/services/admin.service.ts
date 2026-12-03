@@ -22,6 +22,19 @@ export interface SalesPoint {
   ventas: number;
 }
 
+export type PeriodoAnaliticas = '7d' | '30d' | '12m';
+
+/** Admin > Analiticas de un periodo, calculado por el MID en hora de Colombia. */
+export interface Analiticas {
+  periodo: PeriodoAnaliticas;
+  /** variacion: % contra el periodo anterior (puntos si unidad es '%'); null sin base. */
+  metricas: { clave: string; etiqueta: string; valor: number; unidad?: string; variacion: number | null }[];
+  usuariosNuevos: { etiqueta: string; valor: number }[];
+  contrataciones: { etiqueta: string; valor: number }[];
+  ciudades: { nombre: string; usuarios: number; porcentaje: number }[] | null;
+  topEmpleados: { nombre: string; servicios: number; calificacion: number; zona?: string }[] | null;
+}
+
 export interface RefundResult {
   pedidoId: string;
   pagoId?: string;
@@ -82,6 +95,13 @@ export class AdminService {
       ]);
     }
     return this.api.get<SalesPoint[]>(`${this.path}/admin/ventas`, { ano });
+  }
+
+  analiticas(periodo: PeriodoAnaliticas): Observable<Analiticas> {
+    if (environment.useMocks) {
+      return mockResponse<Analiticas>({ periodo, metricas: [], usuariosNuevos: [], contrataciones: [], ciudades: [], topEmpleados: [] });
+    }
+    return this.api.get<Analiticas>(`${this.path}/admin/analiticas`, { periodo });
   }
 
   topProducts(limit = 4): Observable<Product[]> {
