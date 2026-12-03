@@ -33,8 +33,9 @@
     </div>
 
     @if (visibles().length === 0) {
-      <jobsy-empty-state icon="package" title="Sin resultados"
-        message="Ningún producto coincide con el filtro.">
+      <jobsy-empty-state icon="package"
+        [title]="busqueda().trim() ? 'Ningún producto coincide con «' + busqueda().trim() + '»' : filtroEstado() === 'todos' ? 'Aún no hay productos' : 'No hay productos en estado ' + filtroEstado()"
+        message="Cambia la búsqueda o el estado, o crea un producto nuevo.">
         <button type="button" class="boton_principal" (click)="nuevo()">Crear producto</button>
       </jobsy-empty-state>
     } @else {

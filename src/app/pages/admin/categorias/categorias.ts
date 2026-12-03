@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/services';
 import { Category } from '../../../core/models';
@@ -27,6 +27,9 @@ export class AdminCategoriesPage {
 
   /** Categoria pendiente de confirmar borrado. */
   readonly porBorrar = signal<Category | null>(null);
+  /** Categoría que recibe los productos de la que se borra. */
+  readonly moverA = signal('');
+  readonly otrasCategorias = computed(() => this.categories().filter((c) => c.id !== this.porBorrar()?.id));
 
   // ============ Alta ============
   agregar(): void {
@@ -71,20 +74,25 @@ export class AdminCategoriesPage {
 
   // ============ Borrado ============
   pedirBorrado(c: Category): void {
+    this.moverA.set('');
     this.porBorrar.set(c);
   }
 
   confirmarBorrado(): void {
     const c = this.porBorrar();
     if (!c) return;
+    const destino = this.otrasCategorias().find((o) => o.id === this.moverA());
+    if (c.cantidadProductos > 0 && !destino) return;
 
-    this.store.deleteCategory(c.id);
-    this.avisar(`Categoría "${c.nombre}" eliminada.`);
+    this.store.deleteCategory(c.id, destino?.id);
+    this.avisar(destino
+      ? `Categoría "${c.nombre}" eliminada. Sus productos pasaron a "${destino.nombre}".`
+      : `Categoría "${c.nombre}" eliminada.`);
     this.porBorrar.set(null);
   }
 
   private existe(nombre: string): boolean {
-    return this.categories().some((c) => c.nombre.toLowerCase() === nombre.toLowerCase());
+    return this.categories().some((c) => c.nombre.trim().toLowerCase() === nombre.toLowerCase());
   }
 
   private avisar(texto: string): void {

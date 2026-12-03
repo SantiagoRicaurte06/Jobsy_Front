@@ -20,8 +20,11 @@
     <jobsy-loading-spinner />
   } @else if (visibles().length === 0) {
     <div class="tarjeta">
-      <jobsy-empty-state icon="calendar" title="Sin contrataciones"
-        message="Cuando contrates a alguien, o te contraten, el servicio aparecerá aquí." />
+      <jobsy-empty-state icon="calendar" [title]="vacio().titulo" [message]="vacio().mensaje">
+        @if (lista().length > 0) {
+          <button type="button" class="boton_simple" (click)="filtro.set('todas')">Ver todas</button>
+        }
+      </jobsy-empty-state>
     </div>
   } @else {
     <ul class="lista_contrataciones">

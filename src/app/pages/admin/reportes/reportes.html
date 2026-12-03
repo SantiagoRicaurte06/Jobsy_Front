@@ -40,8 +40,9 @@
     </nav>
 
     @if (visibles().length === 0) {
-      <jobsy-empty-state icon="clipboard-list" title="Sin reportes"
-        message="No hay reportes con ese estado." />
+      <jobsy-empty-state icon="clipboard-list"
+        [title]="filtro() === 'todos' ? 'No hay reportes' : 'No hay reportes ' + etiquetaFiltro().toLowerCase()"
+        [message]="filtro() === 'todos' ? 'Cuando un usuario envíe un reporte aparecerá aquí.' : 'Prueba con otro estado.'" />
     } @else {
       <ul class="admin-reportes__list">
         @for (r of visibles(); track r.id) {

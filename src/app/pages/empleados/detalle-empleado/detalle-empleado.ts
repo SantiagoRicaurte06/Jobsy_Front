@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
-import { EmployeeService, AuthService } from '../../../core/services';
+import { EmployeeService, AuthService, OrigenService } from '../../../core/services';
 import { Employee, EmployeeReview, MODALIDAD_TEXTO } from '../../../core/models';
 import { ScheduleSlot } from '../../../core/services';
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars';
@@ -22,6 +22,8 @@ import { mensajeDe } from '../../../core/utils/errores';
   styleUrl: './detalle-empleado.scss',
 })
 export class EmployeeDetailPage implements OnInit {
+  /** Vuelve a la pantalla de origen (con sus filtros) o a la lista general. */
+  readonly volver = inject(OrigenService).volver('/empleados', 'Todas las personas');
   readonly modalidadTexto = MODALIDAD_TEXTO;
   private employeeService = inject(EmployeeService);
   private auth = inject(AuthService);

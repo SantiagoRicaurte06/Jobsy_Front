@@ -63,6 +63,23 @@ export class HiringsPage implements OnInit {
   readonly ocupado = signal<string | null>(null);
 
   readonly filtro = signal<'activa' | 'completada' | 'todas'>('todas');
+
+  /** Mensaje vacío propio de cada pestaña y rol. */
+  readonly vacio = computed(() => {
+    const empleado = this.auth.role() === 'empleado';
+    switch (this.filtro()) {
+      case 'activa':
+        return { titulo: empleado ? 'No tienes trabajos en curso' : 'No tienes contrataciones en curso',
+          mensaje: 'Los servicios aceptados que aún no terminan aparecerán aquí.' };
+      case 'completada':
+        return { titulo: empleado ? 'Aún no tienes trabajos finalizados' : 'Aún no tienes contrataciones finalizadas',
+          mensaje: 'Cuando un servicio se marque como completado lo verás aquí.' };
+      default:
+        return empleado
+          ? { titulo: 'Aún no tienes trabajos', mensaje: 'Cuando un empleador te contrate, el servicio aparecerá aquí.' }
+          : { titulo: 'Aún no has contratado a nadie', mensaje: 'Cuando contrates a alguien, el servicio aparecerá aquí.' };
+    }
+  });
   readonly visibles = computed(() =>
     this.filtro() === 'todas' ? this.lista() : this.lista().filter((h) => h.estado === this.filtro()),
   );

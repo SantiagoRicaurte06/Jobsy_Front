@@ -3,7 +3,7 @@ import { mensajeDe } from '../../../core/utils/errores';
 import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { Component, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApplicationService, JobService } from '../../../core/services';
 import { Application, Job, ApplicationStatus } from '../../../core/models';
 import { CopPipe, UnidadPipe } from '../../../shared/pipes';
@@ -42,6 +42,8 @@ export class MyApplicationsPage implements OnInit {
   private destroyRef = inject(DestroyRef);
   private applicationService = inject(ApplicationService);
   private jobService = inject(JobService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   readonly rows = signal<ApplicationRow[]>([]);
   readonly cargando = signal(true);
@@ -55,12 +57,26 @@ export class MyApplicationsPage implements OnInit {
     { value: 'rechazada', label: 'Rechazadas' },
   ];
 
+  readonly etiquetaFiltro = computed(() => this.filtros.find((f) => f.value === this.filtro())?.label ?? '');
+
   readonly visibles = computed(() => {
     const f = this.filtro();
     return f === 'todas' ? this.rows() : this.rows().filter((r) => r.application.estado === f);
   });
 
+  cambiarFiltro(valor: ApplicationStatus | 'todas'): void {
+    this.filtro.set(valor);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { estado: valor === 'todas' ? null : valor },
+      replaceUrl: true,
+    });
+  }
+
   ngOnInit(): void {
+    // El filtro vive en la URL para que «volver» desde una oferta lo conserve.
+    const estado = this.route.snapshot.queryParamMap.get('estado');
+    if (this.filtros.some((f) => f.value === estado)) this.filtro.set(estado as ApplicationStatus);
     this.cargar();
     // Si el empleador acepta o rechaza, el estado cambia sin recargar.
     refrescarMientrasVisible(this.destroyRef, () => this.cargar());

@@ -174,7 +174,7 @@
   // ---- Resumen ----
   &__reviews-summary {
     display: grid;
-    grid-template-columns: 180px 1fr 260px;
+    grid-template-columns: 180px 1fr;
     gap: v.$space-6;
     align-items: center;
     padding: v.$space-6;
@@ -243,44 +243,6 @@
     height: 100%;
     background: v.$color-star;
     border-radius: v.$radius-pill;
-  }
-
-  &__summary-note {
-    border-left: 1px solid v.$color-border;
-    padding-left: v.$space-4;
-
-    @include m.until(v.$bp-lg) {
-      border-left: none;
-      border-top: 1px solid v.$color-border;
-      padding: v.$space-4 0 0;
-    }
-  }
-
-  &__note-badge {
-    display: flex;
-    gap: v.$space-2;
-    background: v.$color-primary-bg;
-    padding: v.$space-3;
-    border-radius: v.$radius-md;
-
-    strong {
-      display: block;
-      font-size: v.$font-size-xs;
-      color: v.$color-primary-dark;
-      margin-bottom: 2px;
-    }
-
-    p {
-      margin: 0;
-      font-size: v.$font-size-xs;
-      color: v.$color-text-muted;
-      line-height: 1.35;
-    }
-  }
-
-  &__note-icon {
-    font-size: v.$font-size-lg;
-    color: v.$color-primary;
   }
 
   // ---- Alertas ----
@@ -423,8 +385,6 @@
     &:hover { border-color: v.$color-primary; background: v.$color-primary-bg; }
   }
 
-  &__file-input { display: none; }
-  &__upload-limit { color: v.$color-text-muted; }
   &__form-actions { display: flex; gap: v.$space-3; }
 
   // ---- Historial de reseñas ----

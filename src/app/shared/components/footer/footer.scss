@@ -73,7 +73,7 @@
 
   p { margin: 0; }
 
-  nav { display: flex; gap: v.$space-5; }
+  nav { display: flex; flex-wrap: wrap; column-gap: v.$space-5; }
 
   a {
     display: inline-flex;

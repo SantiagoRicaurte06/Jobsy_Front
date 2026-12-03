@@ -47,7 +47,7 @@
     </nav>
 
     @if (visibles().length === 0) {
-      <p class="pedidos__vacio">No hay pedidos en este grupo.</p>
+      <p class="pedidos__vacio">{{ vacioFiltro[filtro()] }}</p>
     }
 
     <ul class="pedidos__lista">

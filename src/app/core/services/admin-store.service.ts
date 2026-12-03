@@ -187,10 +187,16 @@ export class AdminStore {
     this.escribirCategoria(this.admin.renameCategory(id, nombre), undefined, antesCat, antesProd);
   }
 
-  deleteCategory(id: string): void {
+  deleteCategory(id: string, moverA?: string): void {
     const antes = this._categories();
+    const antesProd = this._products();
+    const origen = antes.find((c) => c.id === id)?.nombre;
+    const destino = antes.find((c) => c.id === moverA)?.nombre;
     this._categories.update((list) => list.filter((c) => c.id !== id));
-    this.escribirCategoria(this.admin.deleteCategory(id), undefined, antes);
+    if (origen && destino) {
+      this._products.update((list) => list.map((p) => (p.categoria === origen ? { ...p, categoria: destino } : p)));
+    }
+    this.escribirCategoria(this.admin.deleteCategory(id, moverA), undefined, antes, antesProd);
   }
 
   // ============================================================
