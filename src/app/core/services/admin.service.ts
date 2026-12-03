@@ -168,8 +168,10 @@ export class AdminService {
     return this.api.put<Category>(`${this.path}/admin/categorias/${id}`, { nombre });
   }
 
-  deleteCategory(id: string): Observable<void> {
-    return this.api.delete<void>(`${this.path}/admin/categorias/${id}`);
+  /** Con `moverA`, sus productos pasan antes a esa categoría (obligatorio si tiene productos). */
+  deleteCategory(id: string, moverA?: string): Observable<void> {
+    const q = moverA ? `?moverA=${encodeURIComponent(moverA)}` : '';
+    return this.api.delete<void>(`${this.path}/admin/categorias/${id}${q}`);
   }
 
   // ---- Soporte ----
