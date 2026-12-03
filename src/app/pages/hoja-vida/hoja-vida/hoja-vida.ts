@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
+import { seguirCambios } from '../../../core/utils/cambios';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ResumeService } from '../../../core/services';
@@ -38,6 +39,10 @@ export class ResumePage implements OnInit {
   readonly maxExperiencias = 20;
   readonly nuevaHabilidad = signal('');
 
+  /** Cambios sin guardar (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => [this.resumenProfesional(), this.experiencias(), this.educacion(), this.habilidades()]);
+  readonly hayCambios = this.cambios.hayCambios;
+
   ngOnInit(): void {
     this.cargando.set(true);
     this.errorCarga.set('');
@@ -47,6 +52,7 @@ export class ResumePage implements OnInit {
         this.experiencias.set(r.experiencias);
         this.educacion.set(r.educacion);
         this.habilidades.set(r.habilidades);
+        this.cambios.marcar();
         this.cargando.set(false);
       },
       error: (e) => {
@@ -163,7 +169,12 @@ export class ResumePage implements OnInit {
         // Las certificaciones no se editan aqui: no se envian para no tocarlas.
       })
       .subscribe({
-        next: () => {
+        next: (r) => {
+          this.resumenProfesional.set(r.resumenProfesional);
+          this.experiencias.set(r.experiencias);
+          this.educacion.set(r.educacion);
+          this.habilidades.set(r.habilidades);
+          this.cambios.marcar();
           this.guardando.set(false);
           this.guardado.set(true);
           setTimeout(() => this.guardado.set(false), 2500);

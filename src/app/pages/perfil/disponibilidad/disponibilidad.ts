@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { seguirCambios } from '../../../core/utils/cambios';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EmployeeService, ScheduleSlot } from '../../../core/services';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -29,9 +30,13 @@ export class AvailabilityPage implements OnInit {
   readonly guardado = signal(false);
   readonly error = signal('');
 
+  /** Cambios sin guardar (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => this.franjas());
+  readonly hayCambios = this.cambios.hayCambios;
+
   ngOnInit(): void {
     this.employees.myAvailability().subscribe({
-      next: (f) => { this.franjas.set(f ?? []); this.cargando.set(false); },
+      next: (f) => { this.franjas.set(f ?? []); this.cambios.marcar(); this.cargando.set(false); },
       error: () => { this.error.set('No pudimos cargar tu disponibilidad.'); this.cargando.set(false); },
     });
   }
@@ -81,7 +86,7 @@ export class AvailabilityPage implements OnInit {
     this.guardando.set(true);
     this.error.set('');
     this.employees.setMyAvailability(this.franjas()).subscribe({
-      next: (f) => { this.franjas.set(f ?? []); this.guardando.set(false); this.guardado.set(true); },
+      next: (f) => { this.franjas.set(f ?? []); this.cambios.marcar(); this.guardando.set(false); this.guardado.set(true); },
       error: (e: HttpErrorResponse) => {
         this.guardando.set(false);
         this.campos.set(camposDe(e));

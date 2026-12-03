@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { seguirCambios } from '../../../core/utils/cambios';
 import * as R from '../../../core/validation/reglas';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -47,6 +48,9 @@ export class SettingsPage implements OnInit {
   private router = inject(Router);
 
   readonly valores = signal<UserSettings>({ ...POR_DEFECTO });
+  /** Cambios sin guardar en las preferencias (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => this.valores());
+  readonly hayCambios = this.cambios.hayCambios;
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly guardado = signal(false);
@@ -69,6 +73,7 @@ export class SettingsPage implements OnInit {
     this.settings.load().subscribe({
       next: (v) => {
         this.valores.set(v);
+        this.cambios.marcar();
         this.cargando.set(false);
       },
       error: (e: HttpErrorResponse) => {
@@ -89,6 +94,7 @@ export class SettingsPage implements OnInit {
     this.settings.save(this.valores()).subscribe({
       next: (v) => {
         this.valores.set(v);
+        this.cambios.marcar();
         this.guardando.set(false);
         this.guardado.set(true);
         setTimeout(() => this.guardado.set(false), 2500);
@@ -100,7 +106,12 @@ export class SettingsPage implements OnInit {
     });
   }
 
+  /** Peticion en curso: el doble clic no manda dos (Jobsy_Front#97). */
+  readonly cambiandoPassword = signal(false);
+  readonly dandoDeBaja = signal(false);
+
   cambiarPassword(): void {
+    if (this.cambiandoPassword()) return;
     this.passwordCambiada.set(false);
 
     const errPassword = R.password(this.passwordNueva());
@@ -115,19 +126,23 @@ export class SettingsPage implements OnInit {
     this.errorPassword.set('');
 
     const nueva = this.passwordNueva();
+    this.cambiandoPassword.set(true);
     this.settings.changePassword(this.passwordActual(), nueva).pipe(
       // El servidor revoca las sesiones abiertas, esta incluida: se entra de nuevo con la nueva.
       switchMap(() => this.auth.login({ usuario: this.auth.user()?.email ?? '', password: nueva })),
     ).subscribe({
       next: () => {
+        this.cambiandoPassword.set(false);
         this.passwordActual.set('');
         this.passwordNueva.set('');
         this.passwordConfirm.set('');
         this.passwordCambiada.set(true);
         setTimeout(() => this.passwordCambiada.set(false), 3000);
       },
-      error: (e: HttpErrorResponse) =>
-        this.errorPassword.set(mensajeDe(e, 'No pudimos cambiar tu contraseña.')),
+      error: (e: HttpErrorResponse) => {
+        this.cambiandoPassword.set(false);
+        this.errorPassword.set(mensajeDe(e, 'No pudimos cambiar tu contraseña.'));
+      },
     });
   }
 
@@ -156,13 +171,17 @@ export class SettingsPage implements OnInit {
       this.errorBaja.set('Escribe tu contraseña para confirmar.');
       return;
     }
+    if (this.dandoDeBaja()) return;
+    this.dandoDeBaja.set(true);
     this.settings.deleteAccount(this.passwordBaja()).subscribe({
       next: () => {
         this.auth.logout(false); // la baja ya revoco el token
         this.router.navigate(['/']);
       },
-      error: (e: HttpErrorResponse) =>
-        this.errorBaja.set(mensajeDe(e, 'No pudimos dar de baja tu cuenta.')),
+      error: (e: HttpErrorResponse) => {
+        this.dandoDeBaja.set(false);
+        this.errorBaja.set(mensajeDe(e, 'No pudimos dar de baja tu cuenta.'));
+      },
     });
   }
 }

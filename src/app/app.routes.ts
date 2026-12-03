@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, perfilCompletoGuard, roleGuard } from './core/guards';
+import { authGuard, cambiosPendientesGuard, guestGuard, perfilCompletoGuard, roleGuard } from './core/guards';
 
 /**
  * Rutas de Jobsy, agrupadas por layout.
@@ -337,6 +337,7 @@ export const routes: Routes = [
         path: 'perfil/editar',
         loadComponent: () =>
           import('./pages/perfil/editar-perfil/editar-perfil').then((m) => m.EditProfilePage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Editar perfil — Jobsy',
       },
       {
@@ -349,6 +350,7 @@ export const routes: Routes = [
       {
         path: 'hoja-de-vida',
         loadComponent: () => import('./pages/hoja-vida/hoja-vida/hoja-vida').then((m) => m.ResumePage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Hoja de vida — Jobsy',
       },
 
@@ -377,6 +379,7 @@ export const routes: Routes = [
         canActivate: [roleGuard(['empleado'])],
         loadComponent: () =>
           import('./pages/perfil/disponibilidad/disponibilidad').then((m) => m.AvailabilityPage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Mi disponibilidad — Jobsy',
       },
       {
@@ -417,6 +420,7 @@ export const routes: Routes = [
         path: 'configuracion',
         loadComponent: () =>
           import('./pages/configuracion/configuracion/configuracion').then((m) => m.SettingsPage),
+        canDeactivate: [cambiosPendientesGuard],
         title: 'Configuración — Jobsy',
       },
     ],

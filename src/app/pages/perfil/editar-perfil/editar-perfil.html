@@ -88,7 +88,7 @@
 
       <footer class="acciones_editar_perfil">
         <a routerLink="/app/perfil" class="boton_simple">Cancelar</a>
-        <button type="submit" class="boton_principal" [disabled]="guardando()">
+        <button type="submit" class="boton_principal" [disabled]="guardando() || !hayCambios()">
           {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
         </button>
       </footer>

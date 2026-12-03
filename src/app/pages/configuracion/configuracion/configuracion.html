@@ -3,7 +3,7 @@
     <div>
       <h1>Configuración</h1>
     </div>
-    <button type="button" class="boton_principal boton_chico" [disabled]="guardando()" (click)="guardar()">
+    <button type="button" class="boton_principal boton_chico" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
       {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
     </button>
   </div>
@@ -145,8 +145,8 @@
       </p>
     }
 
-    <button type="button" class="boton_secundario boton_chico" (click)="cambiarPassword()">
-      Cambiar contraseña
+    <button type="button" class="boton_secundario boton_chico" [disabled]="cambiandoPassword()" (click)="cambiarPassword()">
+      {{ cambiandoPassword() ? 'Cambiando...' : 'Cambiar contraseña' }}
     </button>
 
     <!-- La verificación en dos pasos se retiró hasta que exista el flujo real (Jobsy_Front#89). -->
@@ -193,8 +193,8 @@
         <p class="error" role="alert">{{ errorBaja() }}</p>
       }
 
-      <button type="button" class="configuracion__delete" (click)="confirmarBaja()" [disabled]="!resumenBaja()?.puedeDarseDeBaja">
-        Sí, eliminar mi cuenta
+      <button type="button" class="configuracion__delete" (click)="confirmarBaja()" [disabled]="!resumenBaja()?.puedeDarseDeBaja || dandoDeBaja()">
+        {{ dandoDeBaja() ? 'Eliminando...' : 'Sí, eliminar mi cuenta' }}
       </button>
       <button type="button" class="boton_secundario boton_chico" (click)="cancelarBaja()">
         Cancelar

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { seguirCambios } from '../../../core/utils/cambios';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -57,6 +58,10 @@ export class EditProfilePage implements OnInit {
     'Cuidado de niños', 'Cuidado de adultos', 'Mascotas', 'Bioseguridad',
   ];
 
+  /** Cambios sin guardar (Jobsy_Front#97). */
+  private readonly cambios = seguirCambios(() => [this.nombre(), this.apellido(), this.telefono(), this.ciudad(), this.descripcion(), this.especialidades()]);
+  readonly hayCambios = this.cambios.hayCambios;
+
   ngOnInit(): void {
     this.profileService.me().subscribe({ error: (e) => {
       this.error.set(mensajeDe(e, 'No pudimos cargar tu perfil.'));
@@ -73,9 +78,11 @@ export class EditProfilePage implements OnInit {
           this.employeeService.getById(u.id).subscribe((e) => {
             this.descripcion.set(e?.descripcion ?? '');
             this.especialidades.set(this.aOpciones(e?.especialidades ?? []));
+            this.cambios.marcar();
           });
         }
       }
+      this.cambios.marcar();
       this.cargando.set(false);
     } });
   }
@@ -121,6 +128,7 @@ export class EditProfilePage implements OnInit {
       .subscribe({
         next: (user) => {
           this.auth.actualizarUsuario(user);
+          this.cambios.marcar();
           this.guardando.set(false);
           this.guardado.set(true);
           setTimeout(() => this.router.navigate(['/app/perfil']), 1200);

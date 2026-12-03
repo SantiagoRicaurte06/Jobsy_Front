@@ -1,4 +1,5 @@
 import { Component, DestroyRef, ElementRef, inject, signal, computed, effect, viewChild, OnInit } from '@angular/core';
+import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -19,7 +20,7 @@ const ETIQUETA: Record<ReportStatus, string> = {
 @Component({
   selector: 'jobsy-admin-reports',
   standalone: true,
-  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe],
+  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe, ConfirmacionComponent],
   templateUrl: './reportes.html',
   styleUrl: './reportes.scss',
 })
@@ -135,10 +136,11 @@ export class AdminReportsPage implements OnInit {
     this.seleccionadoId.set(null);
   }
 
-  cambiarEstado(id: string, estado: ReportStatus): void {
+  cambiarEstado(id: string, estado: ReportStatus, alTerminar?: () => void): void {
     const antes = this.reports().find((r) => r.id === id)?.estado;
     this.reportService.fijarEstadoLocal(id, estado);
     this.reportService.setStatus(id, estado).subscribe({
+      next: () => alTerminar?.(),
       error: (e: HttpErrorResponse) => {
         if (antes) this.reportService.fijarEstadoLocal(id, antes);
         this.avisar(mensajeDe(e, 'No pudimos cambiar el estado.'));
@@ -172,12 +174,20 @@ export class AdminReportsPage implements OnInit {
     const r = this.seleccionado();
     if (!r) return;
 
-    this.cambiarEstado(r.id, 'resuelto');
-    this.avisar(`"${r.asunto}" resuelto.`);
+    // El aviso llega con la respuesta del servidor, no antes.
+    this.cambiarEstado(r.id, 'resuelto', () => this.avisar(`"${r.asunto}" resuelto.`));
     this.seleccionadoId.set(null);
   }
 
-  eliminar(id: string, asunto: string): void {
+  /** Accion destructiva esperando confirmacion (Jobsy_Front#97). */
+  readonly porConfirmar = signal<{ titulo: string; mensaje: string; aceptar: string; accion: () => void } | null>(null);
+
+  eliminar(id: string, asunto: string, confirmado = false): void {
+    if (!confirmado) {
+      this.porConfirmar.set({ titulo: '¿Retirar este reporte?', aceptar: 'Retirar reporte',
+        mensaje: `«${asunto}» dejará de aparecer en la bandeja.`, accion: () => this.eliminar(id, asunto, true) });
+      return;
+    }
     this.reportService.quitarLocal(id);
     if (this.seleccionadoId() === id) this.seleccionadoId.set(null);
     this.reportService.deleteReport(id).subscribe({

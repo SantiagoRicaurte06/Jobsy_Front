@@ -1,4 +1,6 @@
 import { refrescarMientrasVisible } from '../../../core/utils/refresco';
+import { mensajeDe } from '../../../core/utils/errores';
+import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { Component, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -32,7 +34,7 @@ const STATUS_CLASS: Record<ApplicationStatus, string> = {
 @Component({
   selector: 'jobsy-my-applications',
   standalone: true,
-  imports: [IconComponent, RouterLink, CopPipe, UnidadPipe, LoadingSpinnerComponent, EmptyStateComponent, DatePipe],
+  imports: [IconComponent, RouterLink, CopPipe, UnidadPipe, LoadingSpinnerComponent, EmptyStateComponent, DatePipe, ConfirmacionComponent],
   templateUrl: './mis-postulaciones.html',
   styleUrl: './mis-postulaciones.scss',
 })
@@ -89,9 +91,30 @@ export class MyApplicationsPage implements OnInit {
     return STATUS_CLASS[estado];
   }
 
-  cancelar(id: string): void {
-    this.applicationService.cancel(id).subscribe(() => {
-      this.rows.update((rows) => rows.filter((r) => r.application.id !== id));
+  /** Accion destructiva esperando confirmacion (Jobsy_Front#97). */
+  readonly porConfirmar = signal<{ titulo: string; mensaje: string; aceptar: string; accion: () => void } | null>(null);
+  readonly aviso = signal('');
+  readonly retirando = signal<string | null>(null);
+
+  cancelar(id: string, confirmado = false): void {
+    if (!confirmado) {
+      this.porConfirmar.set({ titulo: '¿Retirar tu postulación?', aceptar: 'Retirar postulación',
+        mensaje: 'El empleador ya no la verá y no podrás deshacerlo.', accion: () => this.cancelar(id, true) });
+      return;
+    }
+    this.retirando.set(id);
+    this.aviso.set('');
+    this.applicationService.cancel(id).subscribe({
+      next: () => {
+        this.rows.update((rows) => rows.filter((r) => r.application.id !== id));
+        this.retirando.set(null);
+        this.aviso.set('Postulación retirada.');
+      },
+      // Antes sin manejador: si fallaba, no pasaba nada y nadie se enteraba.
+      error: (e) => {
+        this.retirando.set(null);
+        this.aviso.set(mensajeDe(e, 'No pudimos retirar la postulación.'));
+      },
     });
   }
 }

@@ -1,4 +1,5 @@
 import { RecargaSaldoComponent } from '../../../shared/components/recarga-saldo/recarga-saldo';
+import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -34,7 +35,7 @@ const ETIQUETAS: Record<string, string> = {
 @Component({
   selector: 'jobsy-payment-methods',
   standalone: true,
-  imports: [IconComponent, FormsModule, RecargaSaldoComponent],
+  imports: [IconComponent, FormsModule, RecargaSaldoComponent, ConfirmacionComponent],
   templateUrl: './metodos-pago.html',
   styleUrl: './metodos-pago.scss',
 })
@@ -167,7 +168,15 @@ export class PaymentMethodsPage implements OnInit {
     this.error.set('Confirma el número de la cuenta para marcarla como principal.');
   }
 
-  eliminar(id: string): void {
+  /** Accion destructiva esperando confirmacion (Jobsy_Front#97). */
+  readonly porConfirmar = signal<{ titulo: string; mensaje: string; aceptar: string; accion: () => void } | null>(null);
+
+  eliminar(id: string, confirmado = false): void {
+    if (!confirmado) {
+      this.porConfirmar.set({ titulo: '¿Eliminar este método de pago?', aceptar: 'Eliminar',
+        mensaje: 'Tendrás que volver a registrarlo para usarlo.', accion: () => this.eliminar(id, true) });
+      return;
+    }
     const antes = this.methods();
     this.methods.update((list) => list.filter((m) => m.id !== id));
     this.wallet.deleteMethod(id).subscribe({

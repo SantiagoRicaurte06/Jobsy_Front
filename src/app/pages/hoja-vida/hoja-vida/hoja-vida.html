@@ -11,7 +11,7 @@
       <div>
         <h1>Hoja de vida</h1>
       </div>
-      <button type="button" class="boton_principal boton_chico" [disabled]="guardando()" (click)="guardar()">
+      <button type="button" class="boton_principal boton_chico" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
         {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
       </button>
     </div>
