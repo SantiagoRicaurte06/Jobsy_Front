@@ -130,13 +130,13 @@ export class AdminStore {
   }
 
   /** Suma (o resta, con delta negativo) unidades al stock. */
-  adjustStock(id: string, delta: number): void {
+  adjustStock(id: string, delta: number, motivo: string): void {
     const antes = this._products();
     this._products.update((list) =>
       list.map((p) => (p.id === id ? { ...p, stock: Math.max(0, p.stock + delta) } : p)),
     );
     this.escribir(
-      this.admin.adjustStock(id, delta),
+      this.admin.adjustStock(id, delta, motivo),
       (actualizado) =>
         this._products.update((list) => list.map((p) => (p.id === id ? actualizado : p))),
       antes,

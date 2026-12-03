@@ -96,6 +96,14 @@
       <p class="ayuda">Usa esto tras un conteo físico para cuadrar la cifra real.</p>
     </div>
 
+    <div class="grupo_campo">
+      <label class="etiqueta" for="motivo-ajuste">Motivo</label>
+      <input id="motivo-ajuste" class="campo" maxlength="200" name="motivo" placeholder="Conteo físico, producto dañado..."
+        [attr.aria-invalid]="!!errorMotivo()" [attr.aria-describedby]="errorMotivo() ? 'e-motivo' : null"
+        [ngModel]="motivoAjuste()" (ngModelChange)="motivoAjuste.set($event)" />
+      @if (errorMotivo()) { <p class="error" id="e-motivo">{{ errorMotivo() }}</p> }
+    </div>
+
     <footer class="admin-inventario__modal-actions">
       <button type="button" class="boton_simple" (click)="ajustando.set(null)">Cancelar</button>
       <button type="button" class="boton_principal" (click)="guardarAjuste()">Guardar</button>

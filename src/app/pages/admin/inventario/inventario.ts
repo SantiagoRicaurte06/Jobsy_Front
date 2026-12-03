@@ -31,6 +31,9 @@ export class AdminInventoryPage {
   /** Producto cuyo stock se esta ajustando a mano. */
   readonly ajustando = signal<Product | null>(null);
   readonly nuevoStock = signal(0);
+  /** Motivo del ajuste manual: queda en la bitacora del MID (Front#103). */
+  readonly motivoAjuste = signal('');
+  readonly errorMotivo = signal('');
 
   readonly filtros: { value: StockFilter; label: string }[] = [
     { value: 'todos', label: 'Todos' },
@@ -48,7 +51,7 @@ export class AdminInventoryPage {
 
   // ---- Ajustes rapidos ----
   sumar(p: Product, cantidad: number): void {
-    this.store.adjustStock(p.id, cantidad);
+    this.store.adjustStock(p.id, cantidad, `Ajuste rápido (${cantidad > 0 ? '+' : ''}${cantidad})`);
     this.avisar(`${cantidad > 0 ? '+' : ''}${cantidad} en "${p.nombre}".`);
   }
 
@@ -56,6 +59,7 @@ export class AdminInventoryPage {
   abrirAjuste(p: Product): void {
     this.ajustando.set(p);
     this.nuevoStock.set(p.stock);
+    this.motivoAjuste.set('');
   }
 
   guardarAjuste(): void {
@@ -65,7 +69,13 @@ export class AdminInventoryPage {
     // Se aplica como diferencia sobre lo que se veia al abrir: si entretanto
     // hubo ventas, no se pisan (antes se fijaba el valor absoluto).
     const valor = Math.max(0, this.nuevoStock());
-    if (valor !== p.stock) this.store.adjustStock(p.id, valor - p.stock);
+    const motivo = this.motivoAjuste().trim();
+    if (valor !== p.stock && motivo.length < 3) {
+      this.errorMotivo.set('Indica el motivo del ajuste (p. ej. «Conteo físico»).');
+      return;
+    }
+    this.errorMotivo.set('');
+    if (valor !== p.stock) this.store.adjustStock(p.id, valor - p.stock, motivo);
     this.avisar(`"${p.nombre}" queda en ${valor} unidades.`);
     this.ajustando.set(null);
   }

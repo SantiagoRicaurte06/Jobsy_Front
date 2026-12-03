@@ -160,7 +160,7 @@ export class AdminProductsPage {
   }
 
   reponer(p: Product): void {
-    this.store.adjustStock(p.id, 20);
+    this.store.adjustStock(p.id, 20, 'Reposición rápida (+20)');
     this.avisar(`+20 unidades a "${p.nombre}".`);
   }
 
