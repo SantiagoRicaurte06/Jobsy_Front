@@ -58,3 +58,18 @@ describe('reglas de validacion', () => {
     expect(R.requisitosPassword('abc').map((r) => r.ok)).toEqual([false, true, true, false]);
   });
 });
+
+describe('franjas de disponibilidad (MID#59)', () => {
+  it('rechaza duplicados, solapes y franjas cortas; acepta contiguas', () => {
+    expect(R.franjas([{ dia: 'Mar', horaInicio: '08:00', horaFin: '12:00' }, { dia: 'Mar', horaInicio: '08:00', horaFin: '12:00' }])['franjas[1].horaInicio']).toBeTruthy();
+    expect(R.franjas([{ dia: 'Lun', horaInicio: '08:00', horaFin: '18:00' }, { dia: 'Lun', horaInicio: '13:00', horaFin: '17:00' }])['franjas[1].horaInicio']).toContain('cruza');
+    expect(R.franjas([{ dia: 'Lun', horaInicio: '08:00', horaFin: '08:30' }])['franjas[0].horaFin']).toContain('una hora');
+    expect(R.franjas([{ dia: 'Lun', horaInicio: '08:00', horaFin: '12:00' }, { dia: 'Lun', horaInicio: '12:00', horaFin: '16:00' }])).toEqual({});
+  });
+
+  it('propone la siguiente franja libre y ninguna con el día lleno', () => {
+    expect(R.franjaLibre([])).toEqual({ horaInicio: '08:00', horaFin: '12:00' });
+    expect(R.franjaLibre([{ horaInicio: '08:00', horaFin: '12:00' }])).toEqual({ horaInicio: '13:00', horaFin: '17:00' });
+    expect(R.franjaLibre([{ horaInicio: '08:00', horaFin: '12:00' }, { horaInicio: '13:00', horaFin: '17:00' }, { horaInicio: '18:00', horaFin: '21:00' }])).toBeNull();
+  });
+});

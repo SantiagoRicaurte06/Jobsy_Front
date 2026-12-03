@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import * as R from '../../../core/validation/reglas';
 import { seguirCambios } from '../../../core/utils/cambios';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EmployeeService, ScheduleSlot } from '../../../core/services';
@@ -45,8 +46,16 @@ export class AvailabilityPage implements OnInit {
     return this.franjas().filter((f) => f.dia === dia);
   }
 
+  /** Siguiente franja libre del dia; null si ya tiene el maximo (MID#59). */
+  libre(dia: string): { horaInicio: string; horaFin: string } | null {
+    return this.de(dia).length >= R.MAX_FRANJAS_DIA ? null : R.franjaLibre(this.de(dia));
+  }
+
   agregar(dia: string): void {
-    this.franjas.update((l) => [...l, { dia, horaInicio: '08:00', horaFin: '12:00' }]);
+    // Antes siempre 08:00-12:00: dos clics creaban una franja duplicada.
+    const f = this.libre(dia);
+    if (!f) return;
+    this.franjas.update((l) => [...l, { dia, ...f }]);
     this.guardado.set(false);
   }
 
@@ -71,12 +80,7 @@ export class AvailabilityPage implements OnInit {
   }
 
   guardar(): void {
-    const campos: Record<string, string> = {};
-    this.franjas().forEach((f, i) => {
-      if (!f.horaInicio) campos[`franjas[${i}].horaInicio`] = 'Indica la hora de inicio.';
-      else if (!f.horaFin) campos[`franjas[${i}].horaFin`] = 'Indica la hora de fin.';
-      else if (f.horaFin <= f.horaInicio) campos[`franjas[${i}].horaFin`] = 'La hora de fin debe ser posterior a la de inicio.';
-    });
+    const campos = R.franjas(this.franjas());
     this.campos.set(campos);
     const n = Object.keys(campos).length;
     if (n) {
