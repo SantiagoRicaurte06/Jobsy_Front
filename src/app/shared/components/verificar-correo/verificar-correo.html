@@ -1,0 +1,17 @@
+@if (pendiente()) {
+  <section class="verificar_correo" aria-labelledby="titulo_verificar_correo">
+    <p id="titulo_verificar_correo" class="titulo_verificar_correo">
+      <strong>Verifica tu correo.</strong> Escribe el código de 6 dígitos que enviamos a {{ correo() }}.
+      Hasta entonces no podrás postularte, publicar, contratar, comprar, reseñar ni subir documentos.
+    </p>
+    <form class="fila_verificar_correo" (ngSubmit)="confirmar()">
+      <label class="oculto" for="codigo_correo">Código de verificación</label>
+      <input id="codigo_correo" class="campo" name="codigo" inputmode="numeric" autocomplete="one-time-code"
+        maxlength="6" placeholder="123456" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+      <button type="submit" class="boton_principal" [disabled]="ocupado()">Verificar</button>
+      <button type="button" class="boton_borde" [disabled]="ocupado()" (click)="reenviar()">Reenviar código</button>
+    </form>
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (aviso()) { <p class="texto_mini" role="status">{{ aviso() }}</p> }
+  </section>
+}

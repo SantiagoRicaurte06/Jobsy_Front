@@ -24,6 +24,7 @@
             <button type="button" (click)="cerrarAviso()" aria-label="Cerrar aviso"><jobsy-icon name="x" /></button>
           </p>
         }
+        <jobsy-verificar-correo />
         @if (perfilIncompleto()) {
           <p class="aviso_permiso_marco_privado" role="status">
             <jobsy-icon name="info" />
