@@ -185,3 +185,6 @@
 
   strong { display: block; font-size: v.$font-size-sm; color: v.$color-warning; }
 }
+
+// MID#89
+.como_metrica_analiticas { font-size: .8125rem; summary { cursor: pointer; } p { margin: .25rem 0 0; } }

@@ -32,7 +32,8 @@ export type PeriodoAnaliticas = '7d' | '30d' | '12m';
 export interface Analiticas {
   periodo: PeriodoAnaliticas;
   /** variacion: % contra el periodo anterior (puntos si unidad es '%'); null sin base. */
-  metricas: { clave: string; etiqueta: string; valor: number; unidad?: string; variacion: number | null }[];
+  /** sinDatos: tasa sin denominador; descripcion: cómo se calcula (MID#89). */
+  metricas: { clave: string; etiqueta: string; valor: number; unidad?: string; variacion: number | null; sinDatos?: boolean; descripcion?: string }[];
   usuariosNuevos: { etiqueta: string; valor: number }[];
   contrataciones: { etiqueta: string; valor: number }[];
   ciudades: { nombre: string; usuarios: number; porcentaje: number }[] | null;

@@ -45,11 +45,13 @@ export class AdminAnalyticsPage {
   readonly topEmpleados = computed(() => this.datos.value()?.topEmpleados ?? []);
   readonly sinActividad = computed(() => this.metricas().every((m) => m.valor === 0));
 
-  valor(m: { valor: number; unidad?: string }): string {
+  valor(m: { valor: number; unidad?: string; sinDatos?: boolean }): string {
+    if (m.sinDatos) return 'Sin datos';
     return m.unidad === '%' ? `${m.valor}%` : m.valor.toLocaleString('es-CO');
   }
 
-  variacion(m: { variacion: number | null; unidad?: string }): string {
+  variacion(m: { variacion: number | null; unidad?: string; sinDatos?: boolean }): string {
+    if (m.sinDatos) return 'No hubo casos en el periodo';
     if (m.variacion == null) return 'Sin periodo anterior para comparar';
     const signo = m.variacion > 0 ? '+' : '';
     return `${signo}${m.variacion}${m.unidad === '%' ? ' pts' : '%'} vs. periodo anterior`;
