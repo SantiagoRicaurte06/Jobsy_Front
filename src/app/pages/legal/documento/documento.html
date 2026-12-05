@@ -2,7 +2,10 @@
 <section class="banner_institucional">
   <div class="contenedor">
     <h1 class="titulo_banner">{{ documento().titulo }}</h1>
-    <p class="texto_banner">{{ documento().etiquetaFecha }}: {{ fecha }} · Versión {{ documento().version }}</p>
+    <p class="texto_banner">
+      @if (vigente()?.vigenteDesde; as f) { {{ documento().etiquetaFecha }}: {{ f | date: "d 'de' MMMM 'de' y" }} · }
+      Versión {{ vigente()?.version ?? documento().version }}
+    </p>
   </div>
 </section>
 

@@ -17,6 +17,8 @@ describe('ReaceptarLegalComponent', () => {
     });
     http = TestBed.inject(HttpTestingController);
     const f = TestBed.createComponent(ReaceptarLegalComponent);
+    http.match((r) => r.url.endsWith('/legal/versiones')).forEach((r) =>
+      r.flush(Object.entries(VERSIONES).map(([documento, version]) => ({ documento, version, vigenteDesde: '', aceptable: true, historial: [] }))));
     http.match((r) => r.url.endsWith('/legal/aceptaciones')).forEach((r) => r.flush(aceptadas));
     f.detectChanges();
     return f;
