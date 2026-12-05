@@ -2,8 +2,9 @@
 import { Component, effect, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import { RegistrationService } from "../../../core/services";
-import { enfocarPrimerError } from '../../../core/utils/errores';
+import { HttpErrorResponse } from "@angular/common/http";
+import { AuthService, ProfileService, RegistrationService } from "../../../core/services";
+import { camposDe, enfocarPrimerError, mensajeDe } from '../../../core/utils/errores';
 import * as R from "../../../core/validation/reglas";
 import { StepProgressComponent } from "../../../shared/components/step-progress/step-progress";
 import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
@@ -18,6 +19,8 @@ import { CampoFechaComponent } from '../../../shared/components/campo-fecha/camp
 export class StepPersonalPage {
   private registration = inject(RegistrationService);
   private router = inject(Router);
+  private perfil = inject(ProfileService);
+  readonly guardando = signal(false);
 
   readonly steps = this.registration.steps;
 
@@ -26,6 +29,13 @@ export class StepPersonalPage {
   readonly fechaNacimiento = signal(this.registration.draft().fechaNacimiento);
   readonly documento = signal(this.registration.draft().documento);
   readonly error = signal('');
+
+  constructor() {
+    // El documento no se guarda en el navegador: tras recargar se relee del servidor (Front#122).
+    if (!this.documento() && inject(AuthService).isLoggedIn()) {
+      this.perfil.miDocumento().subscribe({ next: (r) => { if (r.documento && !this.documento()) this.documento.set(r.documento); }, error: () => {} });
+    }
+  }
 
   /** Limites del selector de fecha: entre 18 y 80 anos. */
   readonly fechaMax = R.hoyISO(0, -R.LIMITES.edadMin);
@@ -61,14 +71,22 @@ export class StepPersonalPage {
     }
     this.error.set('');
 
-    this.registration.patch({
-      nacionalidad: this.nacionalidad(),
-      genero: this.genero(),
-      fechaNacimiento: this.fechaNacimiento(),
-      documento,
-    });
+    const datos = { nacionalidad: this.nacionalidad(), genero: this.genero(), fechaNacimiento: this.fechaNacimiento(), documento };
+    this.registration.patch(datos);
 
-    const siguiente = this.registration.rol() === 'empleador' ? '/registro/paso-3' : '/registro/paso-2';
-    this.router.navigate([siguiente]);
+    // La cuenta ya existe: el paso se guarda en el servidor y así recargar no pierde el documento (Front#122).
+    this.guardando.set(true);
+    this.perfil.update(datos).subscribe({
+      next: () => {
+        this.guardando.set(false);
+        const siguiente = this.registration.rol() === 'empleador' ? '/registro/paso-3' : '/registro/paso-2';
+        this.router.navigate([siguiente]);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.guardando.set(false);
+        this.errores.set(camposDe(err));
+        this.error.set(mensajeDe(err, 'No pudimos guardar tus datos. Intenta de nuevo.'));
+      },
+    });
   }
 }

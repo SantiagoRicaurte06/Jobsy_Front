@@ -53,11 +53,11 @@ export const CLAVE_BORRADOR = 'jobsy.registro';
 
 /**
  * Lo unico que se guarda del borrador (Jobsy_Front#94). Fuera: la contraseña,
- * el numero de documento (dato sensible: se vuelve a escribir tras recargar)
- * y la foto (es un archivo).
+ * la credencial de Google, el numero de documento (se guarda en el servidor
+ * al pasar el paso 1 y se relee de alli, Jobsy_Front#122) y la foto.
  */
 const GUARDABLES: (keyof RegistrationDraft)[] = [
-  'nombre', 'apellido', 'email', 'googleToken', 'rol', 'nacionalidad', 'genero', 'fechaNacimiento',
+  'nombre', 'apellido', 'email', 'rol', 'nacionalidad', 'genero', 'fechaNacimiento',
   'modalidades', 'experiencia', 'aniosExperiencia', 'especialidades', 'ciudad', 'barrio',
 ];
 
@@ -117,7 +117,7 @@ export class RegistrationService {
   /** Primer paso incompleto antes de `paso` (1, 2 o 3), o null si se puede entrar. */
   pasoPendiente(paso: number): string | null {
     const d = this._draft();
-    if (paso >= 2 && (!d.genero || !d.fechaNacimiento)) return '/registro/paso-1';
+    if (paso >= 2 && (!d.genero || !d.fechaNacimiento || !d.documento)) return '/registro/paso-1';
     if (paso >= 3 && this.rol() !== 'empleador' && !d.modalidades.length) return '/registro/paso-2';
     return null;
   }

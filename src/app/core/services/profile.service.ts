@@ -23,6 +23,12 @@ export class ProfileService {
     return this.api.put<User>(`${this.path}/perfil`, data);
   }
 
+  /** Número de documento propio: rehidrata el registro sin guardarlo en el navegador (Front#122). */
+  miDocumento(): Observable<{ documento: string }> {
+    if (environment.useMocks) return mockResponse({ documento: '' });
+    return this.api.get<{ documento: string }>(`${this.path}/perfil/documento`);
+  }
+
   uploadPhoto(file: File): Observable<{ url: string }> {
     // TEMPORAL: subida real a storage via Usuarios_Api
     if (environment.useMocks) return mockResponse({ url: URL.createObjectURL(file) }, 800);
