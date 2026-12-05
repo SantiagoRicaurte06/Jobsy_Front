@@ -48,10 +48,11 @@
 
     <div class="grupo_campo">
       <label class="etiqueta" for="confirm">Confirmar contraseña</label>
-      <input [attr.aria-invalid]="!!errores()['confirm']" [attr.aria-describedby]="errores()['confirm'] ? 'e-confirm' : null" id="confirm" maxlength="72" type="password" class="campo" placeholder="Repite tu contraseña"
+      <input [attr.aria-invalid]="!!errores()['confirm'] || coincide() === false" aria-describedby="e-confirm" id="confirm" maxlength="72" type="password" class="campo" placeholder="Repite tu contraseña"
         autocomplete="new-password"
         [ngModel]="confirm()" (ngModelChange)="confirm.set($event)" name="confirm" />
-      @if (errores()['confirm']; as e) { <p class="error" id="e-confirm">{{ e }}</p> }
+      @if (errores()['confirm'] && !confirm()) { <p class="error" id="e-confirm">{{ errores()['confirm'] }}</p> }
+      @else { <jobsy-coincide id="e-confirm" [password]="password()" [confirm]="confirm()" /> }
     </div>
     }
 
