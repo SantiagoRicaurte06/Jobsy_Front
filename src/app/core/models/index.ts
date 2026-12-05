@@ -4,7 +4,6 @@ export * from './application.model';
 export * from './employee.model';
 export * from './product.model';
 export * from './order.model';
-export * from './subscription.model';
 export * from './report.model';
 export * from './resume.model';
 export * from './api.model';

@@ -44,7 +44,7 @@ describe('SettingsPage', () => {
   it('no deja confirmar la baja si hay bloqueos y los explica (MID#62)', () => {
     const settings = TestBed.inject(SettingsService);
     vi.spyOn(settings, 'resumenBaja').mockReturnValue(of({ contratacionesActivas: 1, pedidosEnCurso: 0, ofertasAbiertas: 0,
-      postulacionesAbiertas: 0, saldo: 0, suscripcionActiva: false, puedeDarseDeBaja: false,
+      postulacionesAbiertas: 0, saldo: 0, puedeDarseDeBaja: false,
       bloqueos: ['Tienes 1 contratacion(es) activa(s): finalizalas o cancelalas primero.'] }));
     component.pedirBaja();
     fixture.detectChanges();

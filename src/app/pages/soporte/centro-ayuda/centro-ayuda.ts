@@ -152,12 +152,6 @@ export class HelpCenterPage {
       respuesta: 'Desde Configuración, en el menú de tu cuenta, puedes actualizarla cuando quieras.',
       enlace: { texto: 'Ir a Configuración', ruta: '/app/configuracion' },
     },
-    {
-      id: 'plan', tema: 'cuenta',
-      pregunta: '¿Puedo cambiar o cancelar mi plan?',
-      respuesta: 'Sí, en cualquier momento. Los cambios se aplican en el siguiente ciclo de facturación.',
-      enlace: { texto: 'Ver mi plan', ruta: '/app/cuenta/plan' },
-    },
   ];
 
   /** Atajos bajo el buscador: abren la respuesta directamente. */

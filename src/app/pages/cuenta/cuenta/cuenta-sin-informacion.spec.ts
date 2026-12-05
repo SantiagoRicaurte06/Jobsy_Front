@@ -8,10 +8,11 @@ describe('Front#99: rutas de cuenta y hoja de vida', () => {
   const app = routes.find((r) => r.path === 'app')!;
   const hijo = (p: string): Route => app.children!.find((r) => r.path === p)!;
 
-  it('/app/cuenta e /app/cuenta/informacion llevan a Plan', () => {
+  it('/app/cuenta, /informacion y el viejo /plan llevan a Métodos de pago (MID#81)', () => {
     const cuenta = hijo('cuenta').children!;
-    expect(cuenta.find((r) => r.path === '')?.redirectTo).toBe('plan');
-    expect(cuenta.find((r) => r.path === 'informacion')?.redirectTo).toBe('plan');
+    for (const p of ['', 'informacion', 'plan']) {
+      expect(cuenta.find((r) => r.path === p)?.redirectTo).toBe('metodos-pago');
+    }
   });
 
   it('la pestaña Información ya no se ofrece', () => {

@@ -14,7 +14,6 @@ export const environment = {
     empleo: '/empleo',
     tienda: '/tienda',
     catalogo: '/catalogo',
-    suscripciones: '/suscripciones',
     soporte: '/soporte',
   },
 };

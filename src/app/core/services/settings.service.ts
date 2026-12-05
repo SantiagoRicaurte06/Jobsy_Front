@@ -39,7 +39,6 @@ export interface ResumenBaja {
   ofertasAbiertas: number;
   postulacionesAbiertas: number;
   saldo: number;
-  suscripcionActiva: boolean;
   bloqueos: string[];
   puedeDarseDeBaja: boolean;
 }

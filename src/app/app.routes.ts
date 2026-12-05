@@ -390,14 +390,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/cuenta/cuenta/cuenta').then((m) => m.AccountPage),
         title: 'Mi cuenta — Jobsy',
         children: [
-          // Informacion repetia el Perfil (Front#99): la cuenta abre en Plan.
-          { path: '', redirectTo: 'plan', pathMatch: 'full' },
-          { path: 'informacion', redirectTo: 'plan', pathMatch: 'full' },
-          {
-            path: 'plan',
-            loadComponent: () =>
-              import('./pages/cuenta/plan/plan').then((m) => m.AccountPlanPage),
-          },
+          // Informacion repetia el Perfil (Front#99) y los planes se retiraron (MID#81).
+          { path: '', redirectTo: 'metodos-pago', pathMatch: 'full' },
+          { path: 'informacion', redirectTo: 'metodos-pago', pathMatch: 'full' },
+          { path: 'plan', redirectTo: 'metodos-pago', pathMatch: 'full' },
           {
             path: 'metodos-pago',
             loadComponent: () =>
