@@ -29,7 +29,7 @@
         @if (step() === 1) {
           <section>
             <h1 class="titulo_asistente_postulacion">Tu disponibilidad</h1>
-            <p class="subtitulo_asistente_postulacion">Indica qué días y horas puedes trabajar.</p>
+            <p class="subtitulo_asistente_postulacion">Indica qué días puedes trabajar. La tarifa y el horario son los de la oferta.</p>
 
             <div class="grupo_campo">
               <label class="etiqueta" for="inicio">Días disponibles</label>
@@ -47,25 +47,7 @@
               </div>
             </div>
 
-            <div class="fila_asistente_postulacion">
-              <div class="grupo_campo">
-                <label class="etiqueta" for="inicio">Hora de inicio</label>
-                <jobsy-campo-fecha idCampo="inicio" tipo="time" [requerido]="true" [ngModel]="horaInicio()" (ngModelChange)="horaInicio.set($event)" name="inicio" />
-              </div>
-
-              <div class="grupo_campo">
-                <label class="etiqueta" for="fin">Hora de fin</label>
-                <jobsy-campo-fecha idCampo="fin" tipo="time" [requerido]="true" [ngModel]="horaFin()" (ngModelChange)="horaFin.set($event)" name="fin" />
-              </div>
-            </div>
-
-            <div class="grupo_campo">
-              <label class="etiqueta" for="tarifa">Tu tarifa por {{ job()?.modalidad | unidad }} (COP)</label>
-              <input id="tarifa" type="number" class="campo" inputmode="numeric" step="500"
-                [min]="mensual() ? limites.salarioMin : limites.tarifaMin" [max]="mensual() ? limites.salarioMax : limites.tarifaMax"
-                [ngModel]="tarifa()" (ngModelChange)="tarifa.set($event)" name="tarifa" />
-              <p class="ayuda">El empleador ofrece {{ job()?.precioHora | cop }}. Puedes proponer otra tarifa.</p>
-            </div>
+            <p class="ayuda">Al postularte aceptas {{ job()?.precioHora | cop }} / {{ job()?.modalidad | unidad }}@if (job()?.horario; as h) {, horario: {{ h }}}.</p>
           </section>
         }
 
@@ -101,12 +83,8 @@
                 <dd>{{ dias().join(', ') || 'Sin especificar' }}</dd>
               </div>
               <div>
-                <dt>Horario</dt>
-                <dd>{{ horaInicio() }} - {{ horaFin() }}</dd>
-              </div>
-              <div>
-                <dt>Tarifa propuesta</dt>
-                <dd>{{ tarifa() | cop }} / {{ job()?.modalidad | unidad }}</dd>
+                <dt>Tarifa de la oferta</dt>
+                <dd>{{ job()?.precioHora | cop }} / {{ job()?.modalidad | unidad }}</dd>
               </div>
               <div class="resumen_completo_asistente_postulacion">
                 <dt>Mensaje</dt>
@@ -135,8 +113,8 @@
                 <dd>{{ job()?.titulo }}</dd>
               </div>
               <div>
-                <dt>Tarifa propuesta</dt>
-                <dd>{{ tarifa() | cop }} / {{ job()?.modalidad | unidad }}</dd>
+                <dt>Tarifa de la oferta</dt>
+                <dd>{{ job()?.precioHora | cop }} / {{ job()?.modalidad | unidad }}</dd>
               </div>
             </dl>
 

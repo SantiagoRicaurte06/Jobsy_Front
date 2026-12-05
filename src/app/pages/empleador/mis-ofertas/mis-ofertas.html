@@ -167,9 +167,9 @@
                         <label class="etiqueta">Horas
                           <input class="campo" type="number" [min]="limites.horasMin" [max]="limites.horasMax" name="horas" [ngModel]="contrato()!.duracionHoras" (ngModelChange)="actualizarContrato('duracionHoras', +$event)" />
                         </label>
-                        <label class="etiqueta">Tarifa por hora
-                          <input class="campo" type="number" inputmode="numeric" step="500" [min]="limites.tarifaMin" [max]="limites.tarifaMax" name="tarifa" [ngModel]="contrato()!.tarifa" (ngModelChange)="actualizarContrato('tarifa', +$event)" />
-                        </label>
+                        <p class="etiqueta">Tarifa de la oferta
+                          <strong>{{ contrato()!.tarifa | cop }} / {{ contrato()!.modalidad | unidad }}</strong>
+                        </p>
                         <label class="etiqueta form_contrato__ancho">Dirección del servicio
                           <input class="campo" type="text" name="direccion" maxlength="120" placeholder="Calle 10 # 20-30" [ngModel]="contrato()!.direccion" (ngModelChange)="actualizarContrato('direccion', $event)" />
                         </label>
@@ -177,7 +177,7 @@
                           <p class="error form_contrato__ancho" role="alert">{{ errorContrato() }}</p>
                         }
                         <p class="texto_mini form_contrato__ancho">
-                          Total estimado: <strong>{{ contrato()!.duracionHoras * contrato()!.tarifa | cop }}</strong>
+                          Total estimado: <strong>{{ ((contrato()!.modalidad | unidad) === 'hora' ? contrato()!.duracionHoras * contrato()!.tarifa : contrato()!.tarifa) | cop }}</strong>
                         </p>
                         <p class="texto_mini texto_gris form_contrato__ancho">
                           Al confirmar, {{ r.empleado?.nombre ?? 'esta persona' }} queda contratada y recibe un aviso;

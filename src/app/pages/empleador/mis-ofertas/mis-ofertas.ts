@@ -30,7 +30,9 @@ interface FormContrato {
   fechaInicio: string;
   horaInicio: string;
   duracionHoras: number;
+  /** Tarifa de la oferta: solo se muestra, el servidor contrata a la publicada (MID#82). */
   tarifa: number;
+  modalidad: OwnJob['modalidad'];
   direccion: string;
 }
 
@@ -242,6 +244,7 @@ export class MyOffersPage implements OnInit {
       horaInicio: '08:00',
       duracionHoras: 4,
       tarifa: o.precioHora,
+      modalidad: o.modalidad,
       direccion: o.direccion,
     });
   }
@@ -257,13 +260,13 @@ export class MyOffersPage implements OnInit {
       R.fechaServicio(c.fechaInicio),
       R.hora(c.horaInicio),
       R.rango('El número de horas', c.duracionHoras, R.LIMITES.horasMin, R.LIMITES.horasMax),
-      R.tarifa(c.tarifa),
       R.direccion(c.direccion),
     );
     this.errorContrato.set(invalido ?? '');
     if (invalido) return;
     this.ocupado.set(c.postulacionId);
-    this.hirings.fromApplication(c).subscribe({
+    const { tarifa: _t, modalidad: _m, ...datos } = c;
+    this.hirings.fromApplication(datos).subscribe({
       next: () => {
         this.contrato.set(null);
         this.ocupado.set(null);

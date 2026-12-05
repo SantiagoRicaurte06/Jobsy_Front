@@ -78,7 +78,6 @@ export class HiringService {
     fechaInicio: string;
     horaInicio: string;
     duracionHoras: number;
-    tarifa: number;
     descripcion?: string;
     nota?: string;
     dias?: string[];

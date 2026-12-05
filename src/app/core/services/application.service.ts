@@ -25,21 +25,16 @@ export class ApplicationService {
   apply(jobId: string, datos: {
     mensaje?: string;
     dias?: string[];
-    horaInicio?: string;
-    horaFin?: string;
-    tarifa?: number | null;
   } = {}): Observable<Application> {
+    // Sin tarifa ni horario propios: postularse acepta las condiciones de la oferta (MID#82).
     const body: Record<string, unknown> = { jobId, mensaje: datos.mensaje };
     if (datos.dias?.length) body['dias'] = datos.dias;
-    if (datos.horaInicio) body['horaInicio'] = datos.horaInicio;
-    if (datos.horaFin) body['horaFin'] = datos.horaFin;
-    if (datos.tarifa) body['tarifa'] = datos.tarifa;
 
     if (environment.useMocks) {
       return mockResponse<Application>({
         id: `a${Date.now()}`, jobId, empleadoId: 'u2',
         estado: 'pendiente', fechaPostulacion: new Date().toISOString(),
-        ...datos, tarifa: datos.tarifa ?? undefined,
+        ...datos,
       });
     }
     return this.api.post<Application>(`${this.path}/postulaciones`, body);
