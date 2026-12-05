@@ -11,7 +11,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { GrupoFiltro } from '../../../shared/components/filter-panel/filter-panel';
-import { HORAS_DEFECTO, Semana, leerSemana, semanaEnUrl } from '../../../core/utils/semana';
+import { Semana, leerSemana, semanaEnUrl } from '../../../core/utils/semana';
 import { DIAS_SEMANA, DIA_INICIAL, DIA_NOMBRE, DiaSemana } from '../../../core/utils/horario';
 import { SearchBarComponent } from '../../../shared/components/search-bar/search-bar';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -209,7 +209,7 @@ export class JobSearchPage {
 
   private cambiarDias(dias: DiaSemana[]): void {
     const orden = DIAS_SEMANA.filter((d) => dias.includes(d));
-    const semana: Semana | null = orden.length ? { dias: orden, horas: HORAS_DEFECTO } : null;
+    const semana: Semana | null = orden.length ? { dias: orden } : null;
     this.navegar(this.filters(), 1, { dias: semanaEnUrl(semana).dias });
   }
 

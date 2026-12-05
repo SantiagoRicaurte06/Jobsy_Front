@@ -78,7 +78,7 @@ export class EmployeeSearchPage {
     };
     const s = this.semana();
     this.employeeService.list(this.busqueda(), this.page(), POR_PAGINA, {
-      oficio: this.oficio(), dias: s?.dias.join(',') || null, horas: s?.horas ?? null,
+      oficio: this.oficio(), dias: s?.dias.join(',') || null,
     }).subscribe({
       next: (res) => fin(res.items, res.total, !!res.hasMore, paginasDisponibles(res)),
       error: (e) => {

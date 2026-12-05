@@ -11,18 +11,6 @@
       }
     </div>
 
-    @if (conHoras()) {
-      <div class="horas_barra" role="group" aria-label="Horas por día">
-        <button type="button" (click)="cambiarHoras(-1)" [disabled]="!dias().length || horas() <= horasMin" aria-label="Una hora menos">
-          <jobsy-icon name="minus" />
-        </button>
-        <output aria-live="polite">{{ horas() }} h / día</output>
-        <button type="button" (click)="cambiarHoras(1)" [disabled]="!dias().length || horas() >= horasMax" aria-label="Una hora más">
-          <jobsy-icon name="plus" />
-        </button>
-      </div>
-    }
-
     @if (hayAlgo()) {
       <button type="button" class="limpiar_barra" (click)="limpiar()">Quitar</button>
     }

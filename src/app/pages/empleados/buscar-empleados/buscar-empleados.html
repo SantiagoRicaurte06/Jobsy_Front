@@ -29,7 +29,7 @@
 <div class="contenedor resultados_empleados">
   <p class="conteo_empleados" aria-live="polite">
     @if (!cargando()) {
-      {{ textoTotal() }}@if (oficio()) { <span> para {{ oficio()!.toLowerCase() }}</span> }@if (semana()) { <span class="dias_conteo"> · {{ diasTexto() }}, {{ semana()!.horas }} h</span> }
+      {{ textoTotal() }}@if (oficio()) { <span> para {{ oficio()!.toLowerCase() }}</span> }@if (semana()) { <span class="dias_conteo"> · {{ diasTexto() }}</span> }
     }
   </p>
 

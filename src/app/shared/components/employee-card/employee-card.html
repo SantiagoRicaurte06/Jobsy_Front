@@ -39,14 +39,12 @@
       <p class="descripcion_persona">{{ employee().descripcion }}</p>
     }
 
-    <!-- Solo con tarifa real: sin ella no hay cifra que mostrar y el pie ya dice "por acordar". -->
+    <!-- Sin horas no hay total semanal (MID#72): días que coinciden y tarifa por hora. -->
     @if (semana(); as s) {
-      @if (costoSemana()) {
-        <p class="semana_persona">
-          <span>Tu semana · {{ s.dias.length }} {{ s.dias.length === 1 ? 'día' : 'días' }} × {{ s.horas }} h</span>
-          <strong class="cifra">{{ costoSemana() | cop }}</strong>
-        </p>
-      }
+      <p class="semana_persona">
+        <span>Tu semana · {{ s.dias.length }} {{ s.dias.length === 1 ? 'día' : 'días' }}</span>
+        @if (employee().tarifaHora) { <strong class="cifra">{{ employee().tarifaHora | cop }}/hora</strong> }
+      </p>
     }
 
     <footer class="pie_persona">

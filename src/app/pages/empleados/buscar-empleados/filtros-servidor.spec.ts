@@ -23,7 +23,7 @@ describe('Buscadores: los filtros los aplica el MID (MID#57)', () => {
     const [, page, size, filtros] = llamadas.at(-1)!;
     expect(page).toBe(2);
     expect(size).toBe(9);
-    expect({ ...(filtros as object), dias: String((filtros as { dias: string }).dias).toLowerCase() }).toEqual({ oficio: 'Cocina', dias: 'lun,mar', horas: 6 });
+    expect({ ...(filtros as object), dias: String((filtros as { dias: string }).dias).toLowerCase() }).toEqual({ oficio: 'Cocina', dias: 'lun,mar' });
   });
 
   it('ofertas envía oficio y días al MID', async () => {

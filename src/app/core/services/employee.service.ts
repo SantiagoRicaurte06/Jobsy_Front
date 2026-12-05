@@ -18,8 +18,8 @@ export class EmployeeService {
     return this.api.get<string[]>(`${environment.endpoints.usuarios}/especialidades`);
   }
 
-  /** filtros se aplican en el MID antes de paginar: oficio, dias (lun,mar) y horas por dia. */
-  list(busqueda = '', page = 1, pageSize = 6, filtros: { oficio?: string | null; dias?: string | null; horas?: number | null } = {}): Observable<Paginated<Employee>> {
+  /** filtros se aplican en el MID antes de paginar: oficio y dias (lun,mar). */
+  list(busqueda = '', page = 1, pageSize = 6, filtros: { oficio?: string | null; dias?: string | null } = {}): Observable<Paginated<Employee>> {
     if (environment.useMocks) {
       const q = busqueda.toLowerCase();
       const items = q
@@ -28,7 +28,7 @@ export class EmployeeService {
       return mockResponse(paginate(items, page, pageSize));
     }
     return this.api.get<Paginated<Employee>>(`${this.path}/empleados`, {
-      busqueda, page, pageSize, oficio: filtros.oficio ?? null, dias: filtros.dias ?? null, horas: filtros.horas ?? null,
+      busqueda, page, pageSize, oficio: filtros.oficio ?? null, dias: filtros.dias ?? null,
     } as never);
   }
 

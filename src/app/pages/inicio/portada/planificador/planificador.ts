@@ -105,7 +105,7 @@ export class PlanificadorComponent {
   /** La semana armada viaja a la lista: cada tarjeta dirá cuánto cuesta o paga. */
   readonly consulta = computed(() => {
     const oficio = this.oficio() === 'Todos' || this.cantidad() === 0 ? null : this.oficio();
-    const semana = semanaEnUrl({ dias: this.dias(), horas: this.horas() });
+    const semana = semanaEnUrl({ dias: this.dias() });
     return this.modo() === 'contratar' ? { oficio, ...semana } : { oficio, dias: semana.dias };
   });
 
