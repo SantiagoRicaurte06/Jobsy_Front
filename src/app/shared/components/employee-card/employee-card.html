@@ -17,9 +17,14 @@
   </a>
 
   <div class="cuerpo_persona">
-    @if (employee().totalServicios > 0) {
+    @if (employee().totalResenas > 0 || employee().totalServicios > 0) {
       <p class="nota_persona">
-        <jobsy-icon name="star" /> <strong>{{ employee().calificacion.toFixed(1) }}</strong>
+        @if (employee().totalResenas > 0) {
+          <jobsy-icon name="star" /> <strong>{{ employee().calificacion.toFixed(1) }}</strong>
+          <span>({{ employee().totalResenas }})</span>
+        } @else {
+          <span>Sin reseñas todavía</span>
+        }
         <span>· {{ employee().totalServicios }} {{ employee().totalServicios === 1 ? 'servicio terminado' : 'servicios terminados' }}</span>
       </p>
     } @else {

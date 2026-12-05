@@ -15,7 +15,7 @@
     <span class="datos_carta">
       @if (e.verificado) { Verificada · }
       @if (e.totalServicios > 0) {
-        {{ e.calificacion.toFixed(1) }} · {{ e.totalServicios }} {{ e.totalServicios === 1 ? 'servicio' : 'servicios' }}
+        @if (e.totalResenas > 0) { {{ e.calificacion.toFixed(1) }} · } {{ e.totalServicios }} {{ e.totalServicios === 1 ? 'servicio' : 'servicios' }}
       } @else {
         Nueva en Jobsy
       }
@@ -47,7 +47,7 @@
             <span class="verificada_vista"><jobsy-icon name="badge-check" /> Documentos verificados</span>
           }
           @if (e.totalServicios > 0) {
-            <span class="nota_vista"><jobsy-icon name="star" /> {{ e.calificacion.toFixed(1) }}</span>
+            @if (e.totalResenas > 0) { <span class="nota_vista"><jobsy-icon name="star" /> {{ e.calificacion.toFixed(1) }}</span> }
             <span>{{ e.totalServicios }} {{ e.totalServicios === 1 ? 'servicio' : 'servicios' }} en Jobsy</span>
           } @else {
             <span>Nueva en Jobsy</span>

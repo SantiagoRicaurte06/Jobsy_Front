@@ -21,7 +21,7 @@
         <div>
           <strong>{{ employee()?.nombre }}</strong>
           <span class="texto_mini texto_gris">
-            {{ employee()?.calificacion }} &#9733; &middot; {{ employee()?.totalServicios }} servicios
+            @if (employee()?.totalResenas) { {{ employee()?.calificacion }} &#9733; &middot; } {{ employee()?.totalServicios }} servicios
           </span>
         </div>
       </div>

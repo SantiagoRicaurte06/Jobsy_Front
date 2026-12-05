@@ -130,7 +130,7 @@
                       <strong>{{ r.empleado?.nombre ?? 'Candidata #' + r.empleadoId }}</strong>
                       @if (r.empleado) {
                         <span class="texto_mini texto_gris">
-                          ★ {{ r.empleado.calificacion.toFixed(1) }} · {{ r.empleado.totalServicios }} servicios
+                          @if (r.empleado.totalResenas > 0) { ★ {{ r.empleado.calificacion.toFixed(1) }} · } {{ r.empleado.totalServicios }} servicios
                           @if (r.empleado.experiencia) { · {{ r.empleado.experiencia }} }
                         </span>
                       }

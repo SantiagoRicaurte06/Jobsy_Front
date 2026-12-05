@@ -29,7 +29,11 @@
         </div>
 
         @if (empleado(); as e) {
-          <jobsy-rating-stars [value]="e.calificacion" [reviews]="e.totalServicios" />
+          @if (e.totalResenas > 0) {
+            <jobsy-rating-stars [value]="e.calificacion" [reviews]="e.totalResenas" />
+          } @else {
+            <p class="texto_mini texto_gris">Sin reseñas todavía</p>
+          }
         }
 
         @if (user()?.ciudad) {
@@ -78,7 +82,7 @@
               <span>Servicios</span>
             </div>
             <div>
-              <strong>{{ e.calificacion.toFixed(1) }}</strong>
+              <strong>{{ e.totalResenas > 0 ? e.calificacion.toFixed(1) : '—' }}</strong>
               <span>Calificación</span>
             </div>
           </div>

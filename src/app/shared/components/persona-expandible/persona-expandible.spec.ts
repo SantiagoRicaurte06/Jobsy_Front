@@ -11,7 +11,7 @@ const MARTHA: Employee = {
   nombre: 'Martha C.',
   descripcion: 'Doce años en hogares de Yopal.',
   calificacion: 5,
-  totalServicios: 23,
+  totalResenas: 23, totalServicios: 23,
   verificado: true,
   especialidades: ['Limpieza', 'Cocina'],
   experiencia: '12 años',

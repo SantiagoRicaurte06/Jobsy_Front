@@ -25,4 +25,13 @@ describe('EmployeeCardComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  // MID#73: con servicios pero sin reseñas no se pinta un promedio.
+  it('sin reseñas no muestra calificación', async () => {
+    fixture.componentRef.setInput('employee', { ...MOCK_EMPLOYEES[0], calificacion: 4.7, totalResenas: 0, totalServicios: 3 });
+    fixture.detectChanges();
+    const nota = (fixture.nativeElement as HTMLElement).querySelector('.nota_persona')!.textContent!;
+    expect(nota).toContain('Sin reseñas todavía');
+    expect(nota).not.toContain('4.7');
+  });
 });

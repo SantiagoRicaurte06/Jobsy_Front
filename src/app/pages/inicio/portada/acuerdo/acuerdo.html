@@ -23,7 +23,7 @@
             <p class="mini_titulo">{{ p.nombre }}</p>
             <p class="mini_gris">{{ p.especialidades.slice(0, 2).join(' · ') }}</p>
             @if (p.verificado) { <span class="mini_sello"><jobsy-icon name="badge-check" /> Documentos verificados</span> }
-            <p class="mini_gris">{{ p.calificacion.toFixed(1) }} · {{ p.totalServicios }} servicios</p>
+            <p class="mini_gris">@if (p.totalResenas > 0) { {{ p.calificacion.toFixed(1) }} · } {{ p.totalServicios }} servicios</p>
           }
         </div>
       </div>

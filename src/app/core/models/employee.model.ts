@@ -7,7 +7,9 @@ export interface Employee {
   nombre: string;
   fotoUrl?: string;
   descripcion: string;
+  /** Promedio de reseñas de empleadores; sin sentido si totalResenas es 0. */
   calificacion: number;
+  totalResenas: number;
   totalServicios: number;
   verificado: boolean;
   especialidades: string[];
@@ -25,6 +27,7 @@ export interface Employee {
 export interface EmployeeReview {
   id?: string;
   autor: string;
+  autorId?: string;
   estrellas: number;
   texto: string;
   fecha: string;
