@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, computed, viewChild, ElementRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -45,6 +45,14 @@ export class ProfilePage implements OnInit {
   readonly subiendo = signal(false);
   readonly errorDocumento = signal('');
   private archivo: File | null = null;
+  /** Porcentaje enviado mientras sube; null si no hay subida (Front#123). */
+  readonly progreso = signal<number | null>(null);
+  readonly exitoDocumento = signal('');
+  readonly hayArchivo = signal(false);
+  private campoArchivo = viewChild<ElementRef<HTMLInputElement>>('campoArchivo');
+  /** Ya hay uno aprobado del tipo elegido: se avisa antes de subir otro. */
+  readonly reemplazaAprobado = computed(() =>
+    this.documentos().some((d) => d.tipo === this.tipoElegido() && d.estado === 'verificado'));
   /** Lo que falta para subir documentos; null mientras carga (MID#80). */
   readonly requisitos = signal<RequisitosVerificacion | null>(null);
 
@@ -95,6 +103,8 @@ export class ProfilePage implements OnInit {
     const invalido = f && R.archivo(f, R.TIPOS_DOCUMENTO, 10);
     this.errorDocumento.set(invalido ?? '');
     this.archivo = invalido ? null : f;
+    this.hayArchivo.set(!!this.archivo);
+    this.exitoDocumento.set('');
     if (invalido) input.value = '';
   }
 
@@ -108,19 +118,31 @@ export class ProfilePage implements OnInit {
       return;
     }
     const archivo = this.archivo;
+    const tipo = this.tipoElegido();
+    const reemplaza = this.documentos().some((d) => d.tipo === tipo);
     this.subiendo.set(true);
+    this.progreso.set(0);
+    this.errorDocumento.set('');
+    this.exitoDocumento.set('');
     this.legal.aceptar(aceptaciones('autorizacion_perfil')).pipe(
-      switchMap(() => this.profileService.uploadDocument(archivo, this.tipoElegido())),
+      switchMap(() => this.profileService.uploadDocument(archivo, tipo, (pct) => this.progreso.set(pct))),
     ).subscribe({
-      next: (d) => {
+      next: () => {
         // Una segunda carga del mismo tipo retira la pendiente o rechazada
         // anterior (MID#37): se recarga la lista en lugar de sumar.
-        void d;
         this.cargarDocumentos();
         this.archivo = null;
+        this.hayArchivo.set(false);
+        const campo = this.campoArchivo()?.nativeElement;
+        if (campo) campo.value = '';
         this.subiendo.set(false);
+        this.progreso.set(null);
+        this.exitoDocumento.set(reemplaza
+          ? 'Documento actualizado. Reemplaza al anterior y queda pendiente de revisión.'
+          : 'Documento subido. Lo revisaremos pronto.');
       },
       error: (err: HttpErrorResponse) => {
+        this.progreso.set(null);
         this.errorDocumento.set(mensajeDe(err, 'No pudimos subir el documento.'));
         // El servidor revisa el perfil mínimo: se relee la lista por si cambió.
         this.profileService.requisitosVerificacion().subscribe({ next: (r) => this.requisitos.set(r), error: () => {} });

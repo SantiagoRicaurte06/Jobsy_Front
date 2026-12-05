@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, filter, map, tap } from 'rxjs';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
 import { User, UserDocument, UserDocumentType } from '../models';
@@ -54,13 +55,20 @@ export class ProfileService {
     return this.api.get<RequisitosVerificacion>(`${this.path}/documentos/requisitos`);
   }
 
-  uploadDocument(file: File, tipo: UserDocumentType): Observable<UserDocument> {
+  /** Sube el documento; alProgreso recibe el porcentaje enviado (Front#123). */
+  uploadDocument(file: File, tipo: UserDocumentType, alProgreso?: (pct: number) => void): Observable<UserDocument> {
     if (environment.useMocks) {
       return mockResponse({ id: `d${Date.now()}`, tipo, archivoUrl: URL.createObjectURL(file), estado: 'pendiente' as const }, 800);
     }
     const form = new FormData();
     form.append('documento', file);
     form.append('tipo', tipo);
-    return this.api.post<UserDocument>(`${this.path}/documentos`, form);
+    return this.api.subir<UserDocument>(`${this.path}/documentos`, form).pipe(
+      tap((e) => {
+        if (e.type === HttpEventType.UploadProgress && e.total) alProgreso?.(Math.round((100 * e.loaded) / e.total));
+      }),
+      filter((e): e is HttpResponse<UserDocument> => e.type === HttpEventType.Response),
+      map((e) => e.body as UserDocument),
+    );
   }
 }
