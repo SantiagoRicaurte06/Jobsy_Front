@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
-import { Job, JobFilters, OfferStatus, OwnJob, Paginated, ReceivedApplication } from '../models';
+import { Job, JobFilters, OfferStatus, OwnJob, Paginated, ReceivedApplication, JobRecomendada } from '../models';
 import { MOCK_JOBS, mockResponse, paginate } from '../../mocks';
 
 /** Empleo_API — ofertas de trabajo. */
@@ -41,6 +41,12 @@ export class JobService {
   featured(limit = 6): Observable<Job[]> {
     if (environment.useMocks) return mockResponse(MOCK_JOBS.slice(0, limit));
     return this.api.get<Job[]>(`${this.path}/ofertas/destacadas`, { limit });
+  }
+
+  /** Ofertas según el perfil del empleado, con sus motivos (MID#79). */
+  recomendadas(limit = 3): Observable<JobRecomendada[]> {
+    if (environment.useMocks) return mockResponse(MOCK_JOBS.slice(0, limit).map((j) => ({ ...j, motivos: j.etiquetas.slice(0, 1) })));
+    return this.api.get<JobRecomendada[]>(`${this.path}/ofertas/recomendadas`, { limit });
   }
 
   create(job: Partial<Job>): Observable<Job> {

@@ -67,6 +67,11 @@ export interface Job {
   fechaPublicacion: string;
 }
 
+/** Oferta recomendada con el porqué (MID#79). */
+export interface JobRecomendada extends Job {
+  motivos: string[];
+}
+
 export interface EmpleadorResumen {
   id: string;
   nombre: string;

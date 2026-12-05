@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService, JobService, ApplicationService, HiringService, Hiring } from '../../../core/services';
-import { Job, Application, OwnJob } from '../../../core/models';
+import { JobRecomendada, Application, OwnJob } from '../../../core/models';
 import { JobCardComponent } from '../../../shared/components/job-card/job-card';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { mensajeDe } from '../../../core/utils/errores';
@@ -22,7 +22,9 @@ export class HomeLoggedPage implements OnInit {
   readonly user = this.auth.user;
   readonly esEmpleador = computed(() => this.user()?.rol === 'empleador');
 
-  readonly jobs = signal<Job[]>([]);
+  readonly esEmpleado = computed(() => this.user()?.rol === 'empleado');
+  /** Recomendadas según su perfil; null mientras cargan (MID#79). */
+  readonly jobs = signal<JobRecomendada[] | null>(null);
   /** Con el servidor caido los contadores salian en 0 como si fueran datos (Front#88). */
   readonly errorCarga = signal('');
   readonly applications = signal<Application[]>([]);
@@ -46,7 +48,9 @@ export class HomeLoggedPage implements OnInit {
       this.jobService.mine().subscribe({ next: (o) => this.misOfertas.set(o), error: fallo });
       return;
     }
-    this.jobService.featured(3).subscribe({ next: (j) => this.jobs.set(j), error: fallo });
+    if (this.esEmpleado()) {
+      this.jobService.recomendadas(3).subscribe({ next: (j) => this.jobs.set(j), error: (e) => { this.jobs.set([]); fallo(e); } });
+    }
     this.applicationService.myApplications().subscribe({ next: (a) => this.applications.set(a), error: fallo });
   }
 }
