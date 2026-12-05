@@ -22,8 +22,8 @@
           <span class="categoria_destacado">{{ d.categoria }}</span>
           <h2><a [routerLink]="['/tienda/producto', d.id]">{{ d.nombre }}</a></h2>
           <p class="nota_destacado">
-            <jobsy-icon name="star" /> {{ d.calificacion.toFixed(1) }}
-            · @if (d.stock <= 5) { Quedan {{ d.stock }} } @else { Disponible }
+            @if (d.totalResenas > 0) { <jobsy-icon name="star" /> {{ d.calificacion.toFixed(1) }} · }
+            @if (d.stock <= 5) { Quedan {{ d.stock }} } @else { Disponible }
           </p>
           <div class="pie_destacado">
             <strong class="cifra">{{ d.precio | cop }}</strong>

@@ -11,7 +11,9 @@ export interface Product {
   moneda: 'COP';
   stock: number;
   imagenUrl?: string;
+  /** Promedio de reseñas activas; sin sentido si totalResenas es 0 (MID#74). */
   calificacion: number;
+  totalResenas: number;
   estado: ProductStatus;
 }
 

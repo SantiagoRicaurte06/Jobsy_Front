@@ -66,7 +66,7 @@ export class ProductDetailPage implements OnInit {
 
   readonly promedioCalificacion = computed(() => {
     const list = this.reviews();
-    if (!list.length) return this.product()?.calificacion ?? 5;
+    if (!list.length) return 0;
     const sum = list.reduce((acc, r) => acc + r.calificacion, 0);
     return Number((sum / list.length).toFixed(1));
   });

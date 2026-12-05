@@ -24,8 +24,8 @@
           <h1>{{ p.nombre }}</h1>
         </div>
 
-        @if (p.calificacion > 0) {
-          <jobsy-rating-stars [value]="p.calificacion" />
+        @if (p.totalResenas > 0) {
+          <jobsy-rating-stars [value]="p.calificacion" [reviews]="p.totalResenas" />
         }
 
         <p class="precio_detalle_producto cifra">{{ p.precio | cop }}</p>
@@ -95,11 +95,15 @@
       <!-- Resumen estadístico de calificaciones -->
       <div class="detalle-producto__reviews-summary tarjeta">
         <div class="detalle-producto__summary-score">
-          <div class="detalle-producto__big-score">{{ promedioCalificacion() }}</div>
-          <jobsy-rating-stars [value]="promedioCalificacion()" [showValue]="false" />
-          <p class="detalle-producto__total-label">
-            Basado en {{ totalResenas() }} {{ totalResenas() === 1 ? 'reseña' : 'reseñas' }}
-          </p>
+          @if (totalResenas() > 0) {
+            <div class="detalle-producto__big-score">{{ promedioCalificacion() }}</div>
+            <jobsy-rating-stars [value]="promedioCalificacion()" [showValue]="false" />
+            <p class="detalle-producto__total-label">
+              Basado en {{ totalResenas() }} {{ totalResenas() === 1 ? 'reseña' : 'reseñas' }}
+            </p>
+          } @else {
+            <p class="detalle-producto__total-label">Sin reseñas todavía</p>
+          }
         </div>
 
         <div class="detalle-producto__summary-bars">

@@ -131,7 +131,7 @@ export class AdminProductsPage {
         ...f,
         sku: f.sku.trim() || this.generarSku(f.nombre),
         moneda: 'COP',
-        calificacion: 0,
+        calificacion: 0, totalResenas: 0,
         imagenUrl: f.imagenUrl || undefined,
       });
       this.avisar(`"${f.nombre}" creado.`);
