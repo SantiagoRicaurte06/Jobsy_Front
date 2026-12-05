@@ -169,15 +169,34 @@
         [ngModel]="form().descripcion" (ngModelChange)="set('descripcion', $event)" name="f-desc"></textarea>
     </div>
 
-    <div class="grupo_campo">
-      <label class="etiqueta" for="f-img">URL de la imagen</label>
-      <input id="f-img" maxlength="500" type="url" class="campo" placeholder="https://..."
-        [ngModel]="form().imagenUrl" (ngModelChange)="set('imagenUrl', $event)" name="f-img" />
-
-      @if (form().imagenUrl) {
-        <img loading="lazy" decoding="async" [src]="form().imagenUrl" alt="Vista previa" class="admin-productos__preview" />
+    <fieldset class="grupo_campo admin-productos__imagenes">
+      <legend class="etiqueta">Imágenes ({{ imagenes().length }}/{{ maxImagenes }})</legend>
+      @if (!editando()) {
+        <p class="ayuda">Crea el producto y luego edítalo para añadir sus imágenes.</p>
+      } @else {
+        <ul>
+          @for (img of imagenes(); track img; let i = $index, primera = $first, ultima = $last) {
+            <li>
+              <img loading="lazy" decoding="async" [src]="img" [alt]="'Imagen ' + (i + 1)" class="admin-productos__preview" />
+              @if (primera) { <span class="admin-productos__principal">Principal</span> }
+              @else { <button type="button" class="boton_simple boton_chico" (click)="moverImagen(i, 0)">Hacer principal</button> }
+              <span>
+                <button type="button" class="boton_simple boton_chico" [disabled]="primera || subiendo()" (click)="moverImagen(i, i - 1)" [attr.aria-label]="'Mover la imagen ' + (i + 1) + ' antes'">↑</button>
+                <button type="button" class="boton_simple boton_chico" [disabled]="ultima || subiendo()" (click)="moverImagen(i, i + 1)" [attr.aria-label]="'Mover la imagen ' + (i + 1) + ' después'">↓</button>
+                <button type="button" class="boton_simple boton_chico" [disabled]="subiendo()" (click)="quitarImagen(i)" [attr.aria-label]="'Quitar la imagen ' + (i + 1)">Quitar</button>
+              </span>
+            </li>
+          }
+        </ul>
+        @if (imagenes().length < maxImagenes) {
+          <label class="boton_secundario boton_chico" for="f-imgs">{{ subiendo() ? 'Subiendo...' : 'Añadir imágenes' }}</label>
+          <input id="f-imgs" type="file" class="oculto" accept="image/jpeg,image/png,image/webp" multiple
+            [disabled]="subiendo()" (change)="subirImagenes($any($event.target))" />
+        }
+        <p class="ayuda">JPG, PNG o WEBP, hasta 5 MB cada una. La primera es la que se ve en la tienda y el carrito.</p>
+        @if (errorImagenes()) { <p class="error" role="alert">{{ errorImagenes() }}</p> }
       }
-    </div>
+    </fieldset>
 
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>

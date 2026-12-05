@@ -10,7 +10,10 @@ export interface Product {
   precio: number;
   moneda: 'COP';
   stock: number;
+  /** Principal: la primera de `imagenes` (MID#76). */
   imagenUrl?: string;
+  /** Todas, en orden; la primera es la principal. */
+  imagenes?: string[];
   /** Promedio de reseñas activas; sin sentido si totalResenas es 0 (MID#74). */
   calificacion: number;
   totalResenas: number;

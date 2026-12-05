@@ -123,6 +123,11 @@ export class AdminStore {
     );
   }
 
+  /** Reemplaza el producto con lo que devolvió el servidor (p. ej. tras cambiar sus imágenes). */
+  fijarProducto(producto: Product): void {
+    this._products.update((list) => list.map((p) => (p.id === producto.id ? producto : p)));
+  }
+
   deleteProduct(id: string): void {
     const antes = this._products();
     this._products.update((list) => list.filter((p) => p.id !== id));
@@ -259,7 +264,6 @@ function aPayload(p: Partial<Product>): ProductPayload {
   if (p.descripcion !== undefined) out.descripcion = p.descripcion;
   if (p.precio !== undefined) out.precio = p.precio;
   if (p.stock !== undefined) out.stock = p.stock;
-  if (p.imagenUrl !== undefined) out.imagenUrl = p.imagenUrl ?? '';
   if (p.estado !== undefined) out.estado = p.estado;
   return out;
 }

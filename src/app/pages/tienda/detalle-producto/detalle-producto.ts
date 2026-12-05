@@ -18,10 +18,12 @@ import { mensajeDe } from '../../../core/utils/errores';
  * Las reseñas de producto se leen y se guardan en el MID (reseñas de tienda);
  * ya no hay opiniones de ejemplo fijas en el navegador.
  */
+import { CarruselImagenesComponent } from '../../../shared/components/carrusel-imagenes/carrusel-imagenes';
+
 @Component({
   selector: 'jobsy-product-detail',
   standalone: true,
-  imports: [IconComponent, RouterLink, FormsModule, DatePipe, CopPipe, RatingStarsComponent, LoadingSpinnerComponent, EmptyStateComponent],
+  imports: [CarruselImagenesComponent, IconComponent, RouterLink, FormsModule, DatePipe, CopPipe, RatingStarsComponent, LoadingSpinnerComponent, EmptyStateComponent],
   templateUrl: './detalle-producto.html',
   styleUrl: './detalle-producto.scss',
 })

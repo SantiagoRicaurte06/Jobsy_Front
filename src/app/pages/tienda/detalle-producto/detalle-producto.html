@@ -10,13 +10,7 @@
     <a [routerLink]="volver().destino" class="volver_detalle_producto"><jobsy-icon name="arrow-left" /> {{ volver().texto }}</a>
 
     <div class="rejilla_detalle_producto">
-      <div class="imagen_detalle_producto">
-        @if (p.imagenUrl) {
-          <img [src]="p.imagenUrl" [alt]="p.nombre" />
-        } @else {
-          <span aria-hidden="true"><jobsy-icon name="package" /></span>
-        }
-      </div>
+      <jobsy-carrusel-imagenes class="imagen_detalle_producto" [imagenes]="p.imagenes ?? (p.imagenUrl ? [p.imagenUrl] : [])" [alt]="p.nombre" />
 
       <div class="info_detalle_producto">
         <div class="cabecera_detalle_producto">

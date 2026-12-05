@@ -60,7 +60,6 @@ export interface ProductPayload {
   descripcion?: string;
   precio?: number;
   stock?: number;
-  imagenUrl?: string;
   estado?: string;
 }
 
@@ -153,6 +152,18 @@ export class AdminService {
 
   updateProduct(id: string, cambios: ProductPayload): Observable<Product> {
     return this.api.put<Product>(`${this.path}/admin/productos/${id}`, cambios);
+  }
+
+  /** Sube imágenes al final de la lista del producto (MID#76). */
+  subirImagenesProducto(id: string, archivos: File[]): Observable<Product> {
+    const form = new FormData();
+    for (const a of archivos) form.append('imagenes', a);
+    return this.api.post<Product>(`${this.path}/admin/productos/${id}/imagenes`, form);
+  }
+
+  /** Lista final: orden, principal (la primera) y las que se quitan. */
+  ordenarImagenesProducto(id: string, imagenes: string[]): Observable<Product> {
+    return this.api.put<Product>(`${this.path}/admin/productos/${id}/imagenes`, { imagenes });
   }
 
   deleteProduct(id: string): Observable<void> {
