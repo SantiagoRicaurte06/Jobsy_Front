@@ -102,6 +102,20 @@ export class ReportService {
     return this.api.post<Report>(`${this.path}/reportes`, data);
   }
 
+  /** Formulario publico «Escríbenos»: el MID lo manda por correo a soporte (MID#77). */
+  contactar(data: { nombre: string; correo: string; motivo: string; mensaje: string; sitio: string; abiertoMs: number }): Observable<unknown> {
+    return this.api.post(`${this.path}/contacto`, data);
+  }
+
+  /** Correo que recibe «Escríbenos» (solo admin). */
+  destinoContacto(): Observable<{ correo: string }> {
+    return this.api.get<{ correo: string }>('/admin/configuracion/contacto');
+  }
+
+  fijarDestinoContacto(correo: string, prueba: boolean): Observable<{ correo: string }> {
+    return this.api.put<{ correo: string }>('/admin/configuracion/contacto', { correo, prueba });
+  }
+
   /** Agrega un reporte recien creado a la lista, sin releerla entera. */
   anexarReporte(reporte: Report): void {
     this._reports.update((list) => [reporte, ...list]);

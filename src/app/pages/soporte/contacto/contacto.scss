@@ -94,3 +94,11 @@
 }
 
 .cuerpo_contacto { padding-block: v.$space-7 v.$space-8; }
+
+.trampa_contacto {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

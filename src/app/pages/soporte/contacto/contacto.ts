@@ -37,9 +37,12 @@ export class ContactPage {
   readonly mensaje = signal('');
   readonly enviando = signal(false);
   readonly enviado = signal(false);
-  /** El mensaje salio por el correo del usuario (no tenia sesion). */
-  readonly porCorreo = signal(false);
+  /** Con sesion el mensaje queda como reporte; sin sesion sale por correo a soporte. */
+  readonly comoReporte = signal(false);
   readonly error = signal('');
+  /** Campo trampa: invisible para personas; si llega lleno es un bot (MID#77). */
+  readonly sitio = signal('');
+  private abierto = Date.now();
 
   private auth = inject(AuthService);
   private reportes = inject(ReportService);
@@ -61,36 +64,36 @@ export class ContactPage {
       setTimeout(() => this.listo(false), 700);
       return;
     }
+    this.enviando.set(true);
+    const fallo = (err: HttpErrorResponse) => {
+      this.error.set(mensajeDe(err, 'No pudimos enviar el mensaje. Intenta de nuevo.'));
+      this.enviando.set(false);
+    };
 
     // Con sesion, el mensaje entra como reporte de soporte y se sigue desde el
-    // Centro de reportes. Sin sesion no hay a quien asociarlo: se abre el
-    // correo del usuario con el mensaje ya escrito.
+    // Centro de reportes. Sin sesion el MID lo manda por correo a soporte.
+    // Solo se confirma cuando el servidor responde bien.
     if (this.auth.user()) {
-      this.enviando.set(true);
       this.reportes
         .create({
           tipo: TIPO_POR_MOTIVO[this.motivo()] ?? 'tecnico',
           asunto: this.motivo(),
           descripcion: `${this.mensaje()}\n\nContacto: ${this.nombre()} <${this.correo()}>`,
         })
-        .subscribe({
-          next: () => this.listo(false),
-          error: (err: HttpErrorResponse) => {
-            this.error.set(mensajeDe(err, 'No pudimos enviar el mensaje. Intenta de nuevo.'));
-            this.enviando.set(false);
-          },
-        });
+        .subscribe({ next: () => this.listo(true), error: fallo });
       return;
     }
 
-    const asunto = encodeURIComponent(`[Jobsy] ${this.motivo()}`);
-    const cuerpo = encodeURIComponent(`${this.mensaje()}\n\n${this.nombre()} <${this.correo()}>`);
-    window.location.href = `mailto:soporte@jobsy.co?subject=${asunto}&body=${cuerpo}`;
-    this.listo(true);
+    this.reportes
+      .contactar({
+        nombre: this.nombre(), correo: this.correo(), motivo: this.motivo(), mensaje: this.mensaje(),
+        sitio: this.sitio(), abiertoMs: Date.now() - this.abierto,
+      })
+      .subscribe({ next: () => this.listo(false), error: fallo });
   }
 
-  private listo(porCorreo: boolean): void {
-    this.porCorreo.set(porCorreo);
+  private listo(comoReporte: boolean): void {
+    this.comoReporte.set(comoReporte);
     this.enviando.set(false);
     this.enviado.set(true);
     this.nombre.set('');

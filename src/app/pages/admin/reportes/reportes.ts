@@ -9,6 +9,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { camposDe, mensajeDe } from '../../../core/utils/errores';
 import { comoRefresco } from '../../../core/utils/refresco';
+import { AjusteContactoComponent } from './ajuste-contacto';
 
 const ETIQUETA: Record<ReportStatus, string> = {
   abierto: 'Abierto',
@@ -20,7 +21,7 @@ const ETIQUETA: Record<ReportStatus, string> = {
 @Component({
   selector: 'jobsy-admin-reports',
   standalone: true,
-  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe],
+  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe, AjusteContactoComponent],
   templateUrl: './reportes.html',
   styleUrl: './reportes.scss',
 })
