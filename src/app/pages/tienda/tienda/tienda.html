@@ -13,7 +13,11 @@
     </div>
 
     @if (destacado(); as d) {
-      <article class="destacado_tienda">
+      <div class="carrusel_destacados" role="region" aria-roledescription="carrusel" aria-label="Productos destacados"
+        [attr.tabindex]="destacados().length > 1 ? 0 : null" (keydown)="teclaDestacado($event)"
+        (pointerdown)="empezarDeslizar($event)" (pointerup)="terminarDeslizar($event)">
+      <article class="destacado_tienda" aria-roledescription="diapositiva"
+        [attr.aria-label]="destacados().length > 1 ? (indiceDestacado() + 1) + ' de ' + destacados().length : null">
         <a class="foto_destacado" [routerLink]="['/tienda/producto', d.id]" [attr.aria-label]="'Ver ' + d.nombre">
           @if (d.imagenUrl) { <img [src]="d.imagenUrl" alt="" /> } @else { <jobsy-icon name="package" /> }
           <span class="sello_destacado">Destacado</span>
@@ -43,6 +47,20 @@
           </div>
         </div>
       </article>
+      @if (destacados().length > 1) {
+        <div class="controles_destacados">
+          <button type="button" class="flecha_destacados" aria-label="Destacado anterior" (click)="irDestacado(indiceDestacado() - 1)"><jobsy-icon name="arrow-left" /></button>
+          <ol class="puntos_destacados">
+            @for (p of destacados(); track p.id; let i = $index) {
+              <li><button type="button" [class.is-activo]="i === indiceDestacado()" [attr.aria-current]="i === indiceDestacado()"
+                [attr.aria-label]="'Ver ' + p.nombre" (click)="irDestacado(i)"></button></li>
+            }
+          </ol>
+          <button type="button" class="flecha_destacados" aria-label="Destacado siguiente" (click)="irDestacado(indiceDestacado() + 1)"><jobsy-icon name="arrow-right" /></button>
+        </div>
+        <p class="oculto" aria-live="polite">Destacado {{ indiceDestacado() + 1 }} de {{ destacados().length }}: {{ d.nombre }}</p>
+      }
+      </div>
     }
   </div>
 </section>
@@ -76,7 +94,7 @@
   } @else {
     <h2 class="oculto">Productos</h2>
     <div class="rejilla_tienda">
-      @for (product of productosRejilla(); track product.id; let i = $index) {
+      @for (product of products(); track product.id; let i = $index) {
         <jobsy-product-card [product]="product" [style.--i]="i" (agregar)="agregar($event)" />
       }
     </div>

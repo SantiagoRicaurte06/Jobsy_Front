@@ -22,6 +22,14 @@ export class ProductService {
     return this.api.get<Paginated<Product>>(`${this.tienda}/productos`, { categoria: categoria ?? '', page, pageSize });
   }
 
+  /** Destacados con stock, para el carrusel de la tienda (Front#120). */
+  destacados(): Observable<Paginated<Product>> {
+    if (environment.useMocks) {
+      return mockResponse(paginate(MOCK_PRODUCTS.filter((p) => p.estado === 'destacado' && p.stock > 0), 1, 20));
+    }
+    return this.api.get<Paginated<Product>>(`${this.tienda}/productos`, { destacados: 'true', page: 1, pageSize: 20 });
+  }
+
   getById(id: string): Observable<Product | undefined> {
     if (environment.useMocks) return mockResponse(MOCK_PRODUCTS.find((p) => p.id === id));
     return this.api.get<Product>(`${this.tienda}/productos/${id}`);
