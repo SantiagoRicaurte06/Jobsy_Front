@@ -473,6 +473,11 @@ export const routes: Routes = [
         title: 'Documentos — Admin Jobsy',
       },
       {
+        path: 'pedidos',
+        loadComponent: () => import('./pages/admin/pedidos/pedidos').then((m) => m.AdminPedidosPage),
+        title: 'Pedidos — Admin Jobsy',
+      },
+      {
         path: 'auditoria',
         loadComponent: () =>
           import('./pages/admin/auditoria/auditoria').then((m) => m.AdminAuditPage),

@@ -107,6 +107,17 @@
                 <div class="pedido__gran-total"><dt>Total pagado</dt><dd>{{ p.total | cop }}</dd></div>
               </dl>
 
+              @if (p.seguimiento; as sg) {
+                <div class="pedido__entrega pedido__seguimiento">
+                  <jobsy-icon name="package" />
+                  <div>
+                    <strong>Va con {{ sg.transportadora }}</strong> · Guía {{ sg.numeroGuia }}
+                    @if (sg.enviadoEn) { <p class="texto_gris">Enviado el {{ sg.enviadoEn | date: 'd MMM y' }}{{ sg.entregadoEn ? ' · entregado el ' + (sg.entregadoEn | date: 'd MMM y') : '' }}</p> }
+                    @if (sg.urlRastreo) { <a [href]="sg.urlRastreo" target="_blank" rel="noopener">Rastrear el envío</a> }
+                  </div>
+                </div>
+              }
+
               @if (p.entrega; as e) {
                 <div class="pedido__entrega">
                   <jobsy-icon name="map-pin" />

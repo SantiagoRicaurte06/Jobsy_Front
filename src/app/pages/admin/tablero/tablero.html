@@ -103,7 +103,7 @@
           <div class="admin-tablero__panel-head">
             <h2><jobsy-icon name="clipboard-list" /> Pedidos recientes</h2>
             <!-- "Ver todos" llevaba a /app/cuenta, que son los pedidos del propio admin. -->
-            <a routerLink="/admin/analiticas">Ver ventas <jobsy-icon name="arrow-right" /></a>
+            <a routerLink="/admin/pedidos">Ver todos <jobsy-icon name="arrow-right" /></a>
           </div>
 
           @if (avisoReembolso()) {
@@ -119,14 +119,17 @@
                 </div>
                 <div class="admin-tablero__order-right">
                   <strong>{{ o.total | cop }}</strong>
-                  <span [class]="estadoClass(o.estado)">{{ o.estado }}</span>
+                  <span [class]="estadoClass(o.estado)">{{ estados[o.estado] }}</span>
                   @if (o.estado === 'devolucion_solicitada') {
                     <button type="button" class="boton_principal boton_chico" [disabled]="reembolsando() === o.id"
                       (click)="porResolver.set({ pedido: o, aprobar: true })">Aprobar devolución</button>
                     <button type="button" class="boton_simple boton_chico" [disabled]="reembolsando() === o.id"
                       (click)="porResolver.set({ pedido: o, aprobar: false })">Rechazar</button>
                   }
-                  @if (siguiente(o); as s) {
+                  @if (o.estado === 'procesando') {
+                    <!-- Pasar a enviado pide la guía: se hace en Pedidos (MID#84). -->
+                    <a class="boton_principal boton_chico" routerLink="/admin/pedidos" [queryParams]="{ q: o.numero }">Marcar enviado</a>
+                  } @else if (siguiente(o); as s) {
                     <button type="button" class="boton_principal boton_chico"
                       [disabled]="reembolsando() === o.id" (click)="avanzar(o)">{{ s.texto }}</button>
                   }

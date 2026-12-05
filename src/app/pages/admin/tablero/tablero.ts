@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService, AdminStats, AdminStore, ReportService } from '../../../core/services';
-import { Order } from '../../../core/models';
+import { Order, ESTADO_PEDIDO } from '../../../core/models';
 import { CopPipe } from '../../../shared/pipes';
 import { BarChartComponent, BarDatum } from '../../../shared/components/bar-chart/bar-chart';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -27,6 +27,7 @@ export class AdminDashboardPage implements OnInit {
 
   readonly stats = signal<AdminStats | undefined>(undefined);
   readonly recentOrders = signal<Order[]>([]);
+  readonly estados = ESTADO_PEDIDO;
   readonly cargando = signal(true);
   readonly recargando = signal(false);
   /** Antes un fallo dejaba el tablero en ceros sin decirlo (Front#88). */

@@ -42,6 +42,7 @@ export class AdminLayoutComponent {
     {
       title: 'Tienda',
       items: [
+        { path: '/admin/pedidos', label: 'Pedidos', icon: 'clipboard-list', badge: null },
         { path: '/admin/productos', label: 'Productos', icon: 'package', badge: this.store.totalProductos() },
         { path: '/admin/categorias', label: 'Categorías', icon: 'folder', badge: null },
         { path: '/admin/inventario', label: 'Inventario', icon: 'clipboard-list', badge: this.store.stockCritico() || null },

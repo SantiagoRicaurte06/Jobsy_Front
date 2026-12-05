@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
-import { Product, Category, Order, Report, ReportMessage, ReportStatus, CambioReporte } from '../models';
+import { Product, Category, Order, Report, ReportMessage, ReportStatus, CambioReporte, Paginated, Seguimiento } from '../models';
 import { MOCK_PRODUCTS, mockResponse } from '../../mocks';
 
 /** KPIs del dashboard de administracion. Definiciones: MID_JOBSY docs/indicadores.md (MID#88). */
@@ -134,9 +134,16 @@ export class AdminService {
   }
 
   /** Mueve un pedido por el ciclo de envio; el servidor valida la transicion. */
-  setOrderStatus(id: string, estado: 'procesando' | 'enviado' | 'entregado'): Observable<Order> {
+  /** Pedidos con filtros y paginación (MID#84). */
+  orders(f: { estado?: string; desde?: string; hasta?: string; q?: string; page?: number; pageSize?: number }): Observable<Paginated<Order>> {
+    if (environment.useMocks) return mockResponse<Paginated<Order>>({ items: [], page: 1, pageSize: 20, total: 0, totalPages: 0, hasMore: false });
+    return this.api.get<Paginated<Order>>(`${this.path}/admin/pedidos`, f);
+  }
+
+  /** Al pasar a «enviado» exige transportadora y guía (MID#84). */
+  setOrderStatus(id: string, estado: 'procesando' | 'enviado' | 'entregado', seguimiento?: Partial<Seguimiento>): Observable<Order> {
     if (environment.useMocks) return mockResponse({ id, estado } as Order);
-    return this.api.put<Order>(`${this.path}/admin/pedidos/${id}/estado`, { estado });
+    return this.api.put<Order>(`${this.path}/admin/pedidos/${id}/estado`, { estado, ...seguimiento });
   }
 
   // ---- Catalogo ----

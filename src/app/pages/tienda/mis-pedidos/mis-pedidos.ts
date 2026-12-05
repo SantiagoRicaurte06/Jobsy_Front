@@ -7,7 +7,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CartService, OrderService, ProductService } from '../../../core/services';
-import { Order, OrderStatus, PaymentMethod } from '../../../core/models';
+import { Order, OrderStatus, PaymentMethod, ESTADO_PEDIDO } from '../../../core/models';
 import { CopPipe } from '../../../shared/pipes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -18,16 +18,7 @@ import { AvisoDemoComponent } from '../../../shared/components/aviso-demo/aviso-
 
 type Filtro = 'todos' | 'en_curso' | 'entregados' | 'cancelados';
 
-const ETIQUETA: Record<OrderStatus, string> = {
-  pendiente: 'Pago pendiente',
-  pagado: 'Pagado',
-  procesando: 'Preparando',
-  enviado: 'Enviado',
-  entregado: 'Entregado',
-  cancelado: 'Cancelado',
-  reembolsado: 'Reembolsado',
-  devolucion_solicitada: 'Devolución solicitada',
-};
+const ETIQUETA = ESTADO_PEDIDO;
 
 const METODO: Record<PaymentMethod, string> = {
   pse: 'PSE',
