@@ -89,7 +89,8 @@
         </section>
       }
 
-      <!-- Documentos de verificacion -->
+      <!-- Documentos de verificacion: solo empleados (MID#80) -->
+      @if (user()?.rol === 'empleado') {
       <section class="perfil__block tarjeta">
         <h3>Documentos de verificación</h3>
         @if (errorDocumentos()) { <p class="error" role="alert">{{ errorDocumentos() }}</p> }
@@ -110,7 +111,20 @@
           }
         </ul>
 
+        @if (requisitos(); as r) {
+          @if (!r.listo) {
+            <div class="perfil__faltan" role="status">
+              <p>Para subir documentos completa tu perfil. Te falta:</p>
+              <ul>
+                @for (f of r.faltan; track f.campo) {
+                  <li><a [routerLink]="f.ruta">{{ f.texto }}</a></li>
+                }
+              </ul>
+            </div>
+          }
+        }
         <form class="perfil__upload" (ngSubmit)="subirDocumento()">
+          <fieldset class="perfil__upload-campos" [disabled]="!requisitos()?.listo">
           <label class="etiqueta" for="tipoDocumento">Tipo de documento</label>
           <select id="tipoDocumento" class="campo" name="tipoDocumento"
             [ngModel]="tipoElegido()" (ngModelChange)="tipoElegido.set($event)">
@@ -130,8 +144,10 @@
           <button type="submit" class="boton_principal boton_chico" [disabled]="subiendo()">
             {{ subiendo() ? 'Subiendo...' : 'Subir documento' }}
           </button>
+          </fieldset>
         </form>
       </section>
+      }
     </div>
 
   }

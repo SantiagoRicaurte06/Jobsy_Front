@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { DocumentosService, EmployeeService, LegalService, ProfileService } from '../../../core/services';
+import { DocumentosService, EmployeeService, LegalService, ProfileService, RequisitosVerificacion } from '../../../core/services';
 import { Employee, User, UserDocument, UserDocumentType } from '../../../core/models';
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -45,6 +45,8 @@ export class ProfilePage implements OnInit {
   readonly subiendo = signal(false);
   readonly errorDocumento = signal('');
   private archivo: File | null = null;
+  /** Lo que falta para subir documentos; null mientras carga (MID#80). */
+  readonly requisitos = signal<RequisitosVerificacion | null>(null);
 
   ngOnInit(): void {
     this.cargando.set(true);
@@ -55,6 +57,7 @@ export class ProfilePage implements OnInit {
         this.cargando.set(false);
         if (u.rol === 'empleado') {
           this.employeeService.getById(u.id).subscribe({ next: (e) => this.empleado.set(e), error: () => {} });
+          this.profileService.requisitosVerificacion().subscribe({ next: (r) => this.requisitos.set(r), error: () => {} });
         }
       },
       // Antes sin manejador: el spinner quedaba girando para siempre.
@@ -119,6 +122,8 @@ export class ProfilePage implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.errorDocumento.set(mensajeDe(err, 'No pudimos subir el documento.'));
+        // El servidor revisa el perfil mínimo: se relee la lista por si cambió.
+        this.profileService.requisitosVerificacion().subscribe({ next: (r) => this.requisitos.set(r), error: () => {} });
         this.subiendo.set(false);
       },
     });

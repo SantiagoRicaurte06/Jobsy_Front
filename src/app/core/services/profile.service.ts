@@ -6,6 +6,11 @@ import { User, UserDocument, UserDocumentType } from '../models';
 import { MOCK_USERS, mockResponse } from '../../mocks';
 import type { RegistrationDraft } from './registration.service';
 
+export interface RequisitosVerificacion {
+  listo: boolean;
+  faltan: { campo: string; texto: string; ruta: string }[];
+}
+
 /** Usuarios_Api — perfil del usuario autenticado. */
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
@@ -41,6 +46,12 @@ export class ProfileService {
   documents(): Observable<UserDocument[]> {
     if (environment.useMocks) return mockResponse([]);
     return this.api.get<UserDocument[]>(`${this.path}/documentos`);
+  }
+
+  /** Qué le falta al empleado para poder subir documentos (MID#80). */
+  requisitosVerificacion(): Observable<RequisitosVerificacion> {
+    if (environment.useMocks) return mockResponse({ listo: true, faltan: [] });
+    return this.api.get<RequisitosVerificacion>(`${this.path}/documentos/requisitos`);
   }
 
   uploadDocument(file: File, tipo: UserDocumentType): Observable<UserDocument> {
