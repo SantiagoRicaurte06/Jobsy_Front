@@ -12,10 +12,12 @@ import { FranjaSemanaComponent } from '../franja-semana/franja-semana';
  * Toda la tarjeta lleva al detalle; "Postularme" solo aparece a quien puede
  * postularse (visitantes y cuentas de empleado).
  */
+import { EmpleadorChipComponent } from '../empleador-chip/empleador-chip';
+
 @Component({
   selector: 'jobsy-job-card',
   standalone: true,
-  imports: [IconComponent, RouterLink, CopPipe, UnidadPipe, FranjaSemanaComponent],
+  imports: [EmpleadorChipComponent, IconComponent, RouterLink, CopPipe, UnidadPipe, FranjaSemanaComponent],
   templateUrl: './job-card.html',
   styleUrl: './job-card.scss',
 })

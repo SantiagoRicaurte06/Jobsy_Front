@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
-import { Employee, EmployeeReview, Paginated } from '../models';
+import { Employee, EmployeeReview, Paginated, EmpleadorPublico } from '../models';
 import { ScheduleSlot } from './hiring.service';
 import { MOCK_EMPLOYEES, mockResponse, paginate } from '../../mocks';
 
@@ -52,6 +52,15 @@ export class EmployeeService {
    * Antes vivian en localStorage: solo las veia quien las escribia, y el
    * perfil mostraba ademas tres de ejemplo fijas.
    */
+  /** Perfil público del empleador y sus reseñas como empleador (MID#83). */
+  empleador(id: string): Observable<EmpleadorPublico> {
+    return this.api.get<EmpleadorPublico>(`${this.path}/empleadores/${id}`);
+  }
+
+  resenasEmpleador(id: string): Observable<EmployeeReview[]> {
+    return this.api.get<EmployeeReview[]>(`${this.path}/empleadores/${id}/resenas`);
+  }
+
   reviews(employeeId: string): Observable<EmployeeReview[]> {
     if (environment.useMocks) return mockResponse<EmployeeReview[]>([]);
     return this.api.get<EmployeeReview[]>(`${this.path}/empleados/${employeeId}/resenas`);

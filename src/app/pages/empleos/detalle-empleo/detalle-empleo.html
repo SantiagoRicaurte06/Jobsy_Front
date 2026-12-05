@@ -24,6 +24,7 @@
         @if (j.esNuevo) { <span class="nueva_detalle_empleo">Nueva</span> }
       </p>
       <p class="lugar_detalle_empleo"><jobsy-icon name="map-pin" /> {{ j.direccion }}, {{ j.ciudad }}</p>
+      @if (j.empleador; as e) { <jobsy-empleador-chip [empleador]="e" /> }
     </header>
 
     <div class="rejilla_detalle_empleo">

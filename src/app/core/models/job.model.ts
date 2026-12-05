@@ -62,7 +62,29 @@ export interface Job {
   imagenUrl?: string;
   esNuevo: boolean;
   empleadorId: string;
+  /** Quién publicó: nombre corto y foto; enlaza a su perfil si es público (MID#83). */
+  empleador?: EmpleadorResumen;
   fechaPublicacion: string;
+}
+
+export interface EmpleadorResumen {
+  id: string;
+  nombre: string;
+  fotoUrl?: string;
+  perfilPublico: boolean;
+}
+
+/** Perfil público del empleador (MID#83). */
+export interface EmpleadorPublico {
+  id: string;
+  nombre: string;
+  fotoUrl?: string;
+  ciudad?: string;
+  miembroDesde: string;
+  ofertasActivas: number;
+  contratacionesCompletadas: number;
+  calificacion: number;
+  totalResenas: number;
 }
 
 export interface JobFilters {

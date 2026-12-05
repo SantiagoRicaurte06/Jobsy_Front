@@ -60,6 +60,12 @@ export const routes: Routes = [
         title: 'Perfil del empleado — Jobsy',
       },
       {
+        path: 'empleadores/:id',
+        loadComponent: () =>
+          import('./pages/empleadores/detalle-empleador/detalle-empleador').then((m) => m.DetalleEmpleadorPage),
+        title: 'Perfil del empleador — Jobsy',
+      },
+      {
         path: 'publicar-oferta',
         canActivate: [authGuard, roleGuard(['empleador'])],
         loadComponent: () =>

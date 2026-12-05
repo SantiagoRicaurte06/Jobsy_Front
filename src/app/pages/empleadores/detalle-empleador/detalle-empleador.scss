@@ -1,0 +1,28 @@
+@use 'variables' as v;
+
+.detalle_empleador { display: grid; gap: v.$space-4; padding-block: v.$space-5; max-width: 52rem; }
+
+.cabeza_empleador { display: flex; gap: v.$space-4; align-items: center; h1 { margin: 0; } p { margin: .25rem 0; } }
+
+.foto_empleador { width: 5rem; height: 5rem; border-radius: 50%; object-fit: cover; flex: none; }
+
+.inicial_empleador { display: grid; place-items: center; background: v.$color-primary-bg; font-size: 2rem; font-weight: 600; }
+
+.cifras_empleador {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: v.$space-3;
+  margin: 0;
+  dd { margin: 0; font-size: 1.75rem; font-weight: 700; }
+}
+
+.resenas_empleador {
+  display: grid;
+  gap: v.$space-3;
+  padding: 0;
+  list-style: none;
+  li { border-top: 1px solid v.$color-border-strong; padding-top: v.$space-3; }
+  p { margin: .25rem 0; }
+}
+
+.encabezado_resena { display: flex; gap: v.$space-2; align-items: center; }
