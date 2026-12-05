@@ -199,9 +199,11 @@ export class AdminDashboardPage implements OnInit {
     const filas: unknown[][] = [['Tablero Jobsy', new Date().toLocaleString('es-CO')], []];
     if (s) {
       filas.push(['Resumen', 'Valor']);
-      filas.push(['Ventas del mes', s.ventasMes], ['Pedidos del mes', s.pedidosMes], ['Clientes registrados', s.clientesRegistrados],
+      filas.push(['Ventas del mes', s.ventasMes], ['Pedidos del mes', s.pedidosMes], ['Usuarios activos', s.usuariosActivos],
+        ['Empleados activos', s.empleados], ['Empleadores activos', s.empleadores],
         ['Ingresos hoy', s.ingresosHoy], ['Pedidos hoy', s.pedidosHoy], ['Stock crítico', s.stockCritico],
-        ['Calificación promedio', s.calificacionPromedio], ['Satisfacción %', s.satisfaccion], []);
+        ['Calificación promedio de productos', s.resenasProductos ? s.calificacionPromedio : 'Sin reseñas'],
+        ['Reseñas de productos', s.resenasProductos], []);
     }
     filas.push([`Ventas ${this.ano} (miles COP)`, 'Valor'], ...this.ventas().map((v) => [v.label, v.value]), []);
     filas.push(['Pedido', 'Fecha', 'Estado', 'Método', 'Total']);

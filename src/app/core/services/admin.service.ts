@@ -5,16 +5,20 @@ import { environment } from '../../../environments/environment';
 import { Product, Category, Order, Report, ReportMessage, ReportStatus, CambioReporte } from '../models';
 import { MOCK_PRODUCTS, mockResponse } from '../../mocks';
 
-/** KPIs del dashboard de administracion. */
+/** KPIs del dashboard de administracion. Definiciones: MID_JOBSY docs/indicadores.md (MID#88). */
 export interface AdminStats {
   ventasMes: number;
   pedidosMes: number;
-  clientesRegistrados: number;
+  /** Empleados + empleadores activos; sin administradores. */
+  usuariosActivos: number;
+  empleados: number;
+  empleadores: number;
+  /** Media de reseñas de productos; sin sentido si resenasProductos es 0. */
   calificacionPromedio: number;
+  resenasProductos: number;
   ingresosHoy: number;
   pedidosHoy: number;
   stockCritico: number;
-  satisfaccion: number;
 }
 
 export interface SalesPoint {
@@ -77,9 +81,9 @@ export class AdminService {
   stats(): Observable<AdminStats> {
     if (environment.useMocks) {
       return mockResponse<AdminStats>({
-        ventasMes: 4200000, pedidosMes: 147, clientesRegistrados: 312,
-        calificacionPromedio: 4.9, ingresosHoy: 1440000, pedidosHoy: 23,
-        stockCritico: 4, satisfaccion: 98,
+        ventasMes: 4200000, pedidosMes: 147, usuariosActivos: 312, empleados: 240, empleadores: 72,
+        calificacionPromedio: 4.6, resenasProductos: 38, ingresosHoy: 1440000, pedidosHoy: 23,
+        stockCritico: 4,
       });
     }
     return this.api.get<AdminStats>(`${this.path}/admin/estadisticas`);

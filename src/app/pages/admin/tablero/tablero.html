@@ -48,13 +48,19 @@
 
       <div class="admin-tablero__kpi tarjeta">
         <span class="admin-tablero__kpi-icon" aria-hidden="true"><jobsy-icon name="user" /></span>
-        <strong>{{ stats()!.clientesRegistrados }}</strong>
-        <span class="admin-tablero__kpi-label">Clientes registrados</span>
+        <span class="admin-tablero__kpi-delta">{{ stats()!.empleados }} empleados · {{ stats()!.empleadores }} empleadores</span>
+        <strong>{{ stats()!.usuariosActivos }}</strong>
+        <span class="admin-tablero__kpi-label">Usuarios activos</span>
       </div>
 
       <div class="admin-tablero__kpi tarjeta">
         <span class="admin-tablero__kpi-icon" aria-hidden="true"><jobsy-icon name="star" /></span>
-        <strong>{{ stats()!.calificacionPromedio }}</strong>
+        @if (stats()!.resenasProductos > 0) {
+          <span class="admin-tablero__kpi-delta">{{ stats()!.resenasProductos }} reseñas</span>
+          <strong>{{ stats()!.calificacionPromedio }}</strong>
+        } @else {
+          <strong>Sin reseñas</strong>
+        }
         <span class="admin-tablero__kpi-label">Calificación promedio de productos</span>
       </div>
     </div>
