@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, effect, inject, signal } from '@angular/core';
-import { Observable, Subject, filter } from 'rxjs';
+import { Observable, Subject, filter, merge } from 'rxjs';
+import type { Vivo } from '../utils/refresco';
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
 
@@ -48,6 +49,11 @@ export class EventosService {
   /** Avisos de un recurso; «reiniciar» (se perdieron avisos) llega a todos. */
   de(recurso: string): Observable<AvisoVivo> {
     return this.avisos.pipe(filter((a) => a.recurso === recurso || a.tipo === 'reiniciar'));
+  }
+
+  /** Para refrescarMientrasVisible: avisos de estos recursos y estado de la conexión. */
+  vivo(...recursos: string[]): Vivo {
+    return { avisos: merge(...recursos.map((r) => this.de(r))), conectado: () => this.conectado() };
   }
 
   /** Conecta si hay sesión y la pestaña se ve; si no, corta. */

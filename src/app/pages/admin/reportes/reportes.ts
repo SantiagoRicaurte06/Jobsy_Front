@@ -1,3 +1,4 @@
+import { debounceTime } from 'rxjs';
 import { Component, DestroyRef, ElementRef, inject, signal, computed, effect, viewChild, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -19,6 +20,8 @@ const ETIQUETA: Record<ReportStatus, string> = {
   cerrado: 'Cerrado',
 };
 
+import { EventosService } from '../../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-admin-reports',
   standalone: true,
@@ -28,6 +31,7 @@ const ETIQUETA: Record<ReportStatus, string> = {
 })
 export class AdminReportsPage implements OnInit {
   private reportService = inject(ReportService);
+  private eventos = inject(EventosService);
   private admin = inject(AdminService);
   private auth = inject(AuthService);
 
@@ -66,10 +70,15 @@ export class AdminReportsPage implements OnInit {
       if (id) this.reportService.cargarHilo(id, true);
       if (todo) this.reportService.cargar(true, true);
     };
-    const temporizador = setInterval(() => comoRefresco(() => refrescar(++vuelta % 3 === 0)), 5000);
+    // Con el flujo en vivo conectado no se sondea: llega el aviso (MID#86).
+    const temporizador = setInterval(() => {
+      if (!this.eventos.conectado()) comoRefresco(() => refrescar(++vuelta % 3 === 0));
+    }, 5000);
     const alVolver = () => comoRefresco(() => refrescar(true));
+    const vivo = this.eventos.de('reportes').pipe(debounceTime(300)).subscribe(alVolver);
     document.addEventListener('visibilitychange', alVolver);
     this.destroyRef.onDestroy(() => {
+      vivo.unsubscribe();
       clearInterval(temporizador);
       document.removeEventListener('visibilitychange', alVolver);
     });

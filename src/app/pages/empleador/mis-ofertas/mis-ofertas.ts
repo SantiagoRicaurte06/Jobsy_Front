@@ -43,6 +43,8 @@ interface FormContrato {
  */
 import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 
+import { EventosService } from '../../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-my-offers',
   standalone: true,
@@ -52,6 +54,7 @@ import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 })
 export class MyOffersPage implements OnInit {
   private destroyRef = inject(DestroyRef);
+  private eventos = inject(EventosService);
   private jobs = inject(JobService);
   private applications = inject(ApplicationService);
   private hirings = inject(HiringService);
@@ -96,7 +99,7 @@ export class MyOffersPage implements OnInit {
       this.cargar();
       const id = this.abierta();
       if (id) this.jobs.received(id).subscribe((r) => this.recibidas.set(r));
-    });
+    }, undefined, this.eventos.vivo('postulaciones', 'contrataciones'));
   }
 
   cargar(): void {

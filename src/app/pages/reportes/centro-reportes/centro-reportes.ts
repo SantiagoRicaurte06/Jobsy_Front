@@ -1,3 +1,4 @@
+import { debounceTime } from 'rxjs';
 import {
   Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild,
 } from '@angular/core';
@@ -28,6 +29,8 @@ interface Burbuja extends ReportMessage {
 
 import { horaDeInstante } from '../../../shared/pipes/hora.pipe';
 
+import { EventosService } from '../../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-report-center',
   standalone: true,
@@ -37,6 +40,7 @@ import { horaDeInstante } from '../../../shared/pipes/hora.pipe';
 })
 export class ReportCenterPage implements OnInit {
   private reportService = inject(ReportService);
+  private eventos = inject(EventosService);
   private destroyRef = inject(DestroyRef);
   private listaMensajes = viewChild<ElementRef<HTMLElement>>('mensajes');
 
@@ -158,10 +162,15 @@ export class ReportCenterPage implements OnInit {
       // pasa a "en proceso" al responder) viaja en ella.
       if (todo || id) this.reportService.cargar(false, true);
     };
-    const temporizador = setInterval(() => comoRefresco(() => refrescar(++vuelta % 3 === 0)), REFRESCO_MS);
+    // Con el flujo en vivo conectado no se sondea: llega el aviso (MID#86).
+    const temporizador = setInterval(() => {
+      if (!this.eventos.conectado()) comoRefresco(() => refrescar(++vuelta % 3 === 0));
+    }, REFRESCO_MS);
     const alVolver = () => comoRefresco(() => refrescar(true));
+    const vivo = this.eventos.de('reportes').pipe(debounceTime(300)).subscribe(alVolver);
     document.addEventListener('visibilitychange', alVolver);
     this.destroyRef.onDestroy(() => {
+      vivo.unsubscribe();
       clearInterval(temporizador);
       document.removeEventListener('visibilitychange', alVolver);
     });
