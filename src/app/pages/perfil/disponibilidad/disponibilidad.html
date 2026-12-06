@@ -5,9 +5,6 @@
       <p class="texto_gris">Los dias y horas en que puedes trabajar. Los empleadores agendan sobre estas franjas.
         Por dia puedes tener una franja de manana (antes de las 12), una de tarde y una de noche (desde las 18).</p>
     </div>
-    <button type="button" class="boton_principal boton_chico" [disabled]="guardando() || cargando() || !hayCambios()" (click)="guardar()">
-      {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
-    </button>
   </div>
 
   @if (guardado()) {
@@ -45,4 +42,12 @@
       }
     </ul>
   }
+
+  <!-- Siempre a la vista al desplazarse (Front#124). -->
+  <div class="barra_guardar">
+    @if (hayCambios()) { <span class="barra_guardar__aviso" role="status">Tienes cambios sin guardar</span> }
+    <button type="button" class="boton_principal" [disabled]="guardando() || cargando() || !hayCambios()" (click)="guardar()">
+      {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+    </button>
+  </div>
 </section>

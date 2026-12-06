@@ -17,7 +17,7 @@ describe('Guardar solo con cambios y sin envíos dobles (Front#97)', () => {
     } }] });
     const f = TestBed.createComponent(AvailabilityPage);
     f.detectChanges();
-    const boton = () => f.nativeElement.querySelector('.encabezado_seccion button') as HTMLButtonElement;
+    const boton = () => f.nativeElement.querySelector('.barra_guardar button') as HTMLButtonElement;
     expect(boton().disabled).toBe(true);
     f.componentInstance.cambiar(f.componentInstance.franjas()[0], 'horaFin', '13:00');
     f.detectChanges();
