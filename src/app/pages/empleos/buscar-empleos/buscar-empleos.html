@@ -17,7 +17,8 @@
       placeholder="Limpieza, cocina, planchado, barrio…"
       [terminoInicial]="filters().busqueda ?? ''"
       [ciudadInicial]="filters().ciudad ?? ''"
-      (buscar)="buscar($event)" />
+      (buscar)="buscar($event)"
+      (cambio)="buscar($event, true)" />
   </div>
 </section>
 

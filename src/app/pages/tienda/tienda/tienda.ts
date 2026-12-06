@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService, CartService } from '../../../core/services';
@@ -101,10 +102,14 @@ export class StorePage implements OnInit {
     if (d) this.cart.updateQuantity(d.id, this.cantidadDestacado() + delta);
   }
 
+  /** La consulta en curso: una nueva la cancela (Front#119). */
+  private peticion?: Subscription;
+
   load(): void {
+    this.peticion?.unsubscribe();
     this.cargando.set(true);
     this.errorCarga.set('');
-    this.productService.list(this.categoriaActiva() ?? undefined, this.page(), 9).subscribe({
+    this.peticion = this.productService.list(this.categoriaActiva() ?? undefined, this.page(), 9).subscribe({
       next: (res) => {
         this.products.set(res.items);
         this.totalPages.set(paginasDisponibles(res));

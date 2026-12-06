@@ -6,7 +6,7 @@
       class="entrada_barra_busqueda" maxlength="100"
       [placeholder]="placeholder()"
       [ngModel]="termino()"
-      (ngModelChange)="termino.set($event)"
+      (ngModelChange)="escribir('termino', $event)"
       name="termino"
       aria-label="¿Qué buscas?" />
   </div>
@@ -19,7 +19,7 @@
         class="entrada_barra_busqueda"
         placeholder="Yopal, Casanare" maxlength="60"
         [ngModel]="ciudad()"
-        (ngModelChange)="ciudad.set($event)"
+        (ngModelChange)="escribir('ciudad', $event)"
         name="ciudad"
         aria-label="Ciudad" />
     </div>

@@ -16,7 +16,8 @@
       placeholder="Buscar por nombre"
       [showCity]="false"
       [terminoInicial]="busqueda()"
-      (buscar)="buscar($event)" />
+      (buscar)="buscar($event)"
+      (cambio)="buscar($event, true)" />
 
     <jobsy-tu-semana class="semana_empleados"
       [oficios]="oficios()"
