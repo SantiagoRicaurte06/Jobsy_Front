@@ -70,6 +70,7 @@
       <tbody>
         @for (e of eventos(); track e.id) {
           <tr [class.is-legal]="e.accion === 'aceptacion_legal'">
+            <!-- 24 h a propósito: es la bitácora técnica y se compara con los registros del servidor (Front#125). -->
             <td>{{ e.fecha | date: 'yyyy-MM-dd HH:mm:ss' : '-0500' }}</td>
             <td>
               @if (e.usuarioNombre) {

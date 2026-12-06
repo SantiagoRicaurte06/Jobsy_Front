@@ -13,7 +13,7 @@
         <h1 class="admin-tablero__title">Tablero</h1>
         <p class="admin-tablero__updated">
           <span class="admin-tablero__dot" aria-hidden="true"></span>
-          Datos cargados {{ cargadoEn() | date: "EEEE d 'de' MMMM, h:mm a" }}
+          Datos cargados {{ cargadoEn() | date: "EEEE d 'de' MMMM, h:mm a" : '-0500' }}
         </p>
       </div>
 
@@ -156,7 +156,7 @@
                 <div>
                   <p>{{ a.text }}</p>
                   @if (a.fecha) {
-                    <span class="texto_mini texto_gris">{{ a.fecha | date: 'short' }}</span>
+                    <span class="texto_mini texto_gris">{{ a.fecha | fechaHora }}</span>
                   }
                 </div>
               </li>

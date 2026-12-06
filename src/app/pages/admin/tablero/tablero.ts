@@ -13,10 +13,12 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { mensajeDe } from '../../../core/utils/errores';
 
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-admin-dashboard',
   standalone: true,
-  imports: [IconComponent, RouterLink, CopPipe, BarChartComponent, LoadingSpinnerComponent, DatePipe, ConfirmacionComponent],
+  imports: [FechaHoraPipe, IconComponent, RouterLink, CopPipe, BarChartComponent, LoadingSpinnerComponent, DatePipe, ConfirmacionComponent],
   templateUrl: './tablero.html',
   styleUrl: './tablero.scss',
 })

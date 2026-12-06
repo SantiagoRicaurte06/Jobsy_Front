@@ -20,7 +20,7 @@
           <div>
             <strong>{{ nombreTipo(d.tipo) }}</strong>
             <p class="texto_gris">{{ d.nombre || ('Usuario ' + d.usuarioId) }} @if (d.email) { · {{ d.email }} }</p>
-            @if (d.fecha) { <small>Subido el {{ d.fecha | date: 'medium' }}</small> }
+            @if (d.fecha) { <small>Subido el {{ d.fecha | fechaHora }}</small> }
             @if (d.notas) { <small class="docs-admin__motivo">Motivo: {{ d.notas }}</small> }
           </div>
           <div class="docs-admin__acciones">

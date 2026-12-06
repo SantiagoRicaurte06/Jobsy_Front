@@ -59,7 +59,7 @@
             <span class="pedido__datos">
               <strong>{{ p.numero }}</strong>
               <span class="texto_mini texto_gris">
-                {{ p.fecha | date: 'd MMM y, h:mm a' }} · {{ unidades(p) }} {{ unidades(p) === 1 ? 'artículo' : 'artículos' }} · {{ metodo(p.metodoPago) }}
+                {{ p.fecha | fechaHora }} · {{ unidades(p) }} {{ unidades(p) === 1 ? 'artículo' : 'artículos' }} · {{ metodo(p.metodoPago) }}
               </span>
             </span>
             <span [class]="badgeClass(p.estado)">{{ etiqueta(p.estado) }}</span>

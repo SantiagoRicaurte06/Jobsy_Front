@@ -90,7 +90,7 @@
           <div><dt>Empleado</dt><dd>{{ employee()?.nombre }}</dd></div>
           <div><dt>Modalidad</dt><dd>{{ modalidad() }}</dd></div>
           <div><dt>Fecha</dt><dd>{{ fecha() || 'Sin definir' }}</dd></div>
-          <div><dt>Inicio</dt><dd>{{ horaInicio() }}</dd></div>
+          <div><dt>Inicio</dt><dd>{{ horaInicio() | hora }}</dd></div>
           <div><dt>Horas</dt><dd>{{ horas() }} h</dd></div>
           <div><dt>Tarifa</dt><dd>{{ tarifaHora() | cop }} / hora</dd></div>
         </dl>

@@ -41,10 +41,12 @@ interface FormContrato {
  * Desde aqui se pausan o cierran, se suben fotos de la casa y se responde a
  * cada candidata (revisar, rechazar o contratar).
  */
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-my-offers',
   standalone: true,
-  imports: [CampoFechaComponent, RouterLink, FormsModule, DatePipe, CopPipe, UnidadPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
+  imports: [FechaHoraPipe, CampoFechaComponent, RouterLink, FormsModule, DatePipe, CopPipe, UnidadPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-ofertas.html',
   styleUrl: './mis-ofertas.scss',
 })

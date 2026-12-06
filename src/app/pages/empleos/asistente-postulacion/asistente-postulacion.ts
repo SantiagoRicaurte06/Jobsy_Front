@@ -9,10 +9,12 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
 
+import { HorarioPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-apply-wizard',
   standalone: true,
-  imports: [IconComponent, FormsModule, RouterLink, CopPipe, UnidadPipe, StepProgressComponent, LoadingSpinnerComponent],
+  imports: [HorarioPipe, IconComponent, FormsModule, RouterLink, CopPipe, UnidadPipe, StepProgressComponent, LoadingSpinnerComponent],
   templateUrl: './asistente-postulacion.html',
   styleUrl: './asistente-postulacion.scss',
 })

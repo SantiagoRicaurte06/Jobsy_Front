@@ -49,7 +49,7 @@
                 <button type="button" class="aviso_cabecera" [class.is-nuevo]="!n.leida" (click)="abrirAviso(n)">
                   <strong>{{ n.titulo }}</strong>
                   <span>{{ n.cuerpo }}</span>
-                  <small>{{ n.fecha | date: 'd MMM, h:mm a' }}</small>
+                  <small>{{ n.fecha | fechaHora: false }}</small>
                 </button>
               } @empty {
                 <p class="sin_avisos_cabecera">Todo al día. Aquí verás postulaciones, contrataciones y respuestas de soporte.</p>

@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecisionDocumento, DocumentoRevision, DocumentosService } from '../../../core/services';
@@ -14,10 +13,12 @@ const NOMBRES: Record<string, string> = {
  * Cola de documentos de verificacion (Front#78, MID#37). Solo se deciden los
  * pendientes; rechazar exige motivo, que el titular ve en su perfil.
  */
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-admin-documentos',
   standalone: true,
-  imports: [FormsModule, DatePipe],
+  imports: [FechaHoraPipe, FormsModule],
   templateUrl: './documentos.html',
   styleUrl: './documentos.scss',
 })

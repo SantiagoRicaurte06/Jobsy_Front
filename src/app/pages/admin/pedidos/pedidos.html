@@ -34,7 +34,7 @@
         @for (o of pedidos(); track o.id) {
           <tr>
             <td><button type="button" class="boton_simple" [attr.aria-expanded]="abierto() === o.id" (click)="abierto.set(abierto() === o.id ? null : o.id)">{{ o.numero }}</button></td>
-            <td>{{ o.fecha | date: 'd MMM y, h:mm a' }}</td>
+            <td>{{ o.fecha | fechaHora }}</td>
             <td>{{ o.entrega?.nombre ?? '—' }}</td>
             <td>{{ o.total | cop }}</td>
             <td><span class="admin-pedidos__estado">{{ estados[o.estado] }}</span></td>

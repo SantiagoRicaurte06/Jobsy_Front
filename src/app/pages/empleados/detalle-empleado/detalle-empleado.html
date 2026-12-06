@@ -121,7 +121,7 @@
             <jobsy-franja-semana [dias]="diasDisponibles()" tamano="grande" />
             <ul>
               @for (franja of disponibilidad(); track $index) {
-                <li><strong>{{ franja.dia }}</strong> {{ franja.horaInicio }} – {{ franja.horaFin }}</li>
+                <li><strong>{{ franja.dia }}</strong> {{ franja.horaInicio | hora }} – {{ franja.horaFin | hora }}</li>
               }
             </ul>
           } @else {

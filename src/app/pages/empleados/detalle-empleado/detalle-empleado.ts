@@ -14,10 +14,12 @@ import { FranjaSemanaComponent } from '../../../shared/components/franja-semana/
 import { CopPipe } from '../../../shared/pipes';
 import { mensajeDe } from '../../../core/utils/errores';
 
+import { HoraPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-employee-detail',
   standalone: true,
-  imports: [IconComponent, RouterLink, RatingStarsComponent, LoadingSpinnerComponent, EmptyStateComponent, DatePipe, FranjaSemanaComponent, CopPipe],
+  imports: [HoraPipe, IconComponent, RouterLink, RatingStarsComponent, LoadingSpinnerComponent, EmptyStateComponent, DatePipe, FranjaSemanaComponent, CopPipe],
   templateUrl: './detalle-empleado.html',
   styleUrl: './detalle-empleado.scss',
 })

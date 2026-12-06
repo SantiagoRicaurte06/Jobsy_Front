@@ -18,7 +18,7 @@
               <div>
                 <h2>{{ job()?.titulo }}</h2>
                 <p class="precio_empleo_postulacion">{{ job()?.precioHora | cop }} <span>/ {{ job()?.modalidad | unidad }}</span></p>
-                <p class="texto_mini texto_gris">{{ job()?.horario }}</p>
+                <p class="texto_mini texto_gris">{{ job()?.horario | horario }}</p>
                 <p class="texto_mini texto_gris">{{ job()?.direccion }}, {{ job()?.ciudad }}</p>
               </div>
             </div>
@@ -168,7 +168,7 @@
           </div>
           <dl class="datos_oferta_postulacion">
             @if (oferta.horario) {
-              <div><dt>Horario</dt><dd>{{ oferta.horario }}</dd></div>
+              <div><dt>Horario</dt><dd>{{ oferta.horario | horario }}</dd></div>
             }
             @if (oferta.direccion) {
               <div><dt>Dirección</dt><dd>{{ oferta.direccion }}, {{ oferta.ciudad }}</dd></div>

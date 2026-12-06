@@ -37,10 +37,12 @@ const PASOS: OrderStatus[] = ['pagado', 'procesando', 'enviado', 'entregado'];
  * Antes los pedidos eran una tabla dentro de "Mi cuenta" y el pago terminaba
  * alli, sin decir que habia pasado con la compra.
  */
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-my-orders',
   standalone: true,
-  imports: [AvisoDemoComponent, RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
+  imports: [FechaHoraPipe, AvisoDemoComponent, RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-pedidos.html',
   styleUrl: './mis-pedidos.scss',
 })

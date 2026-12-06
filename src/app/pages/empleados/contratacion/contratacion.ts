@@ -12,10 +12,12 @@ import * as R from '../../../core/validation/reglas';
 import { mensajeDe } from '../../../core/utils/errores';
 import { CampoFechaComponent } from '../../../shared/components/campo-fecha/campo-fecha';
 
+import { HoraPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-hiring',
   standalone: true,
-  imports: [CampoFechaComponent, IconComponent, FormsModule, CopPipe, StepProgressComponent, LoadingSpinnerComponent],
+  imports: [HoraPipe, CampoFechaComponent, IconComponent, FormsModule, CopPipe, StepProgressComponent, LoadingSpinnerComponent],
   templateUrl: './contratacion.html',
   styleUrl: './contratacion.scss',
 })

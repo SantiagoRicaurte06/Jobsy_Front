@@ -26,6 +26,8 @@ interface Burbuja extends ReportMessage {
   dia?: string;
 }
 
+import { horaDeInstante } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-report-center',
   standalone: true,
@@ -293,8 +295,7 @@ export class ReportCenterPage implements OnInit {
   }
 
   hora(fecha: string): string {
-    const d = new Date(fecha);
-    return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+    return horaDeInstante(fecha);
   }
 
   /** "ahora", "hace 5 min", "hace 3 h", "ayer" o "4 mar". */

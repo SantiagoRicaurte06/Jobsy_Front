@@ -1,5 +1,4 @@
 import { Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService, CartService, Notification, NotificationService } from '../../../core/services';
 import { LogoComponent } from '../logo/logo';
@@ -7,10 +6,12 @@ import { IconComponent } from '../icon/icon';
 import { comoRefresco } from '../../../core/utils/refresco';
 
 /** Cabecera del sitio publico. Cambia segun haya sesion iniciada o no. */
+import { FechaHoraPipe } from '../../pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, LogoComponent, IconComponent, DatePipe],
+  imports: [FechaHoraPipe, RouterLink, RouterLinkActive, LogoComponent, IconComponent],
   templateUrl: './header.html',
   host: {
     '(document:keydown.escape)': 'closeMenus()',

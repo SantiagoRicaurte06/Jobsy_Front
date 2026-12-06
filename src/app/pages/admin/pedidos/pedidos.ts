@@ -18,10 +18,12 @@ const SIGUIENTE: Partial<Record<OrderStatus, { estado: Avance; texto: string }>>
 };
 
 /** Pedidos de la tienda: filtros, búsqueda, detalle y seguimiento del envío (MID#84). */
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
 @Component({
   selector: 'jobsy-admin-pedidos',
   standalone: true,
-  imports: [FormsModule, DatePipe, CopPipe, CampoFechaComponent],
+  imports: [FechaHoraPipe, FormsModule, DatePipe, CopPipe, CampoFechaComponent],
   templateUrl: './pedidos.html',
   styleUrl: './pedidos.scss',
 })
