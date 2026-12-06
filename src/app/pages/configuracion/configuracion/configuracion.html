@@ -3,9 +3,6 @@
     <div>
       <h1>Configuración</h1>
     </div>
-    <button type="button" class="boton_principal boton_chico" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
-      {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
-    </button>
   </div>
 
   @if (guardado()) {
@@ -104,6 +101,14 @@
       <!-- Hoja de vida visible y mostrar correo, teléfono y ubicación se retiraron: no controlaban nada (MID#49). -->
     </ul>
   </section>
+
+  <!-- Guarda notificaciones y privacidad; fija al pie al desplazarse (Front#124). -->
+  <div class="barra_guardar">
+    @if (hayCambios()) { <span class="barra_guardar__aviso" role="status">Tienes cambios sin guardar</span> }
+    <button type="button" class="boton_principal" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
+      {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+    </button>
+  </div>
 
   <!-- ---- Seguridad ---- -->
   <section class="configuracion__block tarjeta">

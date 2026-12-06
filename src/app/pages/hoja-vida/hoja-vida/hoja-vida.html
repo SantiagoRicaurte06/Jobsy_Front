@@ -19,9 +19,6 @@
           [title]="!hayContenido() ? 'Completa tu hoja de vida para descargarla' : hayCambios() ? 'Guarda los cambios antes de descargar' : ''">
           <jobsy-icon name="download" /> Descargar PDF
         </button>
-        <button type="button" class="boton_principal boton_chico" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
-          {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
-        </button>
       </div>
     </div>
     @if (!hayContenido()) { <p class="ayuda">Agrega tu perfil, experiencia o estudios para poder descargar tu hoja de vida en PDF.</p> }
@@ -172,5 +169,12 @@
         }
       </ul>
     </section>
+    <!-- Siempre a la vista al desplazarse (Front#124). -->
+    <div class="barra_guardar">
+      @if (hayCambios()) { <span class="barra_guardar__aviso" role="status">Tienes cambios sin guardar</span> }
+      <button type="button" class="boton_principal" [disabled]="guardando() || !hayCambios()" (click)="guardar()">
+        {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+      </button>
+    </div>
   }
 </section>

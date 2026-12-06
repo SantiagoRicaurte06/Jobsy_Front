@@ -86,7 +86,8 @@
 
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 
-      <footer class="acciones_editar_perfil">
+      <footer class="barra_guardar">
+        @if (hayCambios()) { <span class="barra_guardar__aviso" role="status">Tienes cambios sin guardar</span> }
         <a routerLink="/app/perfil" class="boton_simple">Cancelar</a>
         <button type="submit" class="boton_principal" [disabled]="guardando() || !hayCambios()">
           {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
