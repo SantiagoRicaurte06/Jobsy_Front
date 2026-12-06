@@ -26,6 +26,18 @@
     <label>IP
       <input class="campo" type="text" name="ip" maxlength="45" [(ngModel)]="ip" />
     </label>
+    <label>Método
+      <select class="campo" name="metodo" [(ngModel)]="metodo">
+        <option value="">Todos</option>
+        @for (m of metodos; track m) { <option [value]="m">{{ m }}</option> }
+      </select>
+    </label>
+    <label>Resultado
+      <select class="campo" name="resultado" [(ngModel)]="resultado">
+        <option value="">Todos</option>
+        @for (r of resultados; track r.valor) { <option [value]="r.valor">{{ r.texto }}</option> }
+      </select>
+    </label>
     <label>Desde
       <jobsy-campo-fecha tipo="date" name="desde" [(ngModel)]="desde" />
     </label>
@@ -59,13 +71,16 @@
         @for (e of eventos(); track e.id) {
           <tr [class.is-legal]="e.accion === 'aceptacion_legal'">
             <td>{{ e.fecha | date: 'yyyy-MM-dd HH:mm:ss' : '-0500' }}</td>
-            <td>{{ e.usuarioId ? '#' + e.usuarioId : 'Visitante' }}</td>
             <td>
-              @if (e.accion === 'aceptacion_legal') {
-                <strong>Aceptación legal</strong>
+              @if (e.usuarioNombre) {
+                {{ e.usuarioNombre }} <span class="texto_gris">({{ e.usuarioCorreo }})</span>{{ e.rol ? ' · ' + e.rol : '' }}
               } @else {
-                <code>{{ e.metodo }} {{ e.ruta }}</code>
+                {{ e.usuarioId ? '#' + e.usuarioId : 'Visitante' }}{{ e.rol ? ' · ' + e.rol : '' }}
               }
+            </td>
+            <td>
+              <strong>{{ e.descripcion || (e.accion === 'aceptacion_legal' ? 'Aceptación legal' : e.metodo) }}</strong><br />
+              <code>{{ e.metodo }} {{ e.ruta }}</code>
             </td>
             <td [class.is-error]="e.estado >= 400">{{ e.estado }}</td>
             <td><code>{{ e.ip }}</code></td>
@@ -87,7 +102,7 @@
 
   <nav class="admin-auditoria__paginas" aria-label="Paginación">
     <button type="button" class="boton_simple" [disabled]="pagina() <= 1 || cargando()" (click)="buscar(pagina() - 1)">Anterior</button>
-    <span>Página {{ pagina() }}</span>
+    <span>Página {{ pagina() }} · {{ total() }} registros</span>
     <button type="button" class="boton_simple" [disabled]="!hayMas() || cargando()" (click)="buscar(pagina() + 1)">Siguiente</button>
   </nav>
 </section>

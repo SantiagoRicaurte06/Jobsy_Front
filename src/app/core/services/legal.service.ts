@@ -20,6 +20,11 @@ export interface EventoAuditoria {
   dispositivo: string;
   peticionId: string;
   detalle: string;
+  /** Presentación (MID#90). */
+  usuarioNombre?: string;
+  usuarioCorreo?: string;
+  rol?: string;
+  descripcion?: string;
 }
 
 /** Versión vigente de un documento legal; el MID es la fuente (Front#128). */
@@ -37,6 +42,8 @@ export interface FiltroAuditoria {
   usuario?: string;
   accion?: string;
   ip?: string;
+  metodo?: string;
+  resultado?: string; // 2xx, 4xx, 5xx
   desde?: string; // RFC3339
   hasta?: string;
   page?: number;
