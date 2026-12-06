@@ -205,3 +205,19 @@
   }
 
 }
+
+// MID#80: lo que falta para subir documentos
+.perfil__faltan {
+  margin-bottom: 1rem;
+  ul { margin: .25rem 0 0; padding-left: 1.25rem; }
+}
+
+.perfil__upload-campos {
+  display: contents;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.perfil__progreso { width: 100%; }
+.perfil__exito { margin: 0; color: v.$color-success; }

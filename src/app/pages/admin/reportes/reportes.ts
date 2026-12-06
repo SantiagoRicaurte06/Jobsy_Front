@@ -1,3 +1,4 @@
+import { debounceTime } from 'rxjs';
 import { Component, DestroyRef, ElementRef, inject, signal, computed, effect, viewChild, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -9,6 +10,8 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { camposDe, mensajeDe } from '../../../core/utils/errores';
 import { comoRefresco } from '../../../core/utils/refresco';
+import { AjusteContactoComponent } from './ajuste-contacto';
+import { AvisosService } from '../../../core/services/avisos.service';
 
 const ETIQUETA: Record<ReportStatus, string> = {
   abierto: 'Abierto',
@@ -17,15 +20,18 @@ const ETIQUETA: Record<ReportStatus, string> = {
   cerrado: 'Cerrado',
 };
 
+import { EventosService } from '../../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-admin-reports',
   standalone: true,
-  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe],
+  imports: [IconComponent, FormsModule, ModalComponent, EmptyStateComponent, DatePipe, AjusteContactoComponent],
   templateUrl: './reportes.html',
   styleUrl: './reportes.scss',
 })
 export class AdminReportsPage implements OnInit {
   private reportService = inject(ReportService);
+  private eventos = inject(EventosService);
   private admin = inject(AdminService);
   private auth = inject(AuthService);
 
@@ -64,10 +70,15 @@ export class AdminReportsPage implements OnInit {
       if (id) this.reportService.cargarHilo(id, true);
       if (todo) this.reportService.cargar(true, true);
     };
-    const temporizador = setInterval(() => comoRefresco(() => refrescar(++vuelta % 3 === 0)), 5000);
+    // Con el flujo en vivo conectado no se sondea: llega el aviso (MID#86).
+    const temporizador = setInterval(() => {
+      if (!this.eventos.conectado()) comoRefresco(() => refrescar(++vuelta % 3 === 0));
+    }, 5000);
     const alVolver = () => comoRefresco(() => refrescar(true));
+    const vivo = this.eventos.de('reportes').pipe(debounceTime(300)).subscribe(alVolver);
     document.addEventListener('visibilitychange', alVolver);
     this.destroyRef.onDestroy(() => {
+      vivo.unsubscribe();
       clearInterval(temporizador);
       document.removeEventListener('visibilitychange', alVolver);
     });
@@ -93,7 +104,7 @@ export class AdminReportsPage implements OnInit {
   readonly resueltos = this.reportService.reportesResueltos;
 
   readonly filtro = signal<ReportStatus | 'todos'>('todos');
-  readonly aviso = signal('');
+  private avisos = inject(AvisosService);
 
   /** Reporte abierto en el panel de detalle (por id, para que el hilo se refresque). */
   readonly seleccionadoId = signal<string | null>(null);
@@ -182,7 +193,7 @@ export class AdminReportsPage implements OnInit {
             accion: (m) => this.cambiarEstado(id, estado, alTerminar, m) });
           return;
         }
-        this.avisar(mensajeDe(e, 'No pudimos cambiar el estado.'));
+        this.avisos.error(mensajeDe(e, 'No pudimos cambiar el estado.'));
       },
     });
   }
@@ -199,11 +210,11 @@ export class AdminReportsPage implements OnInit {
         this.reportService.anexarMensaje(r.id, m);
         // El servidor lo deja como respondido, que aqui se ve "en proceso".
         this.reportService.fijarEstadoLocal(r.id, 'en_proceso');
-        this.avisar('Respuesta enviada al usuario.');
+        this.avisos.exito('Respuesta enviada al usuario.');
       },
       error: (e: HttpErrorResponse) => {
         this.respuesta.set(texto);
-        this.avisar(mensajeDe(e, 'No pudimos enviar la respuesta.'));
+        this.avisos.error(mensajeDe(e, 'No pudimos enviar la respuesta.'));
       },
     });
   }
@@ -214,7 +225,7 @@ export class AdminReportsPage implements OnInit {
     if (!r) return;
 
     // El aviso llega con la respuesta del servidor, no antes.
-    this.cambiarEstado(r.id, 'resuelto', () => this.avisar(`"${r.asunto}" resuelto.`));
+    this.cambiarEstado(r.id, 'resuelto', () => this.avisos.exito(`"${r.asunto}" resuelto.`));
     this.seleccionadoId.set(null);
   }
 
@@ -228,10 +239,10 @@ export class AdminReportsPage implements OnInit {
     this.reportService.quitarLocal(id);
     if (this.seleccionadoId() === id) this.seleccionadoId.set(null);
     this.reportService.deleteReport(id, motivo).subscribe({
-      next: () => this.avisar(`"${asunto}" retirado.`),
+      next: () => this.avisos.exito(`"${asunto}" retirado.`),
       error: (e: HttpErrorResponse) => {
         this.reportService.cargar(true);
-        this.avisar(mensajeDe(e, 'No pudimos retirar el reporte.'));
+        this.avisos.error(mensajeDe(e, 'No pudimos retirar el reporte.'));
       },
     });
   }
@@ -265,8 +276,4 @@ export class AdminReportsPage implements OnInit {
     return 'bug';
   }
 
-  private avisar(texto: string): void {
-    this.aviso.set(texto);
-    setTimeout(() => this.aviso.set(''), 2800);
-  }
 }

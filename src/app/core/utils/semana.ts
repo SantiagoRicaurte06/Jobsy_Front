@@ -3,20 +3,18 @@ import { DIAS_SEMANA, DiaSemana, diaDe, leerHorario } from './horario';
 import { Job, esMensual } from '../models';
 
 /**
- * La semana que arma el visitante en la portada (días, horas por día y
- * oficio) viaja por la URL a las listas de personas y de ofertas:
+ * La semana que arma el visitante en la portada (días y oficio) viaja por la
+ * URL a las listas de personas y de ofertas:
  *
- *   /empleados?oficio=Limpieza&dias=Lun,Mie,Vie&horas=6
+ *   /empleados?oficio=Limpieza&dias=Lun,Mie,Vie
  *
- * Así cada tarjeta puede decir cuánto cuesta o cuánto paga esa semana.
+ * Sin horas (MID#72): filtrar por horas ocultaba a quien sí trabaja esos días.
  */
 export interface Semana {
   dias: DiaSemana[];
-  horas: number;
 }
 
-export const HORAS_MIN = 2;
-export const HORAS_MAX = 10;
+/** Horas por día para estimar el pago de una oferta que no trae horario. */
 export const HORAS_DEFECTO = 6;
 
 /** Horas entre "08:00" y "12:00"; null si falta alguna. */
@@ -28,25 +26,23 @@ export function horasDe(inicio: string | null, fin: string | null): number | nul
   return h > 0 ? h : null;
 }
 
-/** Lee `dias` y `horas` de la URL; null si no hay días elegidos. */
+/** Lee `dias` de la URL (`horas` se ignora); null si no hay días elegidos. */
 export function leerSemana(q: ParamMap): Semana | null {
   const dias = (q.get('dias') ?? '')
     .split(',')
     .map((d) => diaDe(d.trim()))
     .filter((d): d is DiaSemana => !!d);
   if (!dias.length) return null;
-  const h = Number(q.get('horas'));
-  const horas = h >= HORAS_MIN && h <= HORAS_MAX ? Math.round(h) : HORAS_DEFECTO;
-  return { dias: DIAS_SEMANA.filter((d) => dias.includes(d)), horas };
+  return { dias: DIAS_SEMANA.filter((d) => dias.includes(d)) };
 }
 
-/** Query params de una semana, listos para `router.navigate`. */
-export function semanaEnUrl(s: Semana | null): { dias: string | null; horas: number | null } {
-  return s && s.dias.length ? { dias: s.dias.join(','), horas: s.horas } : { dias: null, horas: null };
+/** Query params de una semana, listos para `router.navigate`; borra el `horas` de enlaces viejos. */
+export function semanaEnUrl(s: Semana | null): { dias: string | null; horas: null } {
+  return { dias: s && s.dias.length ? s.dias.join(',') : null, horas: null };
 }
 
 /** Lo que paga una oferta en los días que coinciden con la semana elegida. */
-export function pagoSemana(j: Pick<Job, 'horario' | 'precioHora' | 'modalidad'>, s: Semana): { comunes: DiaSemana[]; total: number } {
+export function pagoSemana(j: Pick<Job, 'horario' | 'precioHora' | 'modalidad'>, s: Semana & { horas?: number }): { comunes: DiaSemana[]; total: number } {
   const h = leerHorario(j.horario);
   const comunes = h.dias.filter((d) => s.dias.includes(d));
   // Salario mensual: su equivalente semanal (12 meses / 52 semanas), en proporcion a los dias que coinciden.
@@ -54,7 +50,7 @@ export function pagoSemana(j: Pick<Job, 'horario' | 'precioHora' | 'modalidad'>,
     return { comunes, total: h.dias.length ? Math.round((j.precioHora * 12 / 52) * comunes.length / h.dias.length) : 0 };
   }
   const precioHora = j.precioHora;
-  const horasDia = horasDe(h.inicio, h.fin) ?? s.horas;
+  const horasDia = horasDe(h.inicio, h.fin) ?? s.horas ?? HORAS_DEFECTO;
   return { comunes, total: Math.round(precioHora * horasDia * comunes.length) };
 }
 

@@ -16,7 +16,8 @@
       placeholder="Buscar por nombre"
       [showCity]="false"
       [terminoInicial]="busqueda()"
-      (buscar)="buscar($event)" />
+      (buscar)="buscar($event)"
+      (cambio)="buscar($event, true)" />
 
     <jobsy-tu-semana class="semana_empleados"
       [oficios]="oficios()"
@@ -29,7 +30,7 @@
 <div class="contenedor resultados_empleados">
   <p class="conteo_empleados" aria-live="polite">
     @if (!cargando()) {
-      {{ textoTotal() }}@if (oficio()) { <span> para {{ oficio()!.toLowerCase() }}</span> }@if (semana()) { <span class="dias_conteo"> · {{ diasTexto() }}, {{ semana()!.horas }} h</span> }
+      {{ textoTotal() }}@if (oficio()) { <span> para {{ oficio()!.toLowerCase() }}</span> }@if (semana()) { <span class="dias_conteo"> · {{ diasTexto() }}</span> }
     }
   </p>
 

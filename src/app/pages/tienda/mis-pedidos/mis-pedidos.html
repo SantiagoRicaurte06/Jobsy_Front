@@ -59,7 +59,7 @@
             <span class="pedido__datos">
               <strong>{{ p.numero }}</strong>
               <span class="texto_mini texto_gris">
-                {{ p.fecha | date: 'd MMM y, h:mm a' }} · {{ unidades(p) }} {{ unidades(p) === 1 ? 'artículo' : 'artículos' }} · {{ metodo(p.metodoPago) }}
+                {{ p.fecha | fechaHora }} · {{ unidades(p) }} {{ unidades(p) === 1 ? 'artículo' : 'artículos' }} · {{ metodo(p.metodoPago) }}
               </span>
             </span>
             <span [class]="badgeClass(p.estado)">{{ etiqueta(p.estado) }}</span>
@@ -106,6 +106,17 @@
                 }
                 <div class="pedido__gran-total"><dt>Total pagado</dt><dd>{{ p.total | cop }}</dd></div>
               </dl>
+
+              @if (p.seguimiento; as sg) {
+                <div class="pedido__entrega pedido__seguimiento">
+                  <jobsy-icon name="package" />
+                  <div>
+                    <strong>Va con {{ sg.transportadora }}</strong> · Guía {{ sg.numeroGuia }}
+                    @if (sg.enviadoEn) { <p class="texto_gris">Enviado el {{ sg.enviadoEn | date: 'd MMM y' }}{{ sg.entregadoEn ? ' · entregado el ' + (sg.entregadoEn | date: 'd MMM y') : '' }}</p> }
+                    @if (sg.urlRastreo) { <a [href]="sg.urlRastreo" target="_blank" rel="noopener">Rastrear el envío</a> }
+                  </div>
+                </div>
+              }
 
               @if (p.entrega; as e) {
                 <div class="pedido__entrega">

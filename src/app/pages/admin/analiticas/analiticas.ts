@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, DestroyRef } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { AdminService, PeriodoAnaliticas } from '../../../core/services/admin.service';
 import { BarChartComponent, BarDatum } from '../../../shared/components/bar-chart/bar-chart';
@@ -11,6 +11,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
  * selector de periodo no cambiaba nada; ahora todo sale del MID para el
  * periodo elegido (Jobsy_Front#102).
  */
+import { refrescarMientrasVisible } from '../../../core/utils/refresco';
 @Component({
   selector: 'jobsy-admin-analytics',
   standalone: true,
@@ -31,6 +32,11 @@ export class AdminAnalyticsPage {
 
   readonly datos = rxResource({ params: () => this.periodo(), stream: ({ params }) => this.admin.analiticas(params) });
 
+  // Cada 5 min y al volver a la pestaña; nunca con la pestaña oculta (MID#87).
+  constructor() {
+    refrescarMientrasVisible(inject(DestroyRef), () => this.datos.reload(), 300_000);
+  }
+
   readonly agrupacion = computed(() => this.periodos.find((p) => p.value === this.periodo())!.serie);
 
   private serie(puntos: { etiqueta: string; valor: number }[] | undefined): BarDatum[] {
@@ -45,11 +51,13 @@ export class AdminAnalyticsPage {
   readonly topEmpleados = computed(() => this.datos.value()?.topEmpleados ?? []);
   readonly sinActividad = computed(() => this.metricas().every((m) => m.valor === 0));
 
-  valor(m: { valor: number; unidad?: string }): string {
+  valor(m: { valor: number; unidad?: string; sinDatos?: boolean }): string {
+    if (m.sinDatos) return 'Sin datos';
     return m.unidad === '%' ? `${m.valor}%` : m.valor.toLocaleString('es-CO');
   }
 
-  variacion(m: { variacion: number | null; unidad?: string }): string {
+  variacion(m: { variacion: number | null; unidad?: string; sinDatos?: boolean }): string {
+    if (m.sinDatos) return 'No hubo casos en el periodo';
     if (m.variacion == null) return 'Sin periodo anterior para comparar';
     const signo = m.variacion > 0 ? '+' : '';
     return `${signo}${m.variacion}${m.unidad === '%' ? ' pts' : '%'} vs. periodo anterior`;

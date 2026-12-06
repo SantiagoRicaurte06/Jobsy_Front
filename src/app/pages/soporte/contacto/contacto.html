@@ -25,12 +25,11 @@
       @if (enviado()) {
         <div class="confirmacion_contacto">
           <span class="icono_confirmacion" aria-hidden="true"><jobsy-icon name="circle-check" /></span>
-          @if (porCorreo()) {
-            <h2>Abrimos tu correo</h2>
-            <p class="texto_gris">Tu mensaje quedó listo para soporte&#64;jobsy.co; envíalo desde tu aplicación de correo. Si inicias sesión, puedes escribirnos directamente desde aquí.</p>
-          } @else {
-            <h2>Mensaje enviado</h2>
+          <h2>Mensaje enviado</h2>
+          @if (comoReporte()) {
             <p class="texto_gris">Gracias por escribirnos. Puedes seguir la respuesta en el Centro de reportes.</p>
+          } @else {
+            <p class="texto_gris">Gracias por escribirnos. Te responderemos al correo que nos dejaste.</p>
           }
           <button type="button" class="boton_borde" (click)="enviado.set(false)">Enviar otro mensaje</button>
         </div>
@@ -93,6 +92,13 @@
               name="mensaje"
               maxlength="2000"
               required></textarea>
+          </div>
+
+          <!-- Trampa para bots: fuera de la vista y del orden de tabulación. -->
+          <div class="trampa_contacto" aria-hidden="true">
+            <label for="sitio">Sitio web</label>
+            <input id="sitio" type="text" name="sitio" tabindex="-1" autocomplete="off"
+              [ngModel]="sitio()" (ngModelChange)="sitio.set($event)" />
           </div>
 
           @if (error()) {

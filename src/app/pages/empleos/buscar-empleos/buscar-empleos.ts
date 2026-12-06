@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { mensajeDe } from '../../../core/utils/errores';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -11,7 +12,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { GrupoFiltro } from '../../../shared/components/filter-panel/filter-panel';
-import { HORAS_DEFECTO, Semana, leerSemana, semanaEnUrl } from '../../../core/utils/semana';
+import { Semana, leerSemana, semanaEnUrl } from '../../../core/utils/semana';
 import { DIAS_SEMANA, DIA_INICIAL, DIA_NOMBRE, DiaSemana } from '../../../core/utils/horario';
 import { SearchBarComponent } from '../../../shared/components/search-bar/search-bar';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -150,12 +151,16 @@ export class JobSearchPage {
     this.load();
   }
 
+  /** La consulta en curso: una nueva la cancela, así no gana una respuesta vieja (Front#119). */
+  private peticion?: Subscription;
+
   private load(): void {
+    this.peticion?.unsubscribe();
     this.cargando.set(true);
     this.errorBusqueda.set('');
     // Oficio y días los filtra el MID antes de paginar (MID#57).
     const semana = this.semana();
-    this.jobService.list({ ...this.filters(), oficio: this.oficio() ?? undefined, dias: semana?.dias.join(',') || undefined }, this.page(), POR_PAGINA).subscribe({
+    this.peticion = this.jobService.list({ ...this.filters(), oficio: this.oficio() ?? undefined, dias: semana?.dias.join(',') || undefined }, this.page(), POR_PAGINA).subscribe({
       next: (res) => {
         this.jobs.set(res.items);
         this.totalPages.set(paginasDisponibles(res));
@@ -175,9 +180,10 @@ export class JobSearchPage {
     this.cargando.set(false);
   }
 
-  private navegar(f: JobFilters, page = 1, extra: Record<string, unknown> = {}): void {
+  private navegar(f: JobFilters, page = 1, extra: Record<string, unknown> = {}, replaceUrl = false): void {
     this.router.navigate([], {
       relativeTo: this.route,
+      replaceUrl,
       queryParams: {
         oficio: this.oficio(),
         ...semanaEnUrl(this.semana()),
@@ -194,8 +200,9 @@ export class JobSearchPage {
     });
   }
 
-  buscar(e: { termino: string; ciudad: string }): void {
-    this.navegar({ ...this.filters(), busqueda: e.termino.trim() || undefined, ciudad: e.ciudad.trim() || undefined });
+  /** enVivo: viene de escribir; no llena el historial. */
+  buscar(e: { termino: string; ciudad: string }, enVivo = false): void {
+    this.navegar({ ...this.filters(), busqueda: e.termino.trim() || undefined, ciudad: e.ciudad.trim() || undefined }, 1, {}, enVivo);
   }
 
   elegirOficio(o: string | null): void {
@@ -209,7 +216,7 @@ export class JobSearchPage {
 
   private cambiarDias(dias: DiaSemana[]): void {
     const orden = DIAS_SEMANA.filter((d) => dias.includes(d));
-    const semana: Semana | null = orden.length ? { dias: orden, horas: HORAS_DEFECTO } : null;
+    const semana: Semana | null = orden.length ? { dias: orden } : null;
     this.navegar(this.filters(), 1, { dias: semanaEnUrl(semana).dias });
   }
 

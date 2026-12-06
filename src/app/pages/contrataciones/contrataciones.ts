@@ -42,6 +42,8 @@ interface Pendiente {
  * Servicios contratados del usuario, de los dos lados. El empleador los da por
  * terminados y despues deja la resena; la empleada ve cuando, donde y cuanto.
  */
+import { EventosService } from '../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-hirings',
   standalone: true,
@@ -51,6 +53,7 @@ interface Pendiente {
 })
 export class HiringsPage implements OnInit {
   private destroyRef = inject(DestroyRef);
+  private eventos = inject(EventosService);
   private auth = inject(AuthService);
   private hirings = inject(HiringService);
   private employees = inject(EmployeeService);
@@ -105,7 +108,7 @@ export class HiringsPage implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
-    refrescarMientrasVisible(this.destroyRef, () => this.cargar());
+    refrescarMientrasVisible(this.destroyRef, () => this.cargar(), undefined, this.eventos.vivo('contrataciones'));
   }
 
   cargar(): void {

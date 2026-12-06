@@ -10,10 +10,13 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { FranjaSemanaComponent } from '../../../shared/components/franja-semana/franja-semana';
 import { mensajeDe } from '../../../core/utils/errores';
 
+import { EmpleadorChipComponent } from '../../../shared/components/empleador-chip/empleador-chip';
+
 @Component({
   selector: 'jobsy-job-detail',
   standalone: true,
   imports: [
+    EmpleadorChipComponent,
     DatePipe, LowerCasePipe, IconComponent, RouterLink, CopPipe, UnidadPipe,
     LoadingSpinnerComponent, EmptyStateComponent, FranjaSemanaComponent,
   ],

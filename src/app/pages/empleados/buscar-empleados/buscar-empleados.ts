@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { Component, computed, inject, signal } from '@angular/core';
 import { mensajeDe } from '../../../core/utils/errores';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -67,7 +68,11 @@ export class EmployeeSearchPage {
     this.load();
   }
 
+  /** La consulta en curso: una nueva la cancela, así no gana una respuesta vieja (Front#119). */
+  private peticion?: Subscription;
+
   private load(): void {
+    this.peticion?.unsubscribe();
     this.cargando.set(true);
     this.errorBusqueda.set('');
     const fin = (items: Employee[], total: number, hayMas: boolean, paginas: number) => {
@@ -77,8 +82,8 @@ export class EmployeeSearchPage {
       this.cargando.set(false);
     };
     const s = this.semana();
-    this.employeeService.list(this.busqueda(), this.page(), POR_PAGINA, {
-      oficio: this.oficio(), dias: s?.dias.join(',') || null, horas: s?.horas ?? null,
+    this.peticion = this.employeeService.list(this.busqueda(), this.page(), POR_PAGINA, {
+      oficio: this.oficio(), dias: s?.dias.join(',') || null,
     }).subscribe({
       next: (res) => fin(res.items, res.total, !!res.hasMore, paginasDisponibles(res)),
       error: (e) => {
@@ -88,16 +93,18 @@ export class EmployeeSearchPage {
     });
   }
 
-  private navegar(cambios: Record<string, unknown>, page = 1): void {
+  private navegar(cambios: Record<string, unknown>, page = 1, replaceUrl = false): void {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { ...cambios, page: page > 1 ? page : null },
       queryParamsHandling: 'merge',
+      replaceUrl,
     });
   }
 
-  buscar(event: { termino: string }): void {
-    this.navegar({ q: event.termino.trim() || null });
+  /** enVivo: viene de escribir; no llena el historial. */
+  buscar(event: { termino: string }, enVivo = false): void {
+    this.navegar({ q: event.termino.trim() || null }, 1, enVivo);
   }
 
   cambiarSemana(c: CambioSemana): void {

@@ -43,18 +43,31 @@
     }
   </ul>
 
-  @if (!esEmpleador()) {
+  @if (esEmpleado()) {
     <section class="seccion_inicio_privado" aria-labelledby="titulo-ofertas-para-ti">
       <div class="encabezado_inicio_privado">
         <h2 id="titulo-ofertas-para-ti">Ofertas para ti</h2>
         <a routerLink="/empleos">Ver todas <jobsy-icon name="arrow-right" /></a>
       </div>
 
-      <div class="rejilla_inicio_privado">
-        @for (job of jobs(); track job.id) {
-          <jobsy-job-card [job]="job" />
+      @if (jobs(); as lista) {
+        @if (lista.length) {
+          <div class="rejilla_inicio_privado">
+            @for (job of lista; track job.id) {
+              <div class="recomendada_inicio_privado">
+                <jobsy-job-card [job]="job" />
+                <p class="motivo_inicio_privado">Coincide con: {{ job.motivos.join(' · ') }}</p>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="tarjeta vacio_inicio_privado">
+            Aún no hay ofertas que encajen con tu perfil.
+            <a routerLink="/app/perfil/editar">Completa tus especialidades y tu ciudad</a> o
+            <a routerLink="/empleos">busca entre todas las ofertas</a>.
+          </p>
         }
-      </div>
+      }
     </section>
   }
 </section>

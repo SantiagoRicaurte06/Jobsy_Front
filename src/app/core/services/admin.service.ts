@@ -2,19 +2,23 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
-import { Product, Category, Order, Report, ReportMessage, ReportStatus, CambioReporte } from '../models';
+import { Product, Category, Order, Report, ReportMessage, ReportStatus, CambioReporte, Paginated, Seguimiento } from '../models';
 import { MOCK_PRODUCTS, mockResponse } from '../../mocks';
 
-/** KPIs del dashboard de administracion. */
+/** KPIs del dashboard de administracion. Definiciones: MID_JOBSY docs/indicadores.md (MID#88). */
 export interface AdminStats {
   ventasMes: number;
   pedidosMes: number;
-  clientesRegistrados: number;
+  /** Empleados + empleadores activos; sin administradores. */
+  usuariosActivos: number;
+  empleados: number;
+  empleadores: number;
+  /** Media de reseñas de productos; sin sentido si resenasProductos es 0. */
   calificacionPromedio: number;
+  resenasProductos: number;
   ingresosHoy: number;
   pedidosHoy: number;
   stockCritico: number;
-  satisfaccion: number;
 }
 
 export interface SalesPoint {
@@ -28,7 +32,8 @@ export type PeriodoAnaliticas = '7d' | '30d' | '12m';
 export interface Analiticas {
   periodo: PeriodoAnaliticas;
   /** variacion: % contra el periodo anterior (puntos si unidad es '%'); null sin base. */
-  metricas: { clave: string; etiqueta: string; valor: number; unidad?: string; variacion: number | null }[];
+  /** sinDatos: tasa sin denominador; descripcion: cómo se calcula (MID#89). */
+  metricas: { clave: string; etiqueta: string; valor: number; unidad?: string; variacion: number | null; sinDatos?: boolean; descripcion?: string }[];
   usuariosNuevos: { etiqueta: string; valor: number }[];
   contrataciones: { etiqueta: string; valor: number }[];
   ciudades: { nombre: string; usuarios: number; porcentaje: number }[] | null;
@@ -56,7 +61,6 @@ export interface ProductPayload {
   descripcion?: string;
   precio?: number;
   stock?: number;
-  imagenUrl?: string;
   estado?: string;
 }
 
@@ -77,9 +81,9 @@ export class AdminService {
   stats(): Observable<AdminStats> {
     if (environment.useMocks) {
       return mockResponse<AdminStats>({
-        ventasMes: 4200000, pedidosMes: 147, clientesRegistrados: 312,
-        calificacionPromedio: 4.9, ingresosHoy: 1440000, pedidosHoy: 23,
-        stockCritico: 4, satisfaccion: 98,
+        ventasMes: 4200000, pedidosMes: 147, usuariosActivos: 312, empleados: 240, empleadores: 72,
+        calificacionPromedio: 4.6, resenasProductos: 38, ingresosHoy: 1440000, pedidosHoy: 23,
+        stockCritico: 4,
       });
     }
     return this.api.get<AdminStats>(`${this.path}/admin/estadisticas`);
@@ -131,9 +135,16 @@ export class AdminService {
   }
 
   /** Mueve un pedido por el ciclo de envio; el servidor valida la transicion. */
-  setOrderStatus(id: string, estado: 'procesando' | 'enviado' | 'entregado'): Observable<Order> {
+  /** Pedidos con filtros y paginación (MID#84). */
+  orders(f: { estado?: string; desde?: string; hasta?: string; q?: string; page?: number; pageSize?: number }): Observable<Paginated<Order>> {
+    if (environment.useMocks) return mockResponse<Paginated<Order>>({ items: [], page: 1, pageSize: 20, total: 0, totalPages: 0, hasMore: false });
+    return this.api.get<Paginated<Order>>(`${this.path}/admin/pedidos`, f);
+  }
+
+  /** Al pasar a «enviado» exige transportadora y guía (MID#84). */
+  setOrderStatus(id: string, estado: 'procesando' | 'enviado' | 'entregado', seguimiento?: Partial<Seguimiento>): Observable<Order> {
     if (environment.useMocks) return mockResponse({ id, estado } as Order);
-    return this.api.put<Order>(`${this.path}/admin/pedidos/${id}/estado`, { estado });
+    return this.api.put<Order>(`${this.path}/admin/pedidos/${id}/estado`, { estado, ...seguimiento });
   }
 
   // ---- Catalogo ----
@@ -149,6 +160,18 @@ export class AdminService {
 
   updateProduct(id: string, cambios: ProductPayload): Observable<Product> {
     return this.api.put<Product>(`${this.path}/admin/productos/${id}`, cambios);
+  }
+
+  /** Sube imágenes al final de la lista del producto (MID#76). */
+  subirImagenesProducto(id: string, archivos: File[]): Observable<Product> {
+    const form = new FormData();
+    for (const a of archivos) form.append('imagenes', a);
+    return this.api.post<Product>(`${this.path}/admin/productos/${id}/imagenes`, form);
+  }
+
+  /** Lista final: orden, principal (la primera) y las que se quitan. */
+  ordenarImagenesProducto(id: string, imagenes: string[]): Observable<Product> {
+    return this.api.put<Product>(`${this.path}/admin/productos/${id}/imagenes`, { imagenes });
   }
 
   deleteProduct(id: string): Observable<void> {

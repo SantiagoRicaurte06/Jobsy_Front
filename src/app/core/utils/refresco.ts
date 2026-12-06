@@ -1,4 +1,5 @@
 import { DestroyRef } from '@angular/core';
+import { Observable, debounceTime } from 'rxjs';
 
 let refrescando = false;
 
@@ -30,14 +31,26 @@ export function comoRefresco(fn: () => void): void {
  * la otra parte (una postulacion aceptada, un pedido enviado) solo se veia
  * recargando la pagina. Se detiene al destruirse la pantalla (`destroyRef`).
  */
-export function refrescarMientrasVisible(destroyRef: DestroyRef, cargar: () => void, cadaMs = 30_000): void {
+export function refrescarMientrasVisible(destroyRef: DestroyRef, cargar: () => void, cadaMs = 30_000, vivo?: Vivo): void {
   const alVolver = () => {
     if (!document.hidden) comoRefresco(cargar);
   };
-  const temporizador = setInterval(alVolver, cadaMs);
+  // Con el flujo en vivo conectado, el sondeo sobra: queda de respaldo (MID#86).
+  const temporizador = setInterval(() => {
+    if (!vivo?.conectado()) alVolver();
+  }, cadaMs);
+  // Varios avisos seguidos (p. ej. tres postulaciones) son una sola recarga.
+  const sub = vivo?.avisos.pipe(debounceTime(300)).subscribe(alVolver);
   document.addEventListener('visibilitychange', alVolver);
   destroyRef.onDestroy(() => {
     clearInterval(temporizador);
+    sub?.unsubscribe();
     document.removeEventListener('visibilitychange', alVolver);
   });
+}
+
+/** Avisos en vivo de los recursos de una vista (EventosService.vivo). */
+export interface Vivo {
+  avisos: Observable<unknown>;
+  conectado: () => boolean;
 }

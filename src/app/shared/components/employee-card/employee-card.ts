@@ -30,13 +30,6 @@ export class EmployeeCardComponent {
 
   readonly solicitar = output<Employee>();
 
-  readonly horasSemana = computed(() => {
-    const s = this.semana();
-    return s ? s.dias.length * s.horas : 0;
-  });
-
-  readonly costoSemana = computed(() => (this.employee().tarifaHora ?? 0) * this.horasSemana());
-
   readonly puedeContratar = computed(() => {
     const rol = this.auth.role();
     return !rol || rol === 'empleador';

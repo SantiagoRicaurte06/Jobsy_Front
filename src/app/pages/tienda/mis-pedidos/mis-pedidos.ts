@@ -7,7 +7,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CartService, OrderService, ProductService } from '../../../core/services';
-import { Order, OrderStatus, PaymentMethod } from '../../../core/models';
+import { Order, OrderStatus, PaymentMethod, ESTADO_PEDIDO } from '../../../core/models';
 import { CopPipe } from '../../../shared/pipes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -18,16 +18,7 @@ import { AvisoDemoComponent } from '../../../shared/components/aviso-demo/aviso-
 
 type Filtro = 'todos' | 'en_curso' | 'entregados' | 'cancelados';
 
-const ETIQUETA: Record<OrderStatus, string> = {
-  pendiente: 'Pago pendiente',
-  pagado: 'Pagado',
-  procesando: 'Preparando',
-  enviado: 'Enviado',
-  entregado: 'Entregado',
-  cancelado: 'Cancelado',
-  reembolsado: 'Reembolsado',
-  devolucion_solicitada: 'Devolución solicitada',
-};
+const ETIQUETA = ESTADO_PEDIDO;
 
 const METODO: Record<PaymentMethod, string> = {
   pse: 'PSE',
@@ -46,15 +37,19 @@ const PASOS: OrderStatus[] = ['pagado', 'procesando', 'enviado', 'entregado'];
  * Antes los pedidos eran una tabla dentro de "Mi cuenta" y el pago terminaba
  * alli, sin decir que habia pasado con la compra.
  */
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
+import { EventosService } from '../../../core/services/eventos.service';
 @Component({
   selector: 'jobsy-my-orders',
   standalone: true,
-  imports: [AvisoDemoComponent, RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
+  imports: [FechaHoraPipe, AvisoDemoComponent, RouterLink, DatePipe, CopPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-pedidos.html',
   styleUrl: './mis-pedidos.scss',
 })
 export class MyOrdersPage implements OnInit {
   private destroyRef = inject(DestroyRef);
+  private eventos = inject(EventosService);
   private orders = inject(OrderService);
   private products = inject(ProductService);
   private cart = inject(CartService);
@@ -121,7 +116,7 @@ export class MyOrdersPage implements OnInit {
     this.recien.set(numero);
     this.cargar(numero);
     // El estado del envio lo cambia la tienda: se ve sin recargar.
-    refrescarMientrasVisible(this.destroyRef, () => this.cargar(null));
+    refrescarMientrasVisible(this.destroyRef, () => this.cargar(null), undefined, this.eventos.vivo('pedidos'));
   }
 
   /** Cancelar o pedir devolucion, esperando confirmacion con motivo (MID#55). */

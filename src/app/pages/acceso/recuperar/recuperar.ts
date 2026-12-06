@@ -10,10 +10,12 @@ import { mensajeDe } from '../../../core/utils/errores';
  * Dos pasos en una pantalla: sin token pide el correo; con ?token= (el enlace
  * del correo) pide la contrasena nueva.
  */
+import { CoincideComponent } from '../../../shared/components/coincide/coincide';
+
 @Component({
   selector: 'jobsy-forgot-password',
   standalone: true,
-  imports: [IconComponent, FormsModule, RouterLink],
+  imports: [CoincideComponent, IconComponent, FormsModule, RouterLink],
   templateUrl: './recuperar.html',
   styleUrl: './recuperar.scss',
 })

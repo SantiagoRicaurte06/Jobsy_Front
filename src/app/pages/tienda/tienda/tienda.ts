@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService, CartService } from '../../../core/services';
@@ -50,14 +51,14 @@ export class StorePage implements OnInit {
   );
   readonly added = signal<string | null>(null);
 
-  /** La cuadrícula sin el producto que ya está en la cabecera. */
-  readonly productosRejilla = computed(() => {
-    const d = this.destacado();
-    return d ? this.products().filter((p) => p.id !== d.id) : this.products();
+  /** Carrusel de la cabecera: todos los destacados con stock, sin importar la categoría (Front#120). */
+  readonly destacados = signal<Product[]>([]);
+  readonly indiceDestacado = signal(0);
+  readonly destacado = computed(() => {
+    const l = this.destacados();
+    return l.length ? l[Math.min(this.indiceDestacado(), l.length - 1)] : null;
   });
-
-  /** Producto de la cabecera: el destacado, si no el mejor calificado con existencias. */
-  readonly destacado = signal<Product | null>(null);
+  private inicioDeslizar: number | null = null;
   readonly cantidadDestacado = computed(() => {
     const d = this.destacado();
     return d ? (this.cart.items().find((i) => i.product.id === d.id)?.cantidad ?? 0) : 0;
@@ -69,14 +70,31 @@ export class StorePage implements OnInit {
     this.categoriaActiva.set(q.get('categoria'));
     this.page.set(Math.max(1, Number(q.get('pagina')) || 1));
     this.productService.categories().subscribe({ next: (c) => this.categories.set(c), error: () => {} });
-    this.productService.list(undefined, 1, 50).subscribe((res) => {
-      const conStock = res.items.filter((p) => p.stock > 0);
-      const d =
-        conStock.find((p) => p.estado === 'destacado') ??
-        [...conStock].sort((a, b) => b.calificacion - a.calificacion)[0];
-      this.destacado.set(d ?? null);
-    }, () => this.destacado.set(null));
+    this.productService.destacados().subscribe({
+      next: (res) => this.destacados.set(res.items.filter((p) => p.stock > 0)),
+      error: () => this.destacados.set([]),
+    });
     this.load();
+  }
+
+  irDestacado(i: number): void {
+    const n = this.destacados().length;
+    if (n) this.indiceDestacado.set((i + n) % n);
+  }
+
+  teclaDestacado(e: KeyboardEvent): void {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    this.irDestacado(this.indiceDestacado() + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+
+  empezarDeslizar(e: PointerEvent): void { this.inicioDeslizar = e.clientX; }
+
+  terminarDeslizar(e: PointerEvent): void {
+    if (this.inicioDeslizar === null) return;
+    const dx = e.clientX - this.inicioDeslizar;
+    this.inicioDeslizar = null;
+    if (Math.abs(dx) > 40) this.irDestacado(this.indiceDestacado() + (dx < 0 ? 1 : -1));
   }
 
   cambiarDestacado(delta: number): void {
@@ -84,10 +102,14 @@ export class StorePage implements OnInit {
     if (d) this.cart.updateQuantity(d.id, this.cantidadDestacado() + delta);
   }
 
+  /** La consulta en curso: una nueva la cancela (Front#119). */
+  private peticion?: Subscription;
+
   load(): void {
+    this.peticion?.unsubscribe();
     this.cargando.set(true);
     this.errorCarga.set('');
-    this.productService.list(this.categoriaActiva() ?? undefined, this.page(), 9).subscribe({
+    this.peticion = this.productService.list(this.categoriaActiva() ?? undefined, this.page(), 9).subscribe({
       next: (res) => {
         this.products.set(res.items);
         this.totalPages.set(paginasDisponibles(res));

@@ -3,7 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService, LegalService } from '../../../core/services';
-import { aceptaciones, DocumentoAceptable, VERSIONES } from '../../../pages/legal/textos';
+import { forkJoin } from 'rxjs';
+import { DocumentoAceptable } from '../../../pages/legal/textos';
 import { mensajeDe } from '../../../core/utils/errores';
 
 /** Documentos que, si cambian de version, se vuelven a pedir al entrar (Front#79). */
@@ -44,8 +45,9 @@ export const REACEPTAR: DocumentoAceptable[] = ['terminos_usuarios', 'tratamient
     }
   `,
   styles: `
-    .reaceptar { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgb(0 0 0 / 0.5); padding: 1rem; }
-    .reaceptar__caja { display: grid; gap: 0.75rem; max-width: 32rem; }
+    @use 'variables' as v;
+    .reaceptar { position: fixed; inset: 0; z-index: v.$z-modal; display: grid; place-items: center; background: rgb(0 0 0 / 0.5); padding: 1rem; }
+    .reaceptar__caja { display: grid; gap: 0.75rem; max-width: 32rem; padding: v.$space-5; }
   `,
 })
 export class ReaceptarLegalComponent {
@@ -54,6 +56,8 @@ export class ReaceptarLegalComponent {
   private router = inject(Router);
 
   readonly pendientes = signal<DocumentoAceptable[]>([]);
+  /** Versiones vigentes según el MID: se acepta exactamente esa (Front#128). */
+  private vigentes: Record<string, string> = {};
   readonly terminos = signal(false);
   readonly datos = signal(false);
   readonly enviando = signal(false);
@@ -61,8 +65,11 @@ export class ReaceptarLegalComponent {
 
   constructor() {
     if (!this.auth.isLoggedIn()) return;
-    this.legal.misAceptaciones().subscribe({
-      next: (v) => this.pendientes.set(REACEPTAR.filter((d) => v[d] !== VERSIONES[d])),
+    forkJoin([this.legal.versiones(), this.legal.misAceptaciones()]).subscribe({
+      next: ([vig, v]) => {
+        this.vigentes = Object.fromEntries(vig.map((x) => [x.documento, x.version]));
+        this.pendientes.set(REACEPTAR.filter((d) => this.vigentes[d] && v[d] !== this.vigentes[d]));
+      },
       error: () => undefined,
     });
   }
@@ -76,7 +83,7 @@ export class ReaceptarLegalComponent {
     if (!this.completas()) return;
     this.enviando.set(true);
     this.error.set('');
-    this.legal.aceptar(aceptaciones(...this.pendientes())).subscribe({
+    this.legal.aceptar(this.pendientes().map((documento) => ({ documento, version: this.vigentes[documento] }))).subscribe({
       next: () => { this.enviando.set(false); this.pendientes.set([]); },
       error: (e: HttpErrorResponse) => {
         this.enviando.set(false);

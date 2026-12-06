@@ -1,0 +1,105 @@
+<section class="admin-pedidos">
+  <header>
+    <h1>Pedidos</h1>
+    <p class="texto_gris">Busca, revisa y avanza los pedidos de la tienda. Al marcar uno como enviado se pide la guía y se avisa al comprador.</p>
+  </header>
+
+  <form class="tarjeta admin-pedidos__filtros" (ngSubmit)="buscar()">
+    <label>Buscar
+      <input class="campo" type="search" name="q" maxlength="80" [(ngModel)]="q" placeholder="PED-00012 o nombre del cliente" />
+    </label>
+    <label>Estado
+      <select class="campo" name="estado" [(ngModel)]="estado">
+        <option value="">Todos</option>
+        @for (e of opcionesEstado; track e[0]) { <option [value]="e[0]">{{ e[1] }}</option> }
+      </select>
+    </label>
+    <label>Desde <jobsy-campo-fecha tipo="date" name="desde" [(ngModel)]="desde" /></label>
+    <label>Hasta <jobsy-campo-fecha tipo="date" name="hasta" [(ngModel)]="hasta" /></label>
+    <div class="admin-pedidos__acciones">
+      <button type="submit" class="boton_principal" [disabled]="cargando()">Buscar</button>
+      <button type="button" class="boton_simple" (click)="limpiar()">Limpiar</button>
+    </div>
+  </form>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (aviso()) { <p class="texto_mini" role="status">{{ aviso() }}</p> }
+
+  <div class="tarjeta admin-pedidos__tabla">
+    <table>
+      <thead>
+        <tr><th scope="col">Pedido</th><th scope="col">Fecha</th><th scope="col">Cliente</th><th scope="col">Total</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr>
+      </thead>
+      <tbody>
+        @for (o of pedidos(); track o.id) {
+          <tr>
+            <td><button type="button" class="boton_simple" [attr.aria-expanded]="abierto() === o.id" (click)="abierto.set(abierto() === o.id ? null : o.id)">{{ o.numero }}</button></td>
+            <td>{{ o.fecha | fechaHora }}</td>
+            <td>{{ o.entrega?.nombre ?? '—' }}</td>
+            <td>{{ o.total | cop }}</td>
+            <td><span class="admin-pedidos__estado">{{ estados[o.estado] }}</span></td>
+            <td>
+              @if (siguiente(o); as s) {
+                <button type="button" class="boton_principal boton_chico" [disabled]="ocupado() === o.id" (click)="avanzar(o)">{{ s.texto }}</button>
+              }
+            </td>
+          </tr>
+          @if (abierto() === o.id) {
+            <tr class="admin-pedidos__detalle">
+              <td colspan="6">
+                <ul>
+                  @for (i of o.items; track i.productId) { <li>{{ i.cantidad }} × {{ i.nombre }} — {{ i.cantidad * i.precio | cop }}</li> }
+                </ul>
+                @if (o.entrega; as e) {
+                  <p><strong>Entrega:</strong> {{ e.nombre }} · {{ e.telefono }} · {{ e.direccion }}{{ e.barrio ? ', ' + e.barrio : '' }} · {{ e.ciudad }}</p>
+                }
+                <h3>Seguimiento</h3>
+                @if (o.seguimiento; as sg) {
+                  <p>{{ sg.transportadora }} · Guía {{ sg.numeroGuia }}
+                    @if (sg.urlRastreo) { · <a [href]="sg.urlRastreo" target="_blank" rel="noopener">rastreo</a> }
+                    @if (sg.enviadoEn) { · enviado el {{ sg.enviadoEn | date: 'd MMM y' }} }
+                    @if (sg.entregadoEn) { · entregado el {{ sg.entregadoEn | date: 'd MMM y' }} }
+                  </p>
+                } @else {
+                  <p class="texto_gris">Aún no ha salido.</p>
+                }
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr><td colspan="6" class="texto_gris">{{ cargando() ? 'Cargando…' : 'No hay pedidos con esos filtros.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="admin-pedidos__paginas" aria-label="Páginas">
+    <button type="button" class="boton_simple" [disabled]="pagina() <= 1 || cargando()" (click)="buscar(pagina() - 1)">Anterior</button>
+    <span>Página {{ pagina() }} · {{ total() }} pedidos</span>
+    <button type="button" class="boton_simple" [disabled]="!hayMas() || cargando()" (click)="buscar(pagina() + 1)">Siguiente</button>
+  </nav>
+
+  @if (enviando(); as o) {
+    <div class="admin-pedidos__modal" role="dialog" aria-modal="true" aria-labelledby="titulo-guia">
+      <form class="tarjeta" (ngSubmit)="confirmarEnvio()" novalidate>
+        <h2 id="titulo-guia">Enviar {{ o.numero }}</h2>
+        <label>Transportadora
+          <input class="campo" name="transportadora" maxlength="60" required [(ngModel)]="guia.transportadora" />
+          @if (erroresGuia()['transportadora']; as m) { <span class="error">{{ m }}</span> }
+        </label>
+        <label>Número de guía
+          <input class="campo" name="numeroGuia" maxlength="60" required [(ngModel)]="guia.numeroGuia" />
+          @if (erroresGuia()['numeroGuia']; as m) { <span class="error">{{ m }}</span> }
+        </label>
+        <label>Enlace de rastreo (opcional)
+          <input class="campo" name="urlRastreo" type="url" maxlength="300" [(ngModel)]="guia.urlRastreo" placeholder="https://" />
+          @if (erroresGuia()['urlRastreo']; as m) { <span class="error">{{ m }}</span> }
+        </label>
+        <div class="admin-pedidos__acciones">
+          <button type="submit" class="boton_principal" [disabled]="ocupado() === o.id">Marcar enviado</button>
+          <button type="button" class="boton_simple" (click)="enviando.set(null)">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  }
+</section>

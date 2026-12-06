@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { IconComponent } from '../icon/icon';
 
-export type ContextoDemo = 'tarjeta' | 'pse' | 'saldo' | 'recarga' | 'plan' | 'resultado';
+export type ContextoDemo = 'tarjeta' | 'pse' | 'saldo' | 'recarga' | 'resultado';
 
 /**
  * Aviso de modo demostracion en los flujos de pago (Front#75): antes de
@@ -35,6 +35,5 @@ const TEXTOS: Record<ContextoDemo, string> = {
   pse: 'No entrarás a tu banco: te llevamos a un banco de prueba donde eliges aprobar o rechazar. Mientras decides, el pago queda pendiente.',
   saldo: 'El saldo Jobsy de esta demo es ficticio: se descuenta al instante y se devuelve si el pedido se cancela o se reembolsa.',
   recarga: 'La recarga pasa por un PSE de prueba: no sale dinero de ninguna cuenta.',
-  plan: 'El cobro del plan es ficticio y siempre se aprueba. La renovación mensual también es de demostración.',
   resultado: 'Este pago fue de demostración. Si se reembolsa, el administrador lo marca así sin mover dinero.',
 };

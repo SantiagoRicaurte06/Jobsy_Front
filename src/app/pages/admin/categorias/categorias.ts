@@ -4,6 +4,7 @@ import { AdminStore } from '../../../core/services';
 import { Category } from '../../../core/models';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { AvisosService } from '../../../core/services/avisos.service';
 
 @Component({
   selector: 'jobsy-admin-categories',
@@ -19,7 +20,7 @@ export class AdminCategoriesPage {
 
   readonly nueva = signal('');
   readonly error = signal('');
-  readonly aviso = signal('');
+  private avisos = inject(AvisosService);
 
   /** Id de la categoria que se esta renombrando en linea. */
   readonly editandoId = signal<string | null>(null);
@@ -41,10 +42,9 @@ export class AdminCategoriesPage {
       return;
     }
 
-    this.store.addCategory(nombre);
+    this.store.addCategory(nombre, () => this.avisos.exito(`Categoría \"${nombre}\" creada.`));
     this.nueva.set('');
     this.error.set('');
-    this.avisar(`Categoría "${nombre}" creada.`);
   }
 
   // ============ Edicion en linea ============
@@ -67,9 +67,8 @@ export class AdminCategoriesPage {
       return;
     }
 
-    this.store.renameCategory(c.id, nombre);
+    this.store.renameCategory(c.id, nombre, () => this.avisos.exito(`Renombrada a "${nombre}". Los productos se actualizaron.`));
     this.editandoId.set(null);
-    this.avisar(`Renombrada a "${nombre}". Los productos se actualizaron.`);
   }
 
   // ============ Borrado ============
@@ -84,10 +83,9 @@ export class AdminCategoriesPage {
     const destino = this.otrasCategorias().find((o) => o.id === this.moverA());
     if (c.cantidadProductos > 0 && !destino) return;
 
-    this.store.deleteCategory(c.id, destino?.id);
-    this.avisar(destino
+    this.store.deleteCategory(c.id, destino?.id, () => this.avisos.exito(destino
       ? `Categoría "${c.nombre}" eliminada. Sus productos pasaron a "${destino.nombre}".`
-      : `Categoría "${c.nombre}" eliminada.`);
+      : `Categoría "${c.nombre}" eliminada.`));
     this.porBorrar.set(null);
   }
 
@@ -95,8 +93,4 @@ export class AdminCategoriesPage {
     return this.categories().some((c) => c.nombre.trim().toLowerCase() === nombre.toLowerCase());
   }
 
-  private avisar(texto: string): void {
-    this.aviso.set(texto);
-    setTimeout(() => this.aviso.set(''), 2800);
-  }
 }

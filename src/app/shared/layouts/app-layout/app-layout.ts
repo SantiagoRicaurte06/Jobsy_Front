@@ -7,6 +7,7 @@ import { HeaderComponent } from '../../components/header/header';
 import { FooterComponent } from '../../components/footer/footer';
 import { IconComponent } from '../../components/icon/icon';
 import { ReaceptarLegalComponent } from '../../components/reaceptar-legal/reaceptar-legal';
+import { VerificarCorreoComponent } from '../../components/verificar-correo/verificar-correo';
 
 interface ItemMenu {
   path: string;
@@ -23,7 +24,7 @@ interface ItemMenu {
 @Component({
   selector: 'jobsy-app-layout',
   standalone: true,
-  imports: [ReaceptarLegalComponent, IconComponent, RouterOutlet, RouterLink, RouterLinkActive, HeaderComponent, FooterComponent],
+  imports: [ReaceptarLegalComponent, VerificarCorreoComponent, IconComponent, RouterOutlet, RouterLink, RouterLinkActive, HeaderComponent, FooterComponent],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.scss',
 })

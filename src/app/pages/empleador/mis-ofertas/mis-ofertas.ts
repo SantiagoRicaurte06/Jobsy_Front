@@ -30,7 +30,9 @@ interface FormContrato {
   fechaInicio: string;
   horaInicio: string;
   duracionHoras: number;
+  /** Tarifa de la oferta: solo se muestra, el servidor contrata a la publicada (MID#82). */
   tarifa: number;
+  modalidad: OwnJob['modalidad'];
   direccion: string;
 }
 
@@ -39,15 +41,20 @@ interface FormContrato {
  * Desde aqui se pausan o cierran, se suben fotos de la casa y se responde a
  * cada candidata (revisar, rechazar o contratar).
  */
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
+import { EventosService } from '../../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-my-offers',
   standalone: true,
-  imports: [CampoFechaComponent, RouterLink, FormsModule, DatePipe, CopPipe, UnidadPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
+  imports: [FechaHoraPipe, CampoFechaComponent, RouterLink, FormsModule, DatePipe, CopPipe, UnidadPipe, EmptyStateComponent, LoadingSpinnerComponent, IconComponent, ConfirmacionComponent],
   templateUrl: './mis-ofertas.html',
   styleUrl: './mis-ofertas.scss',
 })
 export class MyOffersPage implements OnInit {
   private destroyRef = inject(DestroyRef);
+  private eventos = inject(EventosService);
   private jobs = inject(JobService);
   private applications = inject(ApplicationService);
   private hirings = inject(HiringService);
@@ -92,7 +99,7 @@ export class MyOffersPage implements OnInit {
       this.cargar();
       const id = this.abierta();
       if (id) this.jobs.received(id).subscribe((r) => this.recibidas.set(r));
-    });
+    }, undefined, this.eventos.vivo('postulaciones', 'contrataciones'));
   }
 
   cargar(): void {
@@ -242,6 +249,7 @@ export class MyOffersPage implements OnInit {
       horaInicio: '08:00',
       duracionHoras: 4,
       tarifa: o.precioHora,
+      modalidad: o.modalidad,
       direccion: o.direccion,
     });
   }
@@ -257,13 +265,13 @@ export class MyOffersPage implements OnInit {
       R.fechaServicio(c.fechaInicio),
       R.hora(c.horaInicio),
       R.rango('El número de horas', c.duracionHoras, R.LIMITES.horasMin, R.LIMITES.horasMax),
-      R.tarifa(c.tarifa),
       R.direccion(c.direccion),
     );
     this.errorContrato.set(invalido ?? '');
     if (invalido) return;
     this.ocupado.set(c.postulacionId);
-    this.hirings.fromApplication(c).subscribe({
+    const { tarifa: _t, modalidad: _m, ...datos } = c;
+    this.hirings.fromApplication(datos).subscribe({
       next: () => {
         this.contrato.set(null);
         this.ocupado.set(null);

@@ -31,7 +31,8 @@
           required
           [ngModel]="confirmacion()"
           (ngModelChange)="confirmacion.set($event)"
-          name="confirmacion" />
+          name="confirmacion" aria-describedby="coincide-confirmacion" />
+        <jobsy-coincide id="coincide-confirmacion" [password]="password()" [confirm]="confirmacion()" />
       </div>
 
       @if (error()) {

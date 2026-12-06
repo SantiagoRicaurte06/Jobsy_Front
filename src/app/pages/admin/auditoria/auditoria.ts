@@ -35,6 +35,15 @@ export class AdminAuditPage implements OnInit {
   usuario = '';
   accion = '';
   ip = '';
+  metodo = '';
+  resultado = '';
+  readonly metodos = ['GET', 'POST', 'PUT', 'DELETE'];
+  readonly resultados = [
+    { valor: '2xx', texto: 'Correctas (2xx)' },
+    { valor: '4xx', texto: 'Rechazadas (4xx)' },
+    { valor: '5xx', texto: 'Errores del servidor (5xx)' },
+  ];
+  readonly total = signal(0);
   desde = '';
   hasta = '';
 
@@ -56,6 +65,8 @@ export class AdminAuditPage implements OnInit {
       usuario: this.usuario.trim(),
       accion: this.accion,
       ip: this.ip.trim(),
+      metodo: this.metodo,
+      resultado: this.resultado,
       desde: this.desde ? `${this.desde}T00:00:00${ZONA}` : '',
       hasta: this.hasta ? `${this.hasta}T23:59:59${ZONA}` : '',
       page: pagina,
@@ -65,6 +76,7 @@ export class AdminAuditPage implements OnInit {
         this.eventos.set(r.items);
         this.pagina.set(r.page);
         this.hayMas.set(!!r.hasMore);
+        this.total.set(r.total);
         this.cargando.set(false);
       },
       error: (e: HttpErrorResponse) => {
@@ -75,14 +87,14 @@ export class AdminAuditPage implements OnInit {
   }
 
   limpiar(): void {
-    this.email = this.usuario = this.accion = this.ip = this.desde = this.hasta = '';
+    this.email = this.usuario = this.accion = this.ip = this.metodo = this.resultado = this.desde = this.hasta = '';
     this.buscar();
   }
 
   /** Descarga lo que se ve en pantalla, con todos los campos, para adjuntarlo como prueba. */
   exportarCsv(): void {
     const columnas: (keyof EventoAuditoria)[] = [
-      'id', 'fecha', 'usuarioId', 'accion', 'metodo', 'ruta', 'estado', 'ip', 'dispositivo', 'agenteUsuario', 'peticionId', 'detalle',
+      'id', 'fecha', 'usuarioId', 'usuarioNombre', 'usuarioCorreo', 'rol', 'accion', 'descripcion', 'metodo', 'ruta', 'estado', 'ip', 'dispositivo', 'agenteUsuario', 'peticionId', 'detalle',
     ];
     const celda = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const filas = this.eventos().map((e) => columnas.map((c) => celda(e[c])).join(','));

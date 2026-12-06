@@ -20,6 +20,21 @@ export interface EventoAuditoria {
   dispositivo: string;
   peticionId: string;
   detalle: string;
+  /** Presentación (MID#90). */
+  usuarioNombre?: string;
+  usuarioCorreo?: string;
+  rol?: string;
+  descripcion?: string;
+}
+
+/** Versión vigente de un documento legal; el MID es la fuente (Front#128). */
+export interface VersionLegal {
+  documento: string;
+  version: string;
+  /** AAAA-MM-DD; vacía mientras el responsable legal no apruebe la fecha (Front#115). */
+  vigenteDesde: string;
+  aceptable: boolean;
+  historial: { version: string; vigenteDesde: string; cambios: string }[];
 }
 
 export interface FiltroAuditoria {
@@ -27,6 +42,8 @@ export interface FiltroAuditoria {
   usuario?: string;
   accion?: string;
   ip?: string;
+  metodo?: string;
+  resultado?: string; // 2xx, 4xx, 5xx
   desde?: string; // RFC3339
   hasta?: string;
   page?: number;
@@ -45,6 +62,14 @@ export class LegalService {
   aceptar(aceptaciones: AceptacionLegal[]): Observable<void> {
     if (environment.useMocks) return mockResponse(undefined as void);
     return this.api.post<void>('/legal/aceptaciones', { aceptaciones });
+  }
+
+  /** Versión, vigencia e historial de cada documento (Front#128). */
+  versiones(): Observable<VersionLegal[]> {
+    if (environment.useMocks) {
+      return mockResponse(Object.entries(VERSIONES).map(([documento, version]) => ({ documento, version, vigenteDesde: '', aceptable: true, historial: [] })));
+    }
+    return this.api.get<VersionLegal[]>('/legal/versiones');
   }
 
   /** Ultima version aceptada de cada documento: {documento: version} (Front#79). */

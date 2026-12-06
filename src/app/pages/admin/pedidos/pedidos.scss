@@ -1,0 +1,35 @@
+@use 'variables' as v;
+
+.admin-pedidos { display: grid; gap: v.$space-4; }
+
+.admin-pedidos__filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: v.$space-3;
+  align-items: end;
+  label { display: grid; gap: .25rem; }
+}
+
+.admin-pedidos__acciones { display: flex; gap: v.$space-2; }
+
+.admin-pedidos__tabla {
+  overflow-x: auto;
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .5rem; text-align: left; border-bottom: 1px solid v.$color-border-strong; }
+}
+
+.admin-pedidos__detalle td { background: v.$color-primary-bg; }
+
+.admin-pedidos__paginas { display: flex; gap: v.$space-3; align-items: center; justify-content: center; }
+
+.admin-pedidos__modal {
+  position: fixed;
+  inset: 0;
+  z-index: v.$z-modal;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / .5);
+  form { display: grid; gap: v.$space-3; width: min(28rem, 100%); }
+  label { display: grid; gap: .25rem; }
+}

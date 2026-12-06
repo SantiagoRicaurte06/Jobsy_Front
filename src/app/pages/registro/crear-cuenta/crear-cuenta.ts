@@ -7,10 +7,12 @@ import { enfocarPrimerError } from '../../../core/utils/errores';
 import * as R from '../../../core/validation/reglas';
 import { EMPRESA } from '../../legal/textos';
 
+import { CoincideComponent, coinciden } from '../../../shared/components/coincide/coincide';
+
 @Component ({
   selector: 'jobsy-create-account',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [CoincideComponent, FormsModule, RouterLink],
   templateUrl: './crear-cuenta.html',
   styleUrl: './crear-cuenta.scss',
 })
@@ -25,6 +27,7 @@ export class CreateAccountPage {
   readonly email = signal(this.registration.draft().email);
   readonly password = signal('')
   readonly confirm = signal('')
+  readonly coincide = computed(() => coinciden(this.password(), this.confirm()))
   readonly requisitos = computed(() => R.requisitosPassword(this.password()));
   readonly aceptaTerminos = signal(false);
   readonly aceptaDatos = signal(false);

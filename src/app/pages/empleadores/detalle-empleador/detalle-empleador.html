@@ -1,0 +1,46 @@
+<section class="contenedor detalle_empleador">
+  @if (cargando()) {
+    <jobsy-loading-spinner label="Cargando perfil…" />
+  } @else if (error()) {
+    <p class="tarjeta" role="alert">{{ error() }}</p>
+  } @else if (empleador(); as e) {
+    <header class="tarjeta cabeza_empleador">
+      @if (e.fotoUrl) { <img [src]="e.fotoUrl" alt="" class="foto_empleador" /> }
+      @else { <span class="foto_empleador inicial_empleador" aria-hidden="true">{{ e.nombre.charAt(0) }}</span> }
+      <div>
+        <h1>{{ e.nombre }}</h1>
+        <p class="texto_gris">
+          @if (e.ciudad) { {{ e.ciudad }} · }
+          En Jobsy desde {{ e.miembroDesde | date: "MMMM 'de' y" }}
+        </p>
+        @if (e.totalResenas > 0) {
+          <jobsy-rating-stars [value]="e.calificacion" [reviews]="e.totalResenas" />
+        } @else {
+          <span class="pildora_info">Sin reseñas todavía</span>
+        }
+      </div>
+    </header>
+
+    <dl class="cifras_empleador">
+      <div class="tarjeta"><dt>Ofertas activas</dt><dd>{{ e.ofertasActivas }}</dd></div>
+      <div class="tarjeta"><dt>Servicios completados</dt><dd>{{ e.contratacionesCompletadas }}</dd></div>
+    </dl>
+
+    <section class="tarjeta" aria-labelledby="titulo-resenas-empleador">
+      <h2 id="titulo-resenas-empleador">Reseñas de quienes trabajaron con {{ e.nombre }} ({{ resenas().length }})</h2>
+      @if (!resenas().length) {
+        <p class="texto_gris">Sin reseñas todavía. Aparecen cuando alguien termina un servicio con este hogar.</p>
+      } @else {
+        <ul class="resenas_empleador">
+          @for (r of resenas(); track $index) {
+            <li>
+              <div class="encabezado_resena"><strong>{{ r.autor }}</strong> <jobsy-rating-stars [value]="r.estrellas" [showValue]="false" /></div>
+              <p>{{ r.texto }}</p>
+              <span class="texto_gris">{{ r.fecha | date: "d 'de' MMMM 'de' y" }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</section>

@@ -31,6 +31,8 @@ const STATUS_CLASS: Record<ApplicationStatus, string> = {
   rechazada: 'pildora_error',
 };
 
+import { EventosService } from '../../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-my-applications',
   standalone: true,
@@ -40,6 +42,7 @@ const STATUS_CLASS: Record<ApplicationStatus, string> = {
 })
 export class MyApplicationsPage implements OnInit {
   private destroyRef = inject(DestroyRef);
+  private eventos = inject(EventosService);
   private applicationService = inject(ApplicationService);
   private jobService = inject(JobService);
   private router = inject(Router);
@@ -81,7 +84,7 @@ export class MyApplicationsPage implements OnInit {
     if (this.filtros.some((f) => f.value === estado)) this.filtro.set(estado as ApplicationStatus);
     this.cargar();
     // Si el empleador acepta o rechaza, el estado cambia sin recargar.
-    refrescarMientrasVisible(this.destroyRef, () => this.cargar());
+    refrescarMientrasVisible(this.destroyRef, () => this.cargar(), undefined, this.eventos.vivo('postulaciones', 'ofertas'));
   }
 
   cargar(): void {

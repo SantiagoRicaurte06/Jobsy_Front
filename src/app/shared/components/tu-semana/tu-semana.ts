@@ -1,7 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { DIAS_SEMANA, DIA_INICIAL, DIA_NOMBRE, DiaSemana } from '../../../core/utils/horario';
-import { HORAS_DEFECTO, HORAS_MAX, HORAS_MIN, Semana } from '../../../core/utils/semana';
-import { IconComponent } from '../icon/icon';
+import { Semana } from '../../../core/utils/semana';
 
 export interface CambioSemana {
   oficio: string | null;
@@ -9,15 +8,14 @@ export interface CambioSemana {
 }
 
 /**
- * Barra "Tu semana" de las listas de personas y de ofertas: oficio, días y
- * (para contratar) horas por día. Es la misma semana que se arma en la
- * portada; la página la guarda en la URL y cada tarjeta la usa para decir
- * cuánto cuesta o cuánto paga.
+ * Barra "Tu semana" de la lista de personas: oficio y días (sin horas,
+ * MID#72). Es la misma semana que se arma en la portada; la página la guarda
+ * en la URL.
  */
 @Component({
   selector: 'jobsy-tu-semana',
   standalone: true,
-  imports: [IconComponent],
+  imports: [],
   templateUrl: './tu-semana.html',
   styleUrl: './tu-semana.scss',
 })
@@ -25,8 +23,6 @@ export class TuSemanaComponent {
   readonly oficios = input<string[]>([]);
   readonly oficio = input<string | null>(null);
   readonly semana = input<Semana | null>(null);
-  /** Pide horas por día (contratar); en ofertas las horas las fija cada oferta. */
-  readonly conHoras = input(true);
   readonly titulo = input('Tu semana');
 
   readonly cambio = output<CambioSemana>();
@@ -34,30 +30,22 @@ export class TuSemanaComponent {
   readonly dias7 = DIAS_SEMANA;
   readonly inicial = DIA_INICIAL;
   readonly nombreDia = DIA_NOMBRE;
-  readonly horasMin = HORAS_MIN;
-  readonly horasMax = HORAS_MAX;
 
   readonly dias = computed(() => this.semana()?.dias ?? []);
-  readonly horas = computed(() => this.semana()?.horas ?? HORAS_DEFECTO);
   readonly hayAlgo = computed(() => !!this.oficio() || this.dias().length > 0);
 
-  private emitir(oficio: string | null, dias: DiaSemana[], horas: number): void {
+  private emitir(oficio: string | null, dias: DiaSemana[]): void {
     const orden = DIAS_SEMANA.filter((d) => dias.includes(d));
-    this.cambio.emit({ oficio, semana: orden.length ? { dias: orden, horas } : null });
+    this.cambio.emit({ oficio, semana: orden.length ? { dias: orden } : null });
   }
 
   alternarOficio(o: string): void {
-    this.emitir(this.oficio() === o ? null : o, this.dias(), this.horas());
+    this.emitir(this.oficio() === o ? null : o, this.dias());
   }
 
   alternarDia(d: DiaSemana): void {
     const ds = this.dias();
-    this.emitir(this.oficio(), ds.includes(d) ? ds.filter((x) => x !== d) : [...ds, d], this.horas());
-  }
-
-  cambiarHoras(delta: number): void {
-    const h = Math.min(HORAS_MAX, Math.max(HORAS_MIN, this.horas() + delta));
-    this.emitir(this.oficio(), this.dias(), h);
+    this.emitir(this.oficio(), ds.includes(d) ? ds.filter((x) => x !== d) : [...ds, d]);
   }
 
   limpiar(): void {

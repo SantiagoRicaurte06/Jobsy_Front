@@ -20,6 +20,7 @@
       <p class="lugar_tarjeta_empleo">
         <jobsy-icon name="map-pin" /> <span>{{ job().direccion }}, {{ job().ciudad }}</span>
       </p>
+      @if (job().empleador; as e) { <jobsy-empleador-chip [empleador]="e" /> }
     </div>
 
     <!-- El borde troquelado: la oferta es un comprobante de lo acordado. -->

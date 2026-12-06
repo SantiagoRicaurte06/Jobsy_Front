@@ -11,7 +11,7 @@ describe('AvisoDemoComponent', () => {
   }
 
   it('siempre avisa que no hay dinero real', () => {
-    for (const c of ['tarjeta', 'pse', 'saldo', 'recarga', 'plan', 'resultado'] as ContextoDemo[]) {
+    for (const c of ['tarjeta', 'pse', 'saldo', 'recarga', 'resultado'] as ContextoDemo[]) {
       expect(texto(c)).toContain('no se cobra dinero real');
     }
   });

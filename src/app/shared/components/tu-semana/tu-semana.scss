@@ -61,36 +61,6 @@
   100% { transform: scale(1); }
 }
 
-.horas_barra {
-  display: inline-flex;
-  align-items: center;
-  border: 1.5px solid rgba(247, 245, 240, 0.28);
-  border-radius: v.$radius-pill;
-
-  button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: v.$color-bg;
-    cursor: pointer;
-
-    &:hover:not(:disabled) { background: rgba(247, 245, 240, 0.12); }
-    &:disabled { opacity: 0.35; cursor: not-allowed; }
-  }
-
-  output {
-    min-width: 8ch;
-    text-align: center;
-    font-size: v.$font-size-sm;
-    font-weight: v.$font-weight-bold;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
 .limpiar_barra {
   min-height: 44px;
   margin-left: auto;

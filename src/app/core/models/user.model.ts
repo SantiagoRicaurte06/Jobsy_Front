@@ -12,6 +12,8 @@ export interface User {
   rol: UserRole;
   fotoUrl?: string;
   verificado: boolean;
+  /** Confirmó el código enviado a su correo (MID#78). */
+  correoVerificado?: boolean;
   ciudad?: string;
   departamento?: string;
   fechaRegistro: string;

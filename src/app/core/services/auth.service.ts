@@ -180,6 +180,18 @@ export class AuthService {
     return this.api.post<void>(`${environment.endpoints.usuarios}/recuperar`, { email });
   }
 
+  /** Envía (o reenvía) el código para verificar el correo (MID#78). */
+  enviarCodigoCorreo(): Observable<void> {
+    if (environment.useMocks) return mockResponse(undefined as void);
+    return this.api.post<void>(`${environment.endpoints.usuarios}/verificacion/enviar`, {});
+  }
+
+  /** Canjea el código de verificación del correo. */
+  confirmarCorreo(codigo: string): Observable<void> {
+    if (environment.useMocks) return mockResponse(undefined as void);
+    return this.api.post<void>(`${environment.endpoints.usuarios}/verificacion/confirmar`, { codigo });
+  }
+
   /** Fija la contrasena nueva con el token del enlace de recuperacion. */
   resetPassword(token: string, password: string): Observable<void> {
     if (environment.useMocks) return mockResponse(undefined as void);

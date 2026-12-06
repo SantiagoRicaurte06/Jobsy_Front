@@ -95,3 +95,7 @@
 .seccion_inicio_privado { margin-bottom: v.$space-7; }
 
 .rejilla_inicio_privado { @include m.grid-cards(280px, v.$space-5); }
+
+// MID#79: por qué se recomienda cada oferta
+.motivo_inicio_privado { margin: .5rem 0 0; font-size: .875rem; }
+.vacio_inicio_privado { margin: 0; }

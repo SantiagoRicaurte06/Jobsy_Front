@@ -132,7 +132,9 @@
       <div class="grupo_campo">
         <label class="etiqueta" for="passConfirm">Confirmar</label>
         <input id="passConfirm" maxlength="72" type="password" class="campo" autocomplete="new-password"
-          [ngModel]="passwordConfirm()" (ngModelChange)="passwordConfirm.set($event)" name="passConfirm" />
+          [ngModel]="passwordConfirm()" (ngModelChange)="passwordConfirm.set($event)" name="passConfirm"
+          aria-describedby="coincide-passConfirm" />
+        <jobsy-coincide id="coincide-passConfirm" [password]="passwordNueva()" [confirm]="passwordConfirm()" />
       </div>
     </div>
 
@@ -174,7 +176,6 @@
           <ul class="configuracion__hint">
             @if (r.ofertasAbiertas) { <li>Se cerrarán tus {{ r.ofertasAbiertas }} oferta(s) publicada(s).</li> }
             @if (r.postulacionesAbiertas) { <li>Se retirarán tus {{ r.postulacionesAbiertas }} postulación(es) en curso.</li> }
-            @if (r.suscripcionActiva) { <li>Se cancelará la renovación de tu plan.</li> }
             @if (r.saldo > 0) { <li>Te devolveremos tu saldo de {{ r.saldo | cop }}: abriremos un caso con soporte.</li> }
             <li>Se vaciará tu carrito y se cerrarán tus sesiones en todos los equipos.</li>
           </ul>

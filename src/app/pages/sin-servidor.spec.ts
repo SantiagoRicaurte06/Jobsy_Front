@@ -3,7 +3,6 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { JobDetailPage } from './empleos/detalle-empleo/detalle-empleo';
 import { StorePage } from './tienda/tienda/tienda';
-import { AccountPlanPage } from './cuenta/plan/plan';
 import { AdminDashboardPage } from './admin/tablero/tablero';
 import { MyApplicationsPage } from './postulaciones/mis-postulaciones/mis-postulaciones';
 import { configurar, sesionComo } from '../../testing/utilidades';
@@ -16,7 +15,6 @@ describe('pantallas sin servidor', () => {
   const casos: [string, Type<unknown>][] = [
     ['detalle de oferta', JobDetailPage],
     ['tienda', StorePage],
-    ['plan', AccountPlanPage],
     ['tablero admin', AdminDashboardPage],
     ['mis postulaciones', MyApplicationsPage],
   ];

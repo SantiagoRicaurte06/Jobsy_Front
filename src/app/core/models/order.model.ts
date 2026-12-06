@@ -22,6 +22,27 @@ export type OrderStatus =
   /** Retracto pedido por el comprador; lo resuelve la tienda (MID#55). */
   | 'devolucion_solicitada';
 
+/** Etiqueta legible de cada estado, igual en todas las vistas (MID#84). */
+export const ESTADO_PEDIDO: Record<OrderStatus, string> = {
+  pendiente: 'Pago pendiente',
+  pagado: 'Pagado',
+  procesando: 'Preparando',
+  enviado: 'Enviado',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+  reembolsado: 'Reembolsado',
+  devolucion_solicitada: 'Devolución solicitada',
+};
+
+/** Con quién va el pedido y cuándo salió y llegó (MID#84). */
+export interface Seguimiento {
+  transportadora: string;
+  numeroGuia: string;
+  urlRastreo?: string;
+  enviadoEn?: string;
+  entregadoEn?: string;
+}
+
 export interface OrderItem {
   productId: string;
   nombre: string;
@@ -49,6 +70,8 @@ export interface Order {
   urlRedireccion?: string;
   /** A quien y a donde se lleva; los pedidos antiguos no lo tienen. */
   entrega?: DeliveryInfo;
+  /** Existe desde que el pedido sale. */
+  seguimiento?: Seguimiento;
 }
 
 /** Datos para entregar un pedido de la tienda. */

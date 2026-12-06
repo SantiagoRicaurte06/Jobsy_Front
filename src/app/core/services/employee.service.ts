@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from '../../../environments/environment';
-import { Employee, EmployeeReview, Paginated } from '../models';
+import { Employee, EmployeeReview, Paginated, EmpleadorPublico } from '../models';
 import { ScheduleSlot } from './hiring.service';
 import { MOCK_EMPLOYEES, mockResponse, paginate } from '../../mocks';
 
@@ -18,8 +18,8 @@ export class EmployeeService {
     return this.api.get<string[]>(`${environment.endpoints.usuarios}/especialidades`);
   }
 
-  /** filtros se aplican en el MID antes de paginar: oficio, dias (lun,mar) y horas por dia. */
-  list(busqueda = '', page = 1, pageSize = 6, filtros: { oficio?: string | null; dias?: string | null; horas?: number | null } = {}): Observable<Paginated<Employee>> {
+  /** filtros se aplican en el MID antes de paginar: oficio y dias (lun,mar). */
+  list(busqueda = '', page = 1, pageSize = 6, filtros: { oficio?: string | null; dias?: string | null } = {}): Observable<Paginated<Employee>> {
     if (environment.useMocks) {
       const q = busqueda.toLowerCase();
       const items = q
@@ -28,7 +28,7 @@ export class EmployeeService {
       return mockResponse(paginate(items, page, pageSize));
     }
     return this.api.get<Paginated<Employee>>(`${this.path}/empleados`, {
-      busqueda, page, pageSize, oficio: filtros.oficio ?? null, dias: filtros.dias ?? null, horas: filtros.horas ?? null,
+      busqueda, page, pageSize, oficio: filtros.oficio ?? null, dias: filtros.dias ?? null,
     } as never);
   }
 
@@ -52,6 +52,15 @@ export class EmployeeService {
    * Antes vivian en localStorage: solo las veia quien las escribia, y el
    * perfil mostraba ademas tres de ejemplo fijas.
    */
+  /** Perfil público del empleador y sus reseñas como empleador (MID#83). */
+  empleador(id: string): Observable<EmpleadorPublico> {
+    return this.api.get<EmpleadorPublico>(`${this.path}/empleadores/${id}`);
+  }
+
+  resenasEmpleador(id: string): Observable<EmployeeReview[]> {
+    return this.api.get<EmployeeReview[]>(`${this.path}/empleadores/${id}/resenas`);
+  }
+
   reviews(employeeId: string): Observable<EmployeeReview[]> {
     if (environment.useMocks) return mockResponse<EmployeeReview[]>([]);
     return this.api.get<EmployeeReview[]>(`${this.path}/empleados/${employeeId}/resenas`);

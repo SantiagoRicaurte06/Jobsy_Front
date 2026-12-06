@@ -1,0 +1,28 @@
+@let lista = imagenes();
+@if (!lista.length) {
+  <div class="carrusel__vacio" role="img" [attr.aria-label]="alt() + ': sin imágenes'"></div>
+} @else {
+  <div class="carrusel" role="region" aria-roledescription="carrusel" [attr.aria-label]="'Imágenes de ' + alt()"
+    tabindex="0" (keydown)="tecla($event)">
+    <div class="carrusel__marco" (pointerdown)="empezar($event)" (pointerup)="soltar($event)">
+      <img [src]="lista[indice()]" [alt]="lista.length > 1 ? alt() + ', imagen ' + (indice() + 1) + ' de ' + lista.length : alt()" draggable="false" />
+      @if (lista.length > 1) {
+        <button type="button" class="carrusel__flecha carrusel__flecha--ant" aria-label="Imagen anterior" (click)="ir(indice() - 1)">‹</button>
+        <button type="button" class="carrusel__flecha carrusel__flecha--sig" aria-label="Imagen siguiente" (click)="ir(indice() + 1)">›</button>
+      }
+    </div>
+    @if (lista.length > 1) {
+      <p class="oculto" aria-live="polite">Imagen {{ indice() + 1 }} de {{ lista.length }}</p>
+      <ul class="carrusel__miniaturas">
+        @for (img of lista; track img; let i = $index) {
+          <li>
+            <button type="button" [class.activa]="i === indice()" [attr.aria-current]="i === indice()" (click)="ir(i)"
+              [attr.aria-label]="'Ver imagen ' + (i + 1)">
+              <img [src]="img" alt="" loading="lazy" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

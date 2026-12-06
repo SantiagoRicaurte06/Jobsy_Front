@@ -36,10 +36,12 @@ const POR_DEFECTO: UserSettings = {
  * verde, el formulario de contrasena validaba sin cambiar nada y el boton de
  * eliminar la cuenta no hacia nada.
  */
+import { CoincideComponent } from '../../../shared/components/coincide/coincide';
+
 @Component({
   selector: 'jobsy-settings',
   standalone: true,
-  imports: [DobleFactorComponent, IconComponent, FormsModule, CopPipe],
+  imports: [CoincideComponent, DobleFactorComponent, IconComponent, FormsModule, CopPipe],
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.scss',
 })

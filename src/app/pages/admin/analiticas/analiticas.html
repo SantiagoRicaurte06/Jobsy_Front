@@ -33,6 +33,12 @@
           @if (m.variacion != null) { <jobsy-icon [name]="m.variacion >= 0 ? 'chevron-up' : 'chevron-down'" /> }
           {{ variacion(m) }}
         </span>
+        @if (m.descripcion) {
+          <details class="como_metrica_analiticas">
+            <summary>¿Cómo se calcula?</summary>
+            <p>{{ m.descripcion }}</p>
+          </details>
+        }
       </div>
     }
   </div>

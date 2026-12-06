@@ -1,5 +1,4 @@
 import { Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService, CartService, Notification, NotificationService } from '../../../core/services';
 import { LogoComponent } from '../logo/logo';
@@ -7,10 +6,14 @@ import { IconComponent } from '../icon/icon';
 import { comoRefresco } from '../../../core/utils/refresco';
 
 /** Cabecera del sitio publico. Cambia segun haya sesion iniciada o no. */
+import { FechaHoraPipe } from '../../pipes/hora.pipe';
+
+import { EventosService } from '../../../core/services/eventos.service';
+
 @Component({
   selector: 'jobsy-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, LogoComponent, IconComponent, DatePipe],
+  imports: [FechaHoraPipe, RouterLink, RouterLinkActive, LogoComponent, IconComponent],
   templateUrl: './header.html',
   host: {
     '(document:keydown.escape)': 'closeMenus()',
@@ -39,6 +42,7 @@ export class HeaderComponent {
   readonly menuOpen = signal(false);
   readonly userMenuOpen = signal(false);
   readonly avisosOpen = signal(false);
+  private eventos = inject(EventosService);
 
   constructor() {
     // Con sesion se carga la bandeja y se refresca cada minuto: asi al
@@ -49,8 +53,15 @@ export class HeaderComponent {
         return;
       }
       this.avisos.refresh();
-      const intervalo = setInterval(() => comoRefresco(() => this.avisos.refresh()), 60_000);
-      onCleanup(() => clearInterval(intervalo));
+      // En vivo por SSE (MID#85); el sondeo queda solo para cuando no hay conexión.
+      const vivo = this.eventos.de('notificaciones').subscribe(() => comoRefresco(() => this.avisos.refresh()));
+      const intervalo = setInterval(() => {
+        if (!this.eventos.conectado()) comoRefresco(() => this.avisos.refresh());
+      }, 60_000);
+      onCleanup(() => {
+        clearInterval(intervalo);
+        vivo.unsubscribe();
+      });
     });
   }
 

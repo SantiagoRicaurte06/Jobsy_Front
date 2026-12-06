@@ -1,9 +1,10 @@
 <div class="marco_privado">
-  <button type="button" class="saltar_contenido" (click)="principal.focus()">Saltar al contenido</button>
-  <jobsy-header />
-  <jobsy-reaceptar-legal />
+  <button type="button" class="saltar_contenido" [attr.inert]="reaceptar.pendientes().length ? '' : null" (click)="principal.focus()">Saltar al contenido</button>
+  <!-- Con el diálogo de re-aceptación abierto, el resto no se puede tocar (Front#126). -->
+  <jobsy-header [attr.inert]="reaceptar.pendientes().length ? '' : null" />
+  <jobsy-reaceptar-legal #reaceptar />
 
-  <div class="cuerpo_marco_privado">
+  <div class="cuerpo_marco_privado" [attr.inert]="reaceptar.pendientes().length ? '' : null">
     <div class="interior_marco_privado">
       <aside class="lateral_marco_privado">
         <nav class="menu_marco_privado" aria-label="Mi cuenta">
@@ -24,6 +25,7 @@
             <button type="button" (click)="cerrarAviso()" aria-label="Cerrar aviso"><jobsy-icon name="x" /></button>
           </p>
         }
+        <jobsy-verificar-correo />
         @if (perfilIncompleto()) {
           <p class="aviso_permiso_marco_privado" role="status">
             <jobsy-icon name="info" />
@@ -36,5 +38,5 @@
     </div>
   </div>
 
-  <jobsy-footer />
+  <jobsy-footer [attr.inert]="reaceptar.pendientes().length ? '' : null" />
 </div>

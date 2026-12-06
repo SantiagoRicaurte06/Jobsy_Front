@@ -10,13 +10,7 @@
     <a [routerLink]="volver().destino" class="volver_detalle_producto"><jobsy-icon name="arrow-left" /> {{ volver().texto }}</a>
 
     <div class="rejilla_detalle_producto">
-      <div class="imagen_detalle_producto">
-        @if (p.imagenUrl) {
-          <img [src]="p.imagenUrl" [alt]="p.nombre" />
-        } @else {
-          <span aria-hidden="true"><jobsy-icon name="package" /></span>
-        }
-      </div>
+      <jobsy-carrusel-imagenes class="imagen_detalle_producto" [imagenes]="p.imagenes ?? (p.imagenUrl ? [p.imagenUrl] : [])" [alt]="p.nombre" />
 
       <div class="info_detalle_producto">
         <div class="cabecera_detalle_producto">
@@ -24,8 +18,8 @@
           <h1>{{ p.nombre }}</h1>
         </div>
 
-        @if (p.calificacion > 0) {
-          <jobsy-rating-stars [value]="p.calificacion" />
+        @if (p.totalResenas > 0) {
+          <jobsy-rating-stars [value]="p.calificacion" [reviews]="p.totalResenas" />
         }
 
         <p class="precio_detalle_producto cifra">{{ p.precio | cop }}</p>
@@ -95,11 +89,15 @@
       <!-- Resumen estadístico de calificaciones -->
       <div class="detalle-producto__reviews-summary tarjeta">
         <div class="detalle-producto__summary-score">
-          <div class="detalle-producto__big-score">{{ promedioCalificacion() }}</div>
-          <jobsy-rating-stars [value]="promedioCalificacion()" [showValue]="false" />
-          <p class="detalle-producto__total-label">
-            Basado en {{ totalResenas() }} {{ totalResenas() === 1 ? 'reseña' : 'reseñas' }}
-          </p>
+          @if (totalResenas() > 0) {
+            <div class="detalle-producto__big-score">{{ promedioCalificacion() }}</div>
+            <jobsy-rating-stars [value]="promedioCalificacion()" [showValue]="false" />
+            <p class="detalle-producto__total-label">
+              Basado en {{ totalResenas() }} {{ totalResenas() === 1 ? 'reseña' : 'reseñas' }}
+            </p>
+          } @else {
+            <p class="detalle-producto__total-label">Sin reseñas todavía</p>
+          }
         </div>
 
         <div class="detalle-producto__summary-bars">

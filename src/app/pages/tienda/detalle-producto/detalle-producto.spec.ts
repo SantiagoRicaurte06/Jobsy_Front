@@ -37,4 +37,13 @@ describe('ProductDetailPage', () => {
     expect(component.mostrarFormulario()).toBe(false);
     expect(component.noPuedeResenar()).toContain('compraste');
   });
+
+  // MID#74: sin reseñas no hay promedio inventado (antes caía en la columna o en 5).
+  it('sin reseñas no muestra promedio', () => {
+    expect(component.totalResenas()).toBe(0);
+    expect(component.promedioCalificacion()).toBe(0);
+    fixture.detectChanges();
+    const resumen = (fixture.nativeElement as HTMLElement).querySelector('.detalle-producto__reviews-summary');
+    if (resumen) expect(resumen.textContent).toContain('Sin reseñas todavía');
+  });
 });

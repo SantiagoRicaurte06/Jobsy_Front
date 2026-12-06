@@ -58,6 +58,50 @@
   }
 }
 
+// ---- Carrusel de destacados (Front#120) ----
+.carrusel_destacados {
+  touch-action: pan-y;
+  &:focus-visible { outline: 3px solid v.$color-primary; outline-offset: 4px; border-radius: v.$radius-xl; }
+}
+
+.controles_destacados {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: v.$space-3;
+  margin-top: v.$space-3;
+}
+
+.flecha_destacados {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid v.$color-border-strong;
+  border-radius: 50%;
+  background: v.$color-white;
+  cursor: pointer;
+}
+
+.puntos_destacados {
+  display: flex;
+  gap: v.$space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    width: .6rem;
+    height: .6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: v.$color-border-strong;
+    cursor: pointer;
+    &.is-activo { background: v.$color-primary; }
+  }
+}
+
 // ---- Producto destacado ----
 .destacado_tienda {
   display: grid;
@@ -244,7 +288,7 @@
   position: fixed;
   right: v.$space-5;
   bottom: v.$space-5;
-  z-index: 200;
+  z-index: v.$z-flotante;
   display: inline-flex;
   align-items: center;
   gap: v.$space-3;

@@ -1,5 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, inject, signal, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecisionDocumento, DocumentoRevision, DocumentosService } from '../../../core/services';
@@ -14,15 +13,21 @@ const NOMBRES: Record<string, string> = {
  * Cola de documentos de verificacion (Front#78, MID#37). Solo se deciden los
  * pendientes; rechazar exige motivo, que el titular ve en su perfil.
  */
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
+import { EventosService } from '../../../core/services/eventos.service';
+import { refrescarMientrasVisible } from '../../../core/utils/refresco';
 @Component({
   selector: 'jobsy-admin-documentos',
   standalone: true,
-  imports: [FormsModule, DatePipe],
+  imports: [FechaHoraPipe, FormsModule],
   templateUrl: './documentos.html',
   styleUrl: './documentos.scss',
 })
 export class AdminDocumentosPage {
   private docs = inject(DocumentosService);
+  private eventos = inject(EventosService);
+  private destroyRef = inject(DestroyRef);
 
   readonly estado = signal<'pendiente' | DecisionDocumento>('pendiente');
   readonly items = signal<DocumentoRevision[]>([]);
@@ -34,6 +39,7 @@ export class AdminDocumentosPage {
   readonly enviando = signal(false);
 
   constructor() {
+    refrescarMientrasVisible(this.destroyRef, () => this.cargar(), 60_000, this.eventos.vivo('documentos'));
     this.cargar();
   }
 

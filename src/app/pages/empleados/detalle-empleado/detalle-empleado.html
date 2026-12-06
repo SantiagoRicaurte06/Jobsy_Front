@@ -29,8 +29,10 @@
             </p>
             <div class="sellos_detalle_empleado">
               @if (e.verificado) { <span class="pildora_exito"><jobsy-icon name="badge-check" /> Documentos verificados</span> }
-              @if (e.totalServicios > 0) {
-                <jobsy-rating-stars [value]="e.calificacion" />
+              @if (e.totalResenas > 0) {
+                <jobsy-rating-stars [value]="e.calificacion" [reviews]="e.totalResenas" />
+              } @else if (e.totalServicios > 0) {
+                <span class="pildora_info">Sin reseñas todavía</span>
               } @else {
                 <span class="pildora_info">Nuevo en Jobsy</span>
               }
@@ -119,7 +121,7 @@
             <jobsy-franja-semana [dias]="diasDisponibles()" tamano="grande" />
             <ul>
               @for (franja of disponibilidad(); track $index) {
-                <li><strong>{{ franja.dia }}</strong> {{ franja.horaInicio }} – {{ franja.horaFin }}</li>
+                <li><strong>{{ franja.dia }}</strong> {{ franja.horaInicio | hora }} – {{ franja.horaFin | hora }}</li>
               }
             </ul>
           } @else {

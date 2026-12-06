@@ -52,7 +52,7 @@
 
     <div class="paso-personal__actions">
       <button type="button" class="boton_simple" (click)="back()">Atrás</button>
-      <button type="submit" class="boton_principal">Siguiente</button>
+      <button type="submit" class="boton_principal" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Siguiente' }}</button>
     </div>
   </form>
 </div>

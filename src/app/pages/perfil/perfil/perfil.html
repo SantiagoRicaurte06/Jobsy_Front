@@ -29,7 +29,11 @@
         </div>
 
         @if (empleado(); as e) {
-          <jobsy-rating-stars [value]="e.calificacion" [reviews]="e.totalServicios" />
+          @if (e.totalResenas > 0) {
+            <jobsy-rating-stars [value]="e.calificacion" [reviews]="e.totalResenas" />
+          } @else {
+            <p class="texto_mini texto_gris">Sin reseñas todavía</p>
+          }
         }
 
         @if (user()?.ciudad) {
@@ -78,14 +82,15 @@
               <span>Servicios</span>
             </div>
             <div>
-              <strong>{{ e.calificacion.toFixed(1) }}</strong>
+              <strong>{{ e.totalResenas > 0 ? e.calificacion.toFixed(1) : '—' }}</strong>
               <span>Calificación</span>
             </div>
           </div>
         </section>
       }
 
-      <!-- Documentos de verificacion -->
+      <!-- Documentos de verificacion: solo empleados (MID#80) -->
+      @if (user()?.rol === 'empleado') {
       <section class="perfil__block tarjeta">
         <h3>Documentos de verificación</h3>
         @if (errorDocumentos()) { <p class="error" role="alert">{{ errorDocumentos() }}</p> }
@@ -106,7 +111,20 @@
           }
         </ul>
 
+        @if (requisitos(); as r) {
+          @if (!r.listo) {
+            <div class="perfil__faltan" role="status">
+              <p>Para subir documentos completa tu perfil. Te falta:</p>
+              <ul>
+                @for (f of r.faltan; track f.campo) {
+                  <li><a [routerLink]="f.ruta">{{ f.texto }}</a></li>
+                }
+              </ul>
+            </div>
+          }
+        }
         <form class="perfil__upload" (ngSubmit)="subirDocumento()">
+          <fieldset class="perfil__upload-campos" [disabled]="!requisitos()?.listo">
           <label class="etiqueta" for="tipoDocumento">Tipo de documento</label>
           <select id="tipoDocumento" class="campo" name="tipoDocumento"
             [ngModel]="tipoElegido()" (ngModelChange)="tipoElegido.set($event)">
@@ -116,18 +134,27 @@
           </select>
 
           <label class="etiqueta" for="archivoDocumento">Archivo (PDF, JPG o PNG, máx. 10 MB)</label>
-          <input id="archivoDocumento" class="campo" type="file" accept="application/pdf,image/jpeg,image/png" (change)="elegirArchivo($event)" />
+          <input #campoArchivo id="archivoDocumento" class="campo" type="file" accept="application/pdf,image/jpeg,image/png" (change)="elegirArchivo($event)" />
+          @if (reemplazaAprobado()) {
+            <p class="ayuda">Ya tienes este documento aprobado. Si subes otro, tu perfil sigue verificado mientras revisamos el nuevo.</p>
+          }
 
           <jobsy-casilla-legal documento="autorizacion_perfil" [(marcada)]="autorizaPerfil" />
 
+          @if (progreso() !== null) {
+            <progress class="perfil__progreso" max="100" [value]="progreso()" aria-label="Progreso de la subida">{{ progreso() }} %</progress>
+          }
           @if (errorDocumento()) {
             <p class="error" role="alert">{{ errorDocumento() }}</p>
           }
+          <p class="perfil__exito" role="status">{{ exitoDocumento() }}</p>
           <button type="submit" class="boton_principal boton_chico" [disabled]="subiendo()">
-            {{ subiendo() ? 'Subiendo...' : 'Subir documento' }}
+            {{ subiendo() ? 'Subiendo... ' + (progreso() ?? 0) + ' %' : errorDocumento() && hayArchivo() ? 'Reintentar' : 'Subir documento' }}
           </button>
+          </fieldset>
         </form>
       </section>
+      }
     </div>
 
   }

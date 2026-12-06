@@ -1,11 +1,11 @@
 import { descargarCsv } from '../../../core/utils/csv';
 import { nivelStock } from '../../../core/utils/stock';
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService, AdminStats, AdminStore, ReportService } from '../../../core/services';
-import { Order } from '../../../core/models';
+import { Order, ESTADO_PEDIDO } from '../../../core/models';
 import { CopPipe } from '../../../shared/pipes';
 import { BarChartComponent, BarDatum } from '../../../shared/components/bar-chart/bar-chart';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner';
@@ -13,20 +13,27 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { ConfirmacionComponent } from '../../../shared/components/confirmacion/confirmacion';
 import { mensajeDe } from '../../../core/utils/errores';
 
+import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
+
+import { EventosService } from '../../../core/services/eventos.service';
+import { refrescarMientrasVisible } from '../../../core/utils/refresco';
 @Component({
   selector: 'jobsy-admin-dashboard',
   standalone: true,
-  imports: [IconComponent, RouterLink, CopPipe, BarChartComponent, LoadingSpinnerComponent, DatePipe, ConfirmacionComponent],
+  imports: [FechaHoraPipe, IconComponent, RouterLink, CopPipe, BarChartComponent, LoadingSpinnerComponent, DatePipe, ConfirmacionComponent],
   templateUrl: './tablero.html',
   styleUrl: './tablero.scss',
 })
 export class AdminDashboardPage implements OnInit {
   private adminService = inject(AdminService);
+  private eventos = inject(EventosService);
+  private destroyRef = inject(DestroyRef);
   private store = inject(AdminStore);
   private reportService = inject(ReportService);
 
   readonly stats = signal<AdminStats | undefined>(undefined);
   readonly recentOrders = signal<Order[]>([]);
+  readonly estados = ESTADO_PEDIDO;
   readonly cargando = signal(true);
   readonly recargando = signal(false);
   /** Antes un fallo dejaba el tablero en ceros sin decirlo (Front#88). */
@@ -78,6 +85,7 @@ export class AdminDashboardPage implements OnInit {
   readonly reembolsando = signal<string | null>(null);
 
   ngOnInit(): void {
+    refrescarMientrasVisible(this.destroyRef, () => this.cargar(), 60_000, this.eventos.vivo('pedidos', 'productos', 'reportes'));
     this.cargar();
   }
 
@@ -199,9 +207,11 @@ export class AdminDashboardPage implements OnInit {
     const filas: unknown[][] = [['Tablero Jobsy', new Date().toLocaleString('es-CO')], []];
     if (s) {
       filas.push(['Resumen', 'Valor']);
-      filas.push(['Ventas del mes', s.ventasMes], ['Pedidos del mes', s.pedidosMes], ['Clientes registrados', s.clientesRegistrados],
+      filas.push(['Ventas del mes', s.ventasMes], ['Pedidos del mes', s.pedidosMes], ['Usuarios activos', s.usuariosActivos],
+        ['Empleados activos', s.empleados], ['Empleadores activos', s.empleadores],
         ['Ingresos hoy', s.ingresosHoy], ['Pedidos hoy', s.pedidosHoy], ['Stock crítico', s.stockCritico],
-        ['Calificación promedio', s.calificacionPromedio], ['Satisfacción %', s.satisfaccion], []);
+        ['Calificación promedio de productos', s.resenasProductos ? s.calificacionPromedio : 'Sin reseñas'],
+        ['Reseñas de productos', s.resenasProductos], []);
     }
     filas.push([`Ventas ${this.ano} (miles COP)`, 'Valor'], ...this.ventas().map((v) => [v.label, v.value]), []);
     filas.push(['Pedido', 'Fecha', 'Estado', 'Método', 'Total']);
