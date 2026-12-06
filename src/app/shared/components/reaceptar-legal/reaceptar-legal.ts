@@ -45,8 +45,9 @@ export const REACEPTAR: DocumentoAceptable[] = ['terminos_usuarios', 'tratamient
     }
   `,
   styles: `
-    .reaceptar { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgb(0 0 0 / 0.5); padding: 1rem; }
-    .reaceptar__caja { display: grid; gap: 0.75rem; max-width: 32rem; }
+    @use 'variables' as v;
+    .reaceptar { position: fixed; inset: 0; z-index: v.$z-modal; display: grid; place-items: center; background: rgb(0 0 0 / 0.5); padding: 1rem; }
+    .reaceptar__caja { display: grid; gap: 0.75rem; max-width: 32rem; padding: v.$space-5; }
   `,
 })
 export class ReaceptarLegalComponent {

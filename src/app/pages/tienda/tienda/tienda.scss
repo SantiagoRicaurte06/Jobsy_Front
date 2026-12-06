@@ -288,7 +288,7 @@
   position: fixed;
   right: v.$space-5;
   bottom: v.$space-5;
-  z-index: 200;
+  z-index: v.$z-flotante;
   display: inline-flex;
   align-items: center;
   gap: v.$space-3;

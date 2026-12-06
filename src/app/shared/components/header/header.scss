@@ -6,7 +6,7 @@
 .cabecera {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: v.$z-cabecera;
   background: v.$color-bg-translucent;
   border-bottom: v.$border-width solid v.$color-border;
 
@@ -217,6 +217,19 @@
   width: min(360px, calc(100vw - 2rem));
   max-height: 420px;
   overflow-y: auto;
+}
+
+// En celular el panel se ancla a la cabecera, no a la campana: anclado a la
+// campana se salía por la izquierda (Front#126).
+@include m.until(v.$bp-sm) {
+  .desplegable_contenedor_cabecera:has(.avisos_cabecera) { position: static; }
+
+  .avisos_cabecera {
+    left: v.$space-3;
+    right: v.$space-3;
+    width: auto;
+    max-height: 70vh;
+  }
 }
 
 .aviso_cabecera {

@@ -153,6 +153,13 @@ $sidebar-width: 248px;
 // ---- Breakpoints ----
 // En em para que respondan también cuando la persona agranda el texto del
 // navegador (no solo el zoom): con letra al 200 % el menú se colapsa a tiempo.
+// Capas (Front#126): una sola escala. Nada queda por encima de un modal
+// salvo los avisos temporales, que no bloquean.
+$z-cabecera:  100;
+$z-flotante:  200;  // carrito de la tienda
+$z-modal:     1000;
+$z-avisos:    1100;
+
 $bp-sm: 36em;  // 576px
 $bp-md: 48em;  // 768px
 $bp-lg: 64em;  // 1024px

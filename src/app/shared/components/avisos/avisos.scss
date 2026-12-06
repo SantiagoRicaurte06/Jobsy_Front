@@ -5,7 +5,7 @@
   position: fixed;
   left: v.$space-5;
   bottom: v.$space-5;
-  z-index: 1100;
+  z-index: v.$z-avisos;
   display: grid;
   gap: v.$space-2;
   max-width: min(24rem, calc(100vw - 2 * #{v.$space-5}));
