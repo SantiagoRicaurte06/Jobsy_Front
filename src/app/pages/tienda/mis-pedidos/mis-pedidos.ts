@@ -39,6 +39,7 @@ const PASOS: OrderStatus[] = ['pagado', 'procesando', 'enviado', 'entregado'];
  */
 import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 
+import { EventosService } from '../../../core/services/eventos.service';
 @Component({
   selector: 'jobsy-my-orders',
   standalone: true,
@@ -48,6 +49,7 @@ import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 })
 export class MyOrdersPage implements OnInit {
   private destroyRef = inject(DestroyRef);
+  private eventos = inject(EventosService);
   private orders = inject(OrderService);
   private products = inject(ProductService);
   private cart = inject(CartService);
@@ -114,7 +116,7 @@ export class MyOrdersPage implements OnInit {
     this.recien.set(numero);
     this.cargar(numero);
     // El estado del envio lo cambia la tienda: se ve sin recargar.
-    refrescarMientrasVisible(this.destroyRef, () => this.cargar(null));
+    refrescarMientrasVisible(this.destroyRef, () => this.cargar(null), undefined, this.eventos.vivo('pedidos'));
   }
 
   /** Cancelar o pedir devolucion, esperando confirmacion con motivo (MID#55). */

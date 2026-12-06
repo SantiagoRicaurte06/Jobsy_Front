@@ -1,9 +1,11 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, debounceTime, forkJoin } from 'rxjs';
 import { Product, Category } from '../models';
 import { mensajeDe } from '../utils/errores';
 import { nivelStock } from '../utils/stock';
+import { comoRefresco } from '../utils/refresco';
+import { EventosService } from './eventos.service';
 import { AdminService, ProductPayload } from './admin.service';
 import { ProductService } from './product.service';
 import { environment } from '../../../environments/environment';
@@ -60,6 +62,8 @@ export class AdminStore {
 
   constructor() {
     this.cargar();
+    // Una compra o un ajuste desde otra pestaña cambia el stock (MID#87).
+    inject(EventosService).de('productos').pipe(debounceTime(300)).subscribe(() => comoRefresco(() => this.cargar()));
   }
 
   /** Trae catalogo y categorias del servidor. */

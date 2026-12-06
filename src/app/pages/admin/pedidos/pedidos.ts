@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal, DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -20,6 +20,8 @@ const SIGUIENTE: Partial<Record<OrderStatus, { estado: Avance; texto: string }>>
 /** Pedidos de la tienda: filtros, búsqueda, detalle y seguimiento del envío (MID#84). */
 import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 
+import { EventosService } from '../../../core/services/eventos.service';
+import { refrescarMientrasVisible } from '../../../core/utils/refresco';
 @Component({
   selector: 'jobsy-admin-pedidos',
   standalone: true,
@@ -29,6 +31,8 @@ import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 })
 export class AdminPedidosPage implements OnInit {
   private admin = inject(AdminService);
+  private eventos = inject(EventosService);
+  private destroyRef = inject(DestroyRef);
   /** ?q= desde el tablero («Marcar enviado»). */
   readonly qInicial = input<string>('', { alias: 'q' });
 
@@ -54,6 +58,7 @@ export class AdminPedidosPage implements OnInit {
   guia = { transportadora: '', numeroGuia: '', urlRastreo: '' };
 
   ngOnInit(): void {
+    refrescarMientrasVisible(this.destroyRef, () => this.buscar(this.pagina()), 60_000, this.eventos.vivo('pedidos'));
     this.q = this.qInicial();
     this.buscar();
   }

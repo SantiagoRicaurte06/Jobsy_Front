@@ -1,6 +1,6 @@
 import { descargarCsv } from '../../../core/utils/csv';
 import { nivelStock } from '../../../core/utils/stock';
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -15,6 +15,8 @@ import { mensajeDe } from '../../../core/utils/errores';
 
 import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 
+import { EventosService } from '../../../core/services/eventos.service';
+import { refrescarMientrasVisible } from '../../../core/utils/refresco';
 @Component({
   selector: 'jobsy-admin-dashboard',
   standalone: true,
@@ -24,6 +26,8 @@ import { FechaHoraPipe } from '../../../shared/pipes/hora.pipe';
 })
 export class AdminDashboardPage implements OnInit {
   private adminService = inject(AdminService);
+  private eventos = inject(EventosService);
+  private destroyRef = inject(DestroyRef);
   private store = inject(AdminStore);
   private reportService = inject(ReportService);
 
@@ -81,6 +85,7 @@ export class AdminDashboardPage implements OnInit {
   readonly reembolsando = signal<string | null>(null);
 
   ngOnInit(): void {
+    refrescarMientrasVisible(this.destroyRef, () => this.cargar(), 60_000, this.eventos.vivo('pedidos', 'productos', 'reportes'));
     this.cargar();
   }
 

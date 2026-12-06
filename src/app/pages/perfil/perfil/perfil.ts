@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, computed, viewChild, ElementRef } from '@angular/core';
+import { Component, inject, signal, OnInit, computed, viewChild, ElementRef, DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,6 +14,8 @@ import { switchMap } from 'rxjs/operators';
 import { aceptaciones } from '../../legal/textos';
 import { CasillaLegalComponent } from '../../../shared/components/casilla-legal/casilla-legal';
 
+import { EventosService } from '../../../core/services/eventos.service';
+import { refrescarMientrasVisible } from '../../../core/utils/refresco';
 @Component({
   selector: 'jobsy-profile',
   standalone: true,
@@ -23,6 +25,8 @@ import { CasillaLegalComponent } from '../../../shared/components/casilla-legal/
 })
 export class ProfilePage implements OnInit {
   private profileService = inject(ProfileService);
+  private eventos = inject(EventosService);
+  private destroyRef = inject(DestroyRef);
   private legal = inject(LegalService);
   /** Autorizacion para revisar el documento y publicar el perfil (Front#79). */
   readonly autorizaPerfil = signal(false);
@@ -57,6 +61,12 @@ export class ProfilePage implements OnInit {
   readonly requisitos = signal<RequisitosVerificacion | null>(null);
 
   ngOnInit(): void {
+    // Al revisar soporte un documento, la verificación cambia sin recargar (MID#87).
+    refrescarMientrasVisible(this.destroyRef, () => {
+      this.cargarDocumentos();
+      const u = this.user();
+      if (u?.rol === 'empleado') this.employeeService.getById(u.id).subscribe({ next: (e) => this.empleado.set(e), error: () => {} });
+    }, 60_000, this.eventos.vivo('documentos'));
     this.cargando.set(true);
     this.errorCarga.set('');
     this.profileService.me().subscribe({
