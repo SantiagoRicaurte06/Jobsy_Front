@@ -43,64 +43,64 @@ Todo lo que cambia modelo o datos ──> Jobsy_API#30 (seeds, reabierta)
 ### Etapa 1 — Correcciones P1 sin decisión previa
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 1 | [ ] [MID_JOBSY#71](https://github.com/juanezzzzz/MID_JOBSY/issues/71) Enlaces de recuperación vencidos (zona horaria) | MID-cuentas | — |
-| 2 | [ ] [MID_JOBSY#73](https://github.com/juanezzzzz/MID_JOBSY/issues/73) Reseñas de empleados: autor y calificaciones | MID-reseñas | — |
-| 3 | [ ] [MID_JOBSY#74](https://github.com/juanezzzzz/MID_JOBSY/issues/74) 🔒 Calificaciones de productos ficticias | MID-reseñas (después de #73) | — |
-| 4 | [ ] [MID_JOBSY#77](https://github.com/juanezzzzz/MID_JOBSY/issues/77) «Escríbenos» no envía | MID-correo | — |
-| 5 | [ ] [MID_JOBSY#72](https://github.com/juanezzzzz/MID_JOBSY/issues/72) 🔒 Quitar horas del filtro semanal | MID-empleo + Front-buscadores | — |
-| 6 | [ ] [MID_JOBSY#88](https://github.com/juanezzzzz/MID_JOBSY/issues/88) 🔒 Indicadores con datos ficticios | MID-analíticas | MID#73, MID#74 |
+| 1 | [x] [MID_JOBSY#71](https://github.com/juanezzzzz/MID_JOBSY/issues/71) Enlaces de recuperación vencidos (zona horaria) | MID-cuentas | — |
+| 2 | [x] [MID_JOBSY#73](https://github.com/juanezzzzz/MID_JOBSY/issues/73) Reseñas de empleados: autor y calificaciones | MID-reseñas | — |
+| 3 | [x] [MID_JOBSY#74](https://github.com/juanezzzzz/MID_JOBSY/issues/74) 🔒 Calificaciones de productos ficticias | MID-reseñas (después de #73) | — |
+| 4 | [x] [MID_JOBSY#77](https://github.com/juanezzzzz/MID_JOBSY/issues/77) «Escríbenos» no envía | MID-correo | — |
+| 5 | [x] [MID_JOBSY#72](https://github.com/juanezzzzz/MID_JOBSY/issues/72) 🔒 Quitar horas del filtro semanal | MID-empleo + Front-buscadores | — |
+| 6 | [x] [MID_JOBSY#88](https://github.com/juanezzzzz/MID_JOBSY/issues/88) 🔒 Indicadores con datos ficticios | MID-analíticas | MID#73, MID#74 |
 
 ### Etapa 2 — Registro y cuenta
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 7 | [ ] [MID_JOBSY#78](https://github.com/juanezzzzz/MID_JOBSY/issues/78) 🔒 Verificación de correo con código | MID-cuentas | MID#71 |
-| 8 | [ ] [Jobsy_Front#122](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/122) Registro pierde el documento | Front-registro | MID#78 |
-| 9 | [ ] [Jobsy_Front#121](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/121) Confirmación de contraseña en vivo | Front-registro (después de #122) | — |
+| 7 | [x] [MID_JOBSY#78](https://github.com/juanezzzzz/MID_JOBSY/issues/78) 🔒 Verificación de correo con código | MID-cuentas | MID#71 |
+| 8 | [x] [Jobsy_Front#122](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/122) Registro pierde el documento | Front-registro | MID#78 |
+| 9 | [x] [Jobsy_Front#121](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/121) Confirmación de contraseña en vivo | Front-registro (después de #122) | — |
 
 ### Etapa 3 — Retiro de funcionalidades
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 10 | [ ] [MID_JOBSY#81](https://github.com/juanezzzzz/MID_JOBSY/issues/81) 🔒 Retirar planes de pago (MID + Front) | MID-suscripciones | — |
-| 11 | [ ] [Jobsy_API#38](https://github.com/SantiagoRicaurte06/Jobsy_API/issues/38) Retirar suscripciones_API y tablas | API-datos | MID#81 desplegada |
-| 12 | [ ] [MID_JOBSY#82](https://github.com/juanezzzzz/MID_JOBSY/issues/82) 🔒 Retirar contraofertas | MID-empleo (después de #72) | — |
+| 10 | [x] [MID_JOBSY#81](https://github.com/juanezzzzz/MID_JOBSY/issues/81) 🔒 Retirar planes de pago (MID + Front) | MID-suscripciones | — |
+| 11 | [x] [Jobsy_API#38](https://github.com/SantiagoRicaurte06/Jobsy_API/issues/38) Retirar suscripciones_API y tablas | API-datos | MID#81 desplegada |
+| 12 | [x] [MID_JOBSY#82](https://github.com/juanezzzzz/MID_JOBSY/issues/82) 🔒 Retirar contraofertas | MID-empleo (después de #72) | — |
 
 ### Etapa 4 — Funcionalidades (P2)
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 13 | [ ] [MID_JOBSY#75](https://github.com/juanezzzzz/MID_JOBSY/issues/75) 🔒 Almacenamiento centralizado (ADR) | MID-archivos | — |
-| 14 | [ ] [MID_JOBSY#76](https://github.com/juanezzzzz/MID_JOBSY/issues/76) 🔒 Varias imágenes por producto | MID-tienda | MID#75 |
-| 15 | [ ] [Jobsy_Front#120](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/120) 🔒 Carrusel de destacados | Front-tienda | MID#74 |
-| 16 | [ ] [MID_JOBSY#80](https://github.com/juanezzzzz/MID_JOBSY/issues/80) 🔒 Requisitos antes de subir documentos | MID-archivos (después de #75) | — |
-| 17 | [ ] [Jobsy_Front#123](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/123) Confirmación al subir documentos | Front-perfil | MID#80 |
-| 18 | [ ] [MID_JOBSY#83](https://github.com/juanezzzzz/MID_JOBSY/issues/83) Perfil público de empleador | MID-reseñas | MID#73 |
-| 19 | [ ] [MID_JOBSY#79](https://github.com/juanezzzzz/MID_JOBSY/issues/79) Ofertas recomendadas | MID-empleo (después de #82) | — |
-| 20 | [ ] [Jobsy_Front#128](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/128) Fecha y versión por documento legal | Front-legal + MID-legal | — |
-| 21 | [ ] [MID_JOBSY#84](https://github.com/juanezzzzz/MID_JOBSY/issues/84) Seguimiento y gestión de pedidos | MID-tienda (después de #76) | — |
-| 22 | [ ] [MID_JOBSY#89](https://github.com/juanezzzzz/MID_JOBSY/issues/89) 🔒 Métricas de ofertas y conversión | MID-analíticas | MID#88 |
-| 23 | [ ] [MID_JOBSY#90](https://github.com/juanezzzzz/MID_JOBSY/issues/90) Auditoría administrativa | MID-auditoría | — |
+| 13 | [x] [MID_JOBSY#75](https://github.com/juanezzzzz/MID_JOBSY/issues/75) 🔒 Almacenamiento centralizado (ADR) | MID-archivos | — |
+| 14 | [x] [MID_JOBSY#76](https://github.com/juanezzzzz/MID_JOBSY/issues/76) 🔒 Varias imágenes por producto | MID-tienda | MID#75 |
+| 15 | [x] [Jobsy_Front#120](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/120) 🔒 Carrusel de destacados | Front-tienda | MID#74 |
+| 16 | [x] [MID_JOBSY#80](https://github.com/juanezzzzz/MID_JOBSY/issues/80) 🔒 Requisitos antes de subir documentos | MID-archivos (después de #75) | — |
+| 17 | [x] [Jobsy_Front#123](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/123) Confirmación al subir documentos | Front-perfil | MID#80 |
+| 18 | [x] [MID_JOBSY#83](https://github.com/juanezzzzz/MID_JOBSY/issues/83) Perfil público de empleador | MID-reseñas | MID#73 |
+| 19 | [x] [MID_JOBSY#79](https://github.com/juanezzzzz/MID_JOBSY/issues/79) Ofertas recomendadas | MID-empleo (después de #82) | — |
+| 20 | [x] [Jobsy_Front#128](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/128) Fecha y versión por documento legal | Front-legal + MID-legal | — |
+| 21 | [x] [MID_JOBSY#84](https://github.com/juanezzzzz/MID_JOBSY/issues/84) Seguimiento y gestión de pedidos | MID-tienda (después de #76) | — |
+| 22 | [x] [MID_JOBSY#89](https://github.com/juanezzzzz/MID_JOBSY/issues/89) 🔒 Métricas de ofertas y conversión | MID-analíticas | MID#88 |
+| 23 | [x] [MID_JOBSY#90](https://github.com/juanezzzzz/MID_JOBSY/issues/90) Auditoría administrativa | MID-auditoría | — |
 
 ### Etapa 5 — Experiencia transversal (en paralelo a las etapas 3–4)
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 24 | [ ] [Jobsy_Front#127](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/127) Avisos temporales unificados | Front-transversal | — |
-| 25 | [ ] [Jobsy_Front#126](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/126) Panel de notificaciones superpuesto | Front-transversal (después de #127) | — |
-| 26 | [ ] [Jobsy_Front#119](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/119) Buscadores reactivos | Front-buscadores | MID#72 |
-| 27 | [ ] [Jobsy_Front#124](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/124) Botón Guardar visible | Front-perfil | — |
-| 28 | [ ] [Jobsy_Front#125](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/125) Horas en formato de 12 h | Front-formato | — |
-| 29 | [ ] [Jobsy_Front#129](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/129) SKU editable | Front-tienda (después de #120) | — |
-| 30 | [ ] [MID_JOBSY#91](https://github.com/juanezzzzz/MID_JOBSY/issues/91) Mensajes sin tildes | MID-transversal | Conviene tras MID#71 y MID#77 (mismos textos) |
+| 24 | [x] [Jobsy_Front#127](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/127) Avisos temporales unificados | Front-transversal | — |
+| 25 | [x] [Jobsy_Front#126](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/126) Panel de notificaciones superpuesto | Front-transversal (después de #127) | — |
+| 26 | [x] [Jobsy_Front#119](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/119) Buscadores reactivos | Front-buscadores | MID#72 |
+| 27 | [x] [Jobsy_Front#124](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/124) Botón Guardar visible | Front-perfil | — |
+| 28 | [x] [Jobsy_Front#125](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/125) Horas en formato de 12 h | Front-formato | — |
+| 29 | [x] [Jobsy_Front#129](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/129) SKU editable | Front-tienda (después de #120) | — |
+| 30 | [x] [MID_JOBSY#91](https://github.com/juanezzzzz/MID_JOBSY/issues/91) Mensajes sin tildes | MID-transversal | Conviene tras MID#71 y MID#77 (mismos textos) |
 
 ### Etapa 6 — Tiempo real (P3)
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 31 | [ ] [MID_JOBSY#85](https://github.com/juanezzzzz/MID_JOBSY/issues/85) 🔒 Infraestructura de tiempo real | MID-eventos | — |
-| 32 | [ ] [MID_JOBSY#86](https://github.com/juanezzzzz/MID_JOBSY/issues/86) Fase 1: notificaciones, postulaciones, contrataciones, soporte | MID-eventos | MID#85, Front#127 |
-| 33 | [ ] [MID_JOBSY#87](https://github.com/juanezzzzz/MID_JOBSY/issues/87) Fase 2: pedidos, inventario, documentos, reseñas, analíticas | MID-eventos | MID#86, MID#84 |
+| 31 | [x] [MID_JOBSY#85](https://github.com/juanezzzzz/MID_JOBSY/issues/85) 🔒 Infraestructura de tiempo real | MID-eventos | — |
+| 32 | [x] [MID_JOBSY#86](https://github.com/juanezzzzz/MID_JOBSY/issues/86) Fase 1: notificaciones, postulaciones, contrataciones, soporte | MID-eventos | MID#85, Front#127 |
+| 33 | [x] [MID_JOBSY#87](https://github.com/juanezzzzz/MID_JOBSY/issues/87) Fase 2: pedidos, inventario, documentos, reseñas, analíticas | MID-eventos | MID#86, MID#84 |
 
 ### Etapa 7 — Datos (al final)
 | Paso | Issue | Carril | Prerrequisitos |
 |---|---|---|---|
-| 34 | [ ] [Jobsy_API#30](https://github.com/SantiagoRicaurte06/Jobsy_API/issues/30) Datos iniciales y de demostración (reabierta) | API-datos | MID#72, #73, #74, #76, #78, #80, #81, #82, #83, #84, #88, #89, #90; Jobsy_API#38; Jobsy_Front#120, #128 |
+| 34 | [x] [Jobsy_API#30](https://github.com/SantiagoRicaurte06/Jobsy_API/issues/30) Datos iniciales y de demostración (reabierta) | API-datos | MID#72, #73, #74, #76, #78, #80, #81, #82, #83, #84, #88, #89, #90; Jobsy_API#38; Jobsy_Front#120, #128 |
 
 ### Externa al código
 - [ ] [Jobsy_Front#115](https://github.com/SantiagoRicaurte06/Jobsy_Front/issues/115) Datos legales de la S.A.S. y revisión del abogado (bloquea el lanzamiento; alimenta Front#128 y la redacción de MID#81).
