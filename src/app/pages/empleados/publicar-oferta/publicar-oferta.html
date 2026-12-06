@@ -138,9 +138,11 @@
         <p class="error" role="alert">{{ error() }}</p>
       }
 
-      <button type="submit" class="boton_principal boton_ancho" [disabled]="guardando()">
-        {{ guardando() ? 'Publicando...' : 'Publicar oferta' }}
-      </button>
+      <div class="barra_guardar">
+        <button type="submit" class="boton_principal" [disabled]="guardando()">
+          {{ guardando() ? 'Publicando...' : 'Publicar oferta' }}
+        </button>
+      </div>
     </form>
   </div>
 </div>

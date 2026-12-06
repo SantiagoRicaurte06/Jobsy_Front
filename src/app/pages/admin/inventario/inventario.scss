@@ -141,16 +141,8 @@
     }
   }
 
-  // ---- Anadidos: aviso, valor y controles de stock ----
-  &__aviso {
-    padding: v.$space-3 v.$space-4;
-    margin-bottom: v.$space-4;
-    background: v.$color-success-pale;
-    border-radius: v.$radius-md;
-    color: v.$color-success;
-    font-size: v.$font-size-sm;
-  }
 
+  // ---- Anadidos: valor y controles de stock ----
   &__valor {
     margin: 0 0 v.$space-4;
     font-size: v.$font-size-sm;
