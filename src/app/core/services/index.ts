@@ -22,3 +22,4 @@ export * from './review.service';
 export * from './legal.service';
 export * from './origen.service';
 export * from './documentos.service';
+export * from './avisos.service';

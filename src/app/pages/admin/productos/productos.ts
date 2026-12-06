@@ -12,6 +12,7 @@ import { CopPipe } from '../../../shared/pipes';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { AvisosService } from '../../../core/services/avisos.service';
 
 /** Valores del formulario de producto. */
 interface ProductForm {
@@ -56,7 +57,7 @@ export class AdminProductsPage {
   /** Confirmacion de borrado. */
   readonly porBorrar = signal<Product | null>(null);
 
-  readonly aviso = signal('');
+  private avisos = inject(AvisosService);
 
   readonly estados: ProductStatus[] = ['publicado', 'destacado', 'borrador', 'agotado'];
 
@@ -129,16 +130,14 @@ export class AdminProductsPage {
     if (id) {
       // Sin stock: el formulario lo cargo al abrirse y pisaria las ventas de entretanto.
       const { stock: _stock, ...datos } = f;
-      this.store.updateProduct(id, datos);
-      this.avisar(`"${f.nombre}" actualizado.`);
+      this.store.updateProduct(id, datos, () => this.avisos.exito(`"${f.nombre}" actualizado.`));
     } else {
       this.store.addProduct({
         ...f,
         sku: f.sku.trim() || this.generarSku(f.nombre),
         moneda: 'COP',
         calificacion: 0, totalResenas: 0,
-      });
-      this.avisar(`"${f.nombre}" creado.`);
+      }, () => this.avisos.exito(`\"${f.nombre}\" creado.`));
     }
 
     this.modalAbierto.set(false);
@@ -210,8 +209,7 @@ export class AdminProductsPage {
     const p = this.porBorrar();
     if (!p) return;
 
-    this.store.deleteProduct(p.id);
-    this.avisar(`"${p.nombre}" eliminado.`);
+    this.store.deleteProduct(p.id, () => this.avisos.exito(`"${p.nombre}" eliminado.`));
     this.porBorrar.set(null);
   }
 
@@ -221,8 +219,7 @@ export class AdminProductsPage {
   }
 
   reponer(p: Product): void {
-    this.store.adjustStock(p.id, 20, 'Reposición rápida (+20)');
-    this.avisar(`+20 unidades a "${p.nombre}".`);
+    this.store.adjustStock(p.id, 20, 'Reposición rápida (+20)', () => this.avisos.exito(`+20 unidades a "${p.nombre}".`));
   }
 
   estadoClass(estado: ProductStatus): string {
@@ -237,8 +234,4 @@ export class AdminProductsPage {
     return `JOBSY-${base}-${String(this.products().length + 1).padStart(3, '0')}`;
   }
 
-  private avisar(texto: string): void {
-    this.aviso.set(texto);
-    setTimeout(() => this.aviso.set(''), 2800);
-  }
 }

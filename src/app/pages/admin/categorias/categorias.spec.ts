@@ -63,6 +63,6 @@ describe('AdminCategoriesPage: borrar con productos', () => {
     const fixture = await abrirDialogo();
     fixture.componentInstance.moverA.set('2');
     fixture.componentInstance.confirmarBorrado();
-    expect(store.deleteCategory).toHaveBeenCalledWith('1', '2');
+    expect(store.deleteCategory).toHaveBeenCalledWith('1', '2', expect.any(Function));
   });
 });

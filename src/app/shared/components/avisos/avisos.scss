@@ -1,0 +1,40 @@
+@use 'variables' as v;
+
+// Abajo a la izquierda: abajo a la derecha está el carrito flotante de la tienda.
+:host {
+  position: fixed;
+  left: v.$space-5;
+  bottom: v.$space-5;
+  z-index: 1100;
+  display: grid;
+  gap: v.$space-2;
+  max-width: min(24rem, calc(100vw - 2 * #{v.$space-5}));
+  pointer-events: none;
+}
+
+.avisos { display: grid; gap: v.$space-2; }
+
+.aviso {
+  display: flex;
+  align-items: start;
+  gap: v.$space-3;
+  margin: 0;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-xl;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .15);
+  border-left: 4px solid v.$color-primary;
+  pointer-events: auto;
+  span { flex: 1; }
+}
+
+.aviso--exito { border-left-color: v.$color-success; }
+.aviso--error { border-left-color: v.$color-danger; background: v.$color-danger-pale; }
+
+.aviso__cerrar {
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}

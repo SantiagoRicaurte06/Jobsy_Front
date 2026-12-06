@@ -10,6 +10,7 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { camposDe, mensajeDe } from '../../../core/utils/errores';
 import { comoRefresco } from '../../../core/utils/refresco';
 import { AjusteContactoComponent } from './ajuste-contacto';
+import { AvisosService } from '../../../core/services/avisos.service';
 
 const ETIQUETA: Record<ReportStatus, string> = {
   abierto: 'Abierto',
@@ -94,7 +95,7 @@ export class AdminReportsPage implements OnInit {
   readonly resueltos = this.reportService.reportesResueltos;
 
   readonly filtro = signal<ReportStatus | 'todos'>('todos');
-  readonly aviso = signal('');
+  private avisos = inject(AvisosService);
 
   /** Reporte abierto en el panel de detalle (por id, para que el hilo se refresque). */
   readonly seleccionadoId = signal<string | null>(null);
@@ -183,7 +184,7 @@ export class AdminReportsPage implements OnInit {
             accion: (m) => this.cambiarEstado(id, estado, alTerminar, m) });
           return;
         }
-        this.avisar(mensajeDe(e, 'No pudimos cambiar el estado.'));
+        this.avisos.error(mensajeDe(e, 'No pudimos cambiar el estado.'));
       },
     });
   }
@@ -200,11 +201,11 @@ export class AdminReportsPage implements OnInit {
         this.reportService.anexarMensaje(r.id, m);
         // El servidor lo deja como respondido, que aqui se ve "en proceso".
         this.reportService.fijarEstadoLocal(r.id, 'en_proceso');
-        this.avisar('Respuesta enviada al usuario.');
+        this.avisos.exito('Respuesta enviada al usuario.');
       },
       error: (e: HttpErrorResponse) => {
         this.respuesta.set(texto);
-        this.avisar(mensajeDe(e, 'No pudimos enviar la respuesta.'));
+        this.avisos.error(mensajeDe(e, 'No pudimos enviar la respuesta.'));
       },
     });
   }
@@ -215,7 +216,7 @@ export class AdminReportsPage implements OnInit {
     if (!r) return;
 
     // El aviso llega con la respuesta del servidor, no antes.
-    this.cambiarEstado(r.id, 'resuelto', () => this.avisar(`"${r.asunto}" resuelto.`));
+    this.cambiarEstado(r.id, 'resuelto', () => this.avisos.exito(`"${r.asunto}" resuelto.`));
     this.seleccionadoId.set(null);
   }
 
@@ -229,10 +230,10 @@ export class AdminReportsPage implements OnInit {
     this.reportService.quitarLocal(id);
     if (this.seleccionadoId() === id) this.seleccionadoId.set(null);
     this.reportService.deleteReport(id, motivo).subscribe({
-      next: () => this.avisar(`"${asunto}" retirado.`),
+      next: () => this.avisos.exito(`"${asunto}" retirado.`),
       error: (e: HttpErrorResponse) => {
         this.reportService.cargar(true);
-        this.avisar(mensajeDe(e, 'No pudimos retirar el reporte.'));
+        this.avisos.error(mensajeDe(e, 'No pudimos retirar el reporte.'));
       },
     });
   }
@@ -266,8 +267,4 @@ export class AdminReportsPage implements OnInit {
     return 'bug';
   }
 
-  private avisar(texto: string): void {
-    this.aviso.set(texto);
-    setTimeout(() => this.aviso.set(''), 2800);
-  }
 }

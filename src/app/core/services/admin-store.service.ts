@@ -101,17 +101,20 @@ export class AdminStore {
    * Devuelve una fila provisional para que la pantalla pueda seguir; el id
    * definitivo lo pone el servidor y llega con la respuesta.
    */
-  addProduct(data: Omit<Product, 'id'>): Product {
+  addProduct(data: Omit<Product, 'id'>, alGuardar?: () => void): Product {
+    const antes = this._products();
     const provisional: Product = { ...data, id: `nuevo-${Date.now()}` };
     this._products.update((list) => [provisional, ...list]);
 
+    // Si falla, el provisional desaparece (Front#127).
     this.escribir(this.admin.createProduct(aPayload(data)), (creado) =>
       this._products.update((list) => list.map((p) => (p.id === provisional.id ? creado : p))),
-    );
+    antes, alGuardar);
     return provisional;
   }
 
-  updateProduct(id: string, cambios: Partial<Product>): void {
+  /** alGuardar se llama solo con la respuesta 2xx: la confirmación no se adelanta (Front#127). */
+  updateProduct(id: string, cambios: Partial<Product>, alGuardar?: () => void): void {
     const antes = this._products();
     this._products.update((list) => list.map((p) => (p.id === id ? { ...p, ...cambios } : p)));
 
@@ -120,6 +123,7 @@ export class AdminStore {
       (actualizado) =>
         this._products.update((list) => list.map((p) => (p.id === id ? actualizado : p))),
       antes,
+      alGuardar,
     );
   }
 
@@ -128,14 +132,14 @@ export class AdminStore {
     this._products.update((list) => list.map((p) => (p.id === producto.id ? producto : p)));
   }
 
-  deleteProduct(id: string): void {
+  deleteProduct(id: string, alGuardar?: () => void): void {
     const antes = this._products();
     this._products.update((list) => list.filter((p) => p.id !== id));
-    this.escribir(this.admin.deleteProduct(id), undefined, antes);
+    this.escribir(this.admin.deleteProduct(id), undefined, antes, alGuardar);
   }
 
   /** Suma (o resta, con delta negativo) unidades al stock. */
-  adjustStock(id: string, delta: number, motivo: string): void {
+  adjustStock(id: string, delta: number, motivo: string, alGuardar?: () => void): void {
     const antes = this._products();
     this._products.update((list) =>
       list.map((p) => (p.id === id ? { ...p, stock: Math.max(0, p.stock + delta) } : p)),
@@ -145,6 +149,7 @@ export class AdminStore {
       (actualizado) =>
         this._products.update((list) => list.map((p) => (p.id === id ? actualizado : p))),
       antes,
+      alGuardar,
     );
   }
 
@@ -152,7 +157,8 @@ export class AdminStore {
   //  Categorias
   // ============================================================
 
-  addCategory(nombre: string): Category {
+  addCategory(nombre: string, alGuardar?: () => void): Category {
+    const antes = this._categories();
     const provisional: Category = {
       id: `nueva-${Date.now()}`,
       nombre,
@@ -165,6 +171,9 @@ export class AdminStore {
       this._categories.update((list) =>
         list.map((c) => (c.id === provisional.id ? { ...creada, cantidadProductos: 0 } : c)),
       ),
+      antes,
+      undefined,
+      alGuardar,
     );
     return provisional;
   }
@@ -175,7 +184,7 @@ export class AdminStore {
    * Los productos la referencian por id en la base, pero el modelo del
    * frontend los guarda por nombre, asi que aqui hay que arrastrarlos.
    */
-  renameCategory(id: string, nombre: string): void {
+  renameCategory(id: string, nombre: string, alGuardar?: () => void): void {
     const antesCat = this._categories();
     const antesProd = this._products();
     const anterior = antesCat.find((c) => c.id === id)?.nombre;
@@ -189,10 +198,10 @@ export class AdminStore {
       );
     }
 
-    this.escribirCategoria(this.admin.renameCategory(id, nombre), undefined, antesCat, antesProd);
+    this.escribirCategoria(this.admin.renameCategory(id, nombre), undefined, antesCat, antesProd, alGuardar);
   }
 
-  deleteCategory(id: string, moverA?: string): void {
+  deleteCategory(id: string, moverA?: string, alGuardar?: () => void): void {
     const antes = this._categories();
     const antesProd = this._products();
     const origen = antes.find((c) => c.id === id)?.nombre;
@@ -201,7 +210,7 @@ export class AdminStore {
     if (origen && destino) {
       this._products.update((list) => list.map((p) => (p.categoria === origen ? { ...p, categoria: destino } : p)));
     }
-    this.escribirCategoria(this.admin.deleteCategory(id, moverA), undefined, antes, antesProd);
+    this.escribirCategoria(this.admin.deleteCategory(id, moverA), undefined, antes, antesProd, alGuardar);
   }
 
   // ============================================================
@@ -212,11 +221,13 @@ export class AdminStore {
     peticion: Observable<T>,
     alLlegar?: (valor: T) => void,
     revertirA?: Product[],
+    alGuardar?: () => void,
   ): void {
     peticion.subscribe({
       next: (valor) => {
         alLlegar?.(valor);
         this._error.set(null);
+        alGuardar?.();
         // El conteo por categoria lo lleva el servidor.
         this.recargarCategorias();
       },
@@ -233,11 +244,13 @@ export class AdminStore {
     alLlegar?: (valor: T) => void,
     revertirCat?: Category[],
     revertirProd?: Product[],
+    alGuardar?: () => void,
   ): void {
     peticion.subscribe({
       next: (valor) => {
         alLlegar?.(valor);
         this._error.set(null);
+        alGuardar?.();
       },
       error: (e: HttpErrorResponse) => {
         if (revertirCat) this._categories.set(revertirCat);

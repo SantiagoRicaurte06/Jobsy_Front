@@ -8,6 +8,7 @@ import { WalletService, SavedPaymentMethod, PaymentOption } from '../../../core/
 import { IconComponent } from '../../../shared/components/icon/icon';
 import * as R from '../../../core/validation/reglas';
 import { mensajeDe } from '../../../core/utils/errores';
+import { AvisosService } from '../../../core/services/avisos.service';
 
 /** Icono por metodo. El servidor devuelve el nombre, no como pintarlo. */
 const ICONOS: Record<string, string> = {
@@ -48,7 +49,7 @@ export class PaymentMethodsPage implements OnInit {
   readonly recargando = signal(false);
   readonly cargando = signal(true);
   readonly error = signal('');
-  readonly aviso = signal('');
+  private avisos = inject(AvisosService);
 
   // ---- Alta ----
   readonly formAbierto = signal(false);
@@ -144,7 +145,7 @@ export class PaymentMethodsPage implements OnInit {
         next: () => {
           this.guardando.set(false);
           this.formAbierto.set(false);
-          this.avisar('Método guardado.');
+          this.avisos.exito('Método guardado.');
           this.cargar();
         },
         error: (e: HttpErrorResponse) => {
@@ -180,7 +181,7 @@ export class PaymentMethodsPage implements OnInit {
     const antes = this.methods();
     this.methods.update((list) => list.filter((m) => m.id !== id));
     this.wallet.deleteMethod(id).subscribe({
-      next: () => this.avisar('Método eliminado.'),
+      next: () => this.avisos.exito('Método eliminado.'),
       error: (e: HttpErrorResponse) => {
         this.methods.set(antes);
         this.error.set(mensajeDe(e, 'No pudimos eliminar el método.'));
@@ -188,14 +189,10 @@ export class PaymentMethodsPage implements OnInit {
     });
   }
 
-  private avisar(texto: string): void {
-    this.aviso.set(texto);
-    setTimeout(() => this.aviso.set(''), 2800);
-  }
 
   alRecargar(monto: number): void {
     this.recargando.set(false);
-    this.aviso.set(`Recargaste $${monto.toLocaleString('es-CO')} a tu saldo Jobsy.`);
+    this.avisos.exito(`Recargaste $${monto.toLocaleString('es-CO')} a tu saldo Jobsy.`);
     this.cargar();
   }
 }

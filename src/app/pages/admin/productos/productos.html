@@ -10,9 +10,6 @@
     <button type="button" class="boton_principal boton_chico" (click)="nuevo()">+ Nuevo producto</button>
   </header>
 
-  @if (aviso()) {
-    <p class="admin-productos__aviso" role="status"><jobsy-icon name="check" /> {{ aviso() }}</p>
-  }
 
   <div class="tarjeta admin-productos__panel">
     <!-- Filtros -->

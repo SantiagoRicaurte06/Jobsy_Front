@@ -6,6 +6,7 @@ import { nivelStock } from '../../../core/utils/stock';
 import { CopPipe } from '../../../shared/pipes';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { AvisosService } from '../../../core/services/avisos.service';
 
 type StockFilter = 'todos' | 'critico' | 'bajo' | 'ok';
 
@@ -26,7 +27,7 @@ export class AdminInventoryPage {
   readonly bajos = this.store.stockBajo;
 
   readonly filtro = signal<StockFilter>('todos');
-  readonly aviso = signal('');
+  private avisos = inject(AvisosService);
 
   /** Producto cuyo stock se esta ajustando a mano. */
   readonly ajustando = signal<Product | null>(null);
@@ -51,8 +52,7 @@ export class AdminInventoryPage {
 
   // ---- Ajustes rapidos ----
   sumar(p: Product, cantidad: number): void {
-    this.store.adjustStock(p.id, cantidad, `Ajuste rápido (${cantidad > 0 ? '+' : ''}${cantidad})`);
-    this.avisar(`${cantidad > 0 ? '+' : ''}${cantidad} en "${p.nombre}".`);
+    this.store.adjustStock(p.id, cantidad, `Ajuste rápido (${cantidad > 0 ? '+' : ''}${cantidad})`, () => this.avisos.exito(`${cantidad > 0 ? '+' : ''}${cantidad} en "${p.nombre}".`));
   }
 
   // ---- Ajuste manual ----
@@ -75,8 +75,7 @@ export class AdminInventoryPage {
       return;
     }
     this.errorMotivo.set('');
-    if (valor !== p.stock) this.store.adjustStock(p.id, valor - p.stock, motivo);
-    this.avisar(`"${p.nombre}" queda en ${valor} unidades.`);
+    if (valor !== p.stock) this.store.adjustStock(p.id, valor - p.stock, motivo, () => this.avisos.exito(`"${p.nombre}" queda en ${valor} unidades.`));
     this.ajustando.set(null);
   }
 
@@ -92,8 +91,4 @@ export class AdminInventoryPage {
     return Math.min(Math.round((stock / 50) * 100), 100);
   }
 
-  private avisar(texto: string): void {
-    this.aviso.set(texto);
-    setTimeout(() => this.aviso.set(''), 2500);
-  }
 }

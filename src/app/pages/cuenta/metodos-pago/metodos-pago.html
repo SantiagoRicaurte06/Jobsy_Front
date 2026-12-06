@@ -13,9 +13,6 @@
     <jobsy-recarga-saldo (recargado)="alRecargar($event)" (cancelar)="recargando.set(false)" />
   }
 
-  @if (aviso()) {
-    <p class="pildora_exito">{{ aviso() }}</p>
-  }
   @if (error()) {
     <p class="pildora_error">{{ error() }}</p>
   }
