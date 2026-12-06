@@ -117,8 +117,9 @@
     <div class="admin-productos__row">
       <div class="grupo_campo">
         <label class="etiqueta" for="f-sku">SKU</label>
-        <input id="f-sku" maxlength="20" type="text" class="campo" placeholder="Se genera solo"
-          [ngModel]="form().sku" (ngModelChange)="set('sku', $event)" name="f-sku" />
+        <!-- Lo asigna el servidor a partir del id: no se escribe (Front#129). -->
+        <input id="f-sku" type="text" class="campo" readonly
+          [value]="form().sku || 'Se asigna al guardar'" name="f-sku" />
       </div>
 
       <div class="grupo_campo">

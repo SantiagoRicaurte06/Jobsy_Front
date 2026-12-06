@@ -134,7 +134,7 @@ export class AdminProductsPage {
     } else {
       this.store.addProduct({
         ...f,
-        sku: f.sku.trim() || this.generarSku(f.nombre),
+        sku: '',
         moneda: 'COP',
         calificacion: 0, totalResenas: 0,
       }, () => this.avisos.exito(`\"${f.nombre}\" creado.`));
@@ -229,9 +229,5 @@ export class AdminProductsPage {
     return 'pildora_aviso';
   }
 
-  private generarSku(nombre: string): string {
-    const base = nombre.trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3) || 'PRD';
-    return `JOBSY-${base}-${String(this.products().length + 1).padStart(3, '0')}`;
-  }
 
 }
